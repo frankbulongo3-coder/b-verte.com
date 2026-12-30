@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   FaArrowLeft, FaBell, FaChevronRight, FaCircleInfo, FaGear, FaGlobe, FaLock, FaPalette,
@@ -34,6 +34,18 @@ export default function SettingsPage() {
     ? { id: user.id, display_name: (user.user_metadata?.display_name as string) || user.email?.split('@')[0] || 'Vous', avatar_path: null, bio: '', created_at: user.created_at }
     : guestProfile;
 
+  const [scrollY, setScrollY] = useState(0);
+
+  useEffect(() => {
+    const onScroll = () => setScrollY(window.scrollY);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  // 0 at the top of Paramètres, 1 once scrolled ~160px (picture has "moved" to top-right)
+  const progress = Math.min(1, Math.max(0, scrollY / 160));
+
   const flip = (key: string) =>
     setState((s) => {
       const next = { ...s, [key]: !s[key] };
@@ -66,6 +78,20 @@ export default function SettingsPage() {
 
   return (
     <main className="max-w-xl lg:max-w-2xl mx-auto px-3 sm:px-4 py-4 pb-28 space-y-4">
+      {/* Même animation que le profil : en glissant, la photo se déplace en haut à droite */}
+      <div
+        aria-hidden
+        className="fixed top-[76px] z-40 pointer-events-none transition-opacity duration-150"
+        style={{
+          right: 'max(0.75rem, calc((100vw - 42rem) / 2 + 0.75rem))',
+          opacity: progress,
+          transform: `translateY(${((1 - progress) * -14).toFixed(1)}px) scale(${(0.75 + progress * 0.25).toFixed(3)})`,
+        }}
+      >
+        <span className="block rounded-full bg-white p-0.5 shadow-[0_10px_28px_-8px_rgba(7,91,54,0.45)] ring-1 ring-brand-600/20">
+          <Avatar profile={me} size={42} />
+        </span>
+      </div>
       <div className="flex items-center gap-3">
         <Link to="/feed" aria-label="Retour" className="w-9 h-9 rounded-full bg-white ring-1 ring-line flex items-center justify-center text-brand-800 active:scale-95 transition">
           <FaArrowLeft size={14} aria-hidden />
@@ -76,7 +102,15 @@ export default function SettingsPage() {
       </div>
 
       <section className="bg-white rounded-[1.3rem] ring-1 ring-line px-4 py-4 flex items-center gap-3.5">
-        <Avatar profile={me} size={52} />
+        <span
+          className="shrink-0 rounded-full origin-left inline-block"
+          style={{
+            transform: `translateX(${(progress * 22).toFixed(1)}px) translateY(${(progress * -4).toFixed(1)}px) scale(${(1 - progress * 0.2).toFixed(3)})`,
+            opacity: 1 - progress * 0.35,
+          }}
+        >
+          <Avatar profile={me} size={52} />
+        </span>
         <div className="min-w-0 flex-1">
           <p className="font-display font-bold tracking-tight truncate">{me.display_name}</p>
           <p className="text-[13px] text-muted truncate">{user ? user.email : 'Mode invité — aucun compte'}</p>
