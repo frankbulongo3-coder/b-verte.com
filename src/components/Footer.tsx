@@ -14,7 +14,7 @@ export default function Footer() {
         <Link
           to={CLUB_RFI_PROFILE}
           aria-label="Club RFI Beni — notre partenaire. Voir le profil."
-          className="inline-flex items-center rounded-2xl bg-brand-50 ring-1 ring-brand-600/15 shadow-[0_2px_10px_rgba(7,91,54,0.08)] px-4 py-3 hover:ring-brand-600/35 transition active:scale-[0.98]"
+          className="inline-flex items-center rounded-2xl bg-brand-50 px-4 py-3 transition active:scale-[0.98]"
         >
           {/* Club RFI logo with the white font removed (transparent cutouts show the soft-green tile) */}
           <img src="/partners/club-rfi.png" alt="" aria-hidden className="h-16 w-auto" />
