@@ -23,7 +23,7 @@ export default function Footer() {
           <img src={isDark ? '/partners/club-rfi-white.png' : '/partners/club-rfi.png'} alt="" aria-hidden className="h-8 w-auto" />
         </Link>
 
-        <p className="font-medium text-[11px] uppercase tracking-[0.18em] text-muted">
+        <p className="font-medium text-[11px] tracking-[0.04em] text-muted">
           © {new Date().getFullYear()} B-VERTE
         </p>
       </div>
