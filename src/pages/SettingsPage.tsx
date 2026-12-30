@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  FaArrowLeft, FaBell, FaChevronRight, FaCircleInfo, FaGear, FaGlobe, FaLock, FaPalette,
-  FaRightFromBracket, FaShieldHalved, FaUser, FaUserSlash, FaCircleQuestion,
+  FaArrowLeft, FaBell, FaChevronRight, FaCircleInfo, FaGear, FaGlobe, FaLock, FaMoon, FaPalette,
+  FaRightFromBracket, FaShieldHalved, FaSun, FaUser, FaUserSlash, FaCircleQuestion,
 } from 'react-icons/fa6';
 import Avatar from '../components/Avatar';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../lib/theme';
 import { guestProfile } from '../lib/api';
 
 interface ToggleRow {
@@ -25,6 +26,7 @@ const TOGGLES: ToggleRow[] = [
 
 export default function SettingsPage() {
   const { user, signOut } = useAuth();
+  const { isDark, toggle: toggleTheme } = useTheme();
   const navigate = useNavigate();
   const [lang, setLang] = useState<'Français' | 'English'>('Français');
   const [state, setState] = useState<Record<string, boolean>>(() =>
@@ -145,6 +147,12 @@ export default function SettingsPage() {
       </section>
 
       <section className="bg-white rounded-[1.3rem] ring-1 ring-line divide-y divide-line overflow-hidden">
+        <Row
+          icon={isDark ? <FaMoon size={15} aria-hidden /> : <FaSun size={15} className="text-solar-500" aria-hidden />}
+          label="Mode nuit"
+          desc={isDark ? 'Thème sombre actif' : 'Thème clair actif — touchez pour passer en mode nuit'}
+          right={<Switch on={isDark} onClick={toggleTheme} label="Mode nuit" />}
+        />
         <Row
           icon={<FaGlobe size={15} aria-hidden />}
           label="Langue"

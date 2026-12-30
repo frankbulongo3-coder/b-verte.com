@@ -3,6 +3,7 @@ import { FaBell, FaGraduationCap, FaHouse, FaMagnifyingGlass, FaComments, FaPlus
 import { useAuth } from '../context/AuthContext';
 import { GUEST_ID, guestProfile } from '../lib/api';
 import Avatar from './Avatar';
+import ThemeToggle from './ThemeToggle';
 
 const desktopLink = ({ isActive }: { isActive: boolean }) =>
   `inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[13px] font-semibold transition ${
@@ -48,6 +49,7 @@ export default function Header() {
           >
             <FaPlus size={12} aria-hidden /> Publier
           </Link>
+          <ThemeToggle />
           <Link to="/explore" aria-label="Rechercher" className="w-10 h-10 rounded-full bg-brand-50 ring-1 ring-brand-600/10 text-brand-800 flex items-center justify-center hover:bg-brand-100 transition active:scale-95">
             <FaMagnifyingGlass size={16} aria-hidden />
           </Link>

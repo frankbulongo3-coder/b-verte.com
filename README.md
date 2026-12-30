@@ -45,6 +45,8 @@ Mobile-first social app (5-tab floating glass bottom nav: Accueil · Communauté
 | `/settings` | Settings & privacy (toggles persisted locally) |
 | `/auth` | Login / register (interests) / forgot password + social buttons |
 
+Day/night mode: sun/moon switch icon in the header (also on splash/auth and in Paramètres → Mode nuit), persisted in `bv-theme`, defaults to the OS preference.
+
 Brand palette: forest `#075B36`, primary `#119447`, fresh `#39B54A`, solar `#F7C843`
 (tokens in `src/index.css`). Showcase data (communities/courses/alerts/chats…)
 lives in `src/lib/showcase.ts`; posts/profiles are real (Supabase or guest-local).

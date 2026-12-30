@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --font-sans: "Inter", ui-sans-system, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-display: "Plus Jakarta Sans", "Inter", ui-sans-system, system-ui, sans-serif;
@@ -29,7 +31,75 @@ body {
   @apply bg-appbg text-ink antialiased;
   font-feature-settings: "cv11", "ss01";
   text-rendering: optimizeLegibility;
+  transition: background-color 0.35s ease, color 0.35s ease;
 }
+
+/* ---------- Night mode (html.dark, toggled by ThemeToggle / Paramètres) ----------
+   Token variables flip automatically (bg-appbg, ring-line, divide-line, text-muted…).
+   Card surfaces use .bg-white and brand/neutral text classes are remapped to
+   readable light tones on the deep-forest night surfaces below. */
+.dark {
+  color-scheme: dark;
+  --color-appbg: #0a1610;
+  --color-line: #21382a;
+  --color-ink: #e9f4ec;
+  --color-muted: #9db4a6;
+  --color-brand-50: #173423;
+  --color-brand-100: #1e4230;
+}
+.dark .bg-white {
+  background-color: #13261a;
+}
+.dark .bg-white\/85 {
+  background-color: rgb(9 20 13 / 0.88);
+}
+.dark .bg-white\/90 {
+  background-color: rgb(9 20 13 / 0.9);
+}
+.dark .bg-white\/55 {
+  background-color: rgb(9 20 13 / 0.62);
+}
+.dark .border-white\/60 {
+  border-color: rgb(255 255 255 / 0.14);
+}
+/* Keep small white-on-green controls white in night mode */
+.dark button[role="switch"] > span {
+  background-color: #ffffff;
+}
+.dark .bg-white.text-green-800 {
+  background-color: #ffffff;
+  color: #166534;
+}
+/* Text remapping for night surfaces */
+.dark .text-brand-600 { color: #4cc38a; }
+.dark .text-brand-700 { color: #57c785; }
+.dark .text-brand-800 { color: #a9dcb4; }
+.dark .text-brand-900 { color: #dcf2e1; }
+.dark .text-brand-950 { color: #eef7ef; }
+.dark .hover\:text-brand-800:hover { color: #a9dcb4; }
+.dark .text-neutral-300 { color: #677b6d; }
+.dark .text-neutral-400 { color: #8aa392; }
+.dark .text-neutral-500 { color: #9db3a4; }
+.dark .text-neutral-600 { color: #b7ccbd; }
+.dark .text-neutral-700 { color: #cfe2d4; }
+.dark .text-neutral-800 { color: #e3f0e6; }
+.dark .ring-neutral-200 { --tw-ring-color: #2a4433; }
+.dark .bg-neutral-300 { background-color: #33463a; }
+/* Solar-yellow chips keep dark text */
+.dark .bg-solar-400 { color: #063f27; }
+/* Amber / red alert surfaces */
+.dark .bg-amber-50 { background-color: #2b2113; }
+.dark .bg-amber-100 { background-color: #33270f; }
+.dark .text-amber-600 { color: #e8b34b; }
+.dark .text-amber-700 { color: #f0c268; }
+.dark .text-amber-800 { color: #f2c66d; }
+.dark .ring-amber-200 { --tw-ring-color: #4a3a1a; }
+.dark .border-amber-200 { border-color: #4a3a1a; }
+.dark .bg-red-50 { background-color: #2e1519; }
+.dark .text-red-600 { color: #f19292; }
+.dark .text-red-700 { color: #f19292; }
+.dark .ring-red-200 { --tw-ring-color: #4a2328; }
+.dark .border-red-200 { border-color: #4a2328; }
 
 ::selection {
   background: #16a34a;
