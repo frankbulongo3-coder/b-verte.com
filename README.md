@@ -39,7 +39,7 @@ Without Supabase env vars the app falls back to built-in demo data
 
 Schema + RLS + public `media` bucket + signup trigger live in
 `supabase/migrations/0001_create_bverte_schema.sql` (already applied to the
-`b-verte` Supabase project, seeded with 15 demo profiles / 35 posts (13 samples + 22 articles mirroring the live feed; see `supabase/seed-live-sample.sql`) using
+`b-verte` Supabase project, all sample posts have been deleted (0 posts; profiles kept). Seed SQL is retained in `supabase/seed.sql` / `supabase/seed-live-sample.sql` if you want to repopulate using
 the generated images in `public/demo/`; see `supabase/seed.sql`).
 
 Auth note: email autoconfirm is **on** for this clone project so signup works
