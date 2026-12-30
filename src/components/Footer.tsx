@@ -11,7 +11,7 @@ const CLUB_RFI_PROFILE = '/profile/11111111-1111-4111-8111-111111111111';
 export default function Footer() {
   const { isDark } = useTheme();
   return (
-    <footer className="bg-white font-futura">
+    <footer className="bg-white font-montserrat">
       <div className="max-w-xl lg:max-w-6xl mx-auto px-4 py-4 flex flex-col items-center gap-2 text-center">
         <Link
           to={CLUB_RFI_PROFILE}
