@@ -3,30 +3,53 @@ import { Link } from 'react-router-dom';
 /** Club RFI Beni — demo profile seeded in Supabase / demo data. */
 const CLUB_RFI_PROFILE = '/profile/11111111-1111-4111-8111-111111111111';
 
+const LINKS = [
+  { to: '/feed', label: 'Accueil' },
+  { to: '/communities', label: 'Communautés' },
+  { to: '/learn', label: 'VERTER' },
+  { to: '/alerts', label: 'Alertes' },
+  { to: '/messages', label: 'Messages' },
+];
+
+/**
+ * Compact, classic footer — small centred type, quick links,
+ * the sole partner (Club RFI) and the essentials only.
+ */
 export default function Footer() {
   return (
-    <footer className="border-t border-line bg-white/70 backdrop-blur-xl">
-      <div className="max-w-xl lg:max-w-6xl mx-auto px-4 py-6 flex flex-col items-center text-center gap-3">
-        {/* Sole official partner */}
-        <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-muted">
-          Partenaire officiel
-        </p>
-        <Link
-          to={CLUB_RFI_PROFILE}
-          aria-label="Club RFI Beni — notre partenaire. Voir le profil."
-          className="inline-flex items-center rounded-2xl bg-brand-50 px-4 py-3 transition active:scale-[0.98]"
-        >
-          {/* Club RFI logo with the white font removed (transparent cutouts show the soft-green tile) */}
-          <img src="/partners/club-rfi.png" alt="" aria-hidden className="h-16 w-auto" />
-        </Link>
+    <footer className="border-t border-line bg-white">
+      <div className="max-w-xl lg:max-w-6xl mx-auto px-4 py-4 flex flex-col items-center gap-2 text-center">
+        <nav aria-label="Pied de page" className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+          {LINKS.map((l, i) => (
+            <span key={l.to} className="inline-flex items-center gap-3">
+              {i > 0 && <span aria-hidden className="text-neutral-300 text-[10px]">·</span>}
+              <Link to={l.to} className="text-[11px] font-semibold text-brand-800 hover:underline">
+                {l.label}
+              </Link>
+            </span>
+          ))}
+        </nav>
 
-        <div className="flex items-center gap-2 pt-1 text-muted">
-          <img src="/logo.svg" alt="" className="w-5 h-5 rounded-md" aria-hidden />
-          <p className="font-mono text-[10px] uppercase tracking-[0.18em]">
-            Connecter · Vérifier · Alerter · Former · Agir
-          </p>
+        <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1.5">
+          <span className="font-mono text-[9px] font-semibold uppercase tracking-[0.18em] text-muted">
+            Partenaire
+          </span>
+          <Link
+            to={CLUB_RFI_PROFILE}
+            aria-label="Club RFI Beni — notre partenaire. Voir le profil."
+            className="inline-flex items-center rounded-lg bg-brand-50 px-2 py-1 transition active:scale-[0.98]"
+          >
+            {/* Club RFI logo with the white font removed (soft-green tile shows through the cutouts) */}
+            <img src="/partners/club-rfi.png" alt="" aria-hidden className="h-8 w-auto" />
+          </Link>
+          <span aria-hidden className="text-neutral-300 text-[10px]">·</span>
+          <span className="text-[11px] text-muted">Beni, Nord-Kivu · RDC</span>
         </div>
-        <p className="text-[11px] text-muted">© {new Date().getFullYear()} B-VERTE — RDC</p>
+
+        <p className="flex items-center gap-1.5 font-mono text-[10px] tracking-wide text-muted">
+          <img src="/logo.svg" alt="" className="w-3.5 h-3.5 rounded-[4px]" aria-hidden />
+          © {new Date().getFullYear()} B-VERTE
+        </p>
       </div>
     </footer>
   );
