@@ -102,7 +102,7 @@ export default function NewPostPage() {
       <section className="bg-white rounded-[1.4rem] ring-1 ring-line shadow-[0_1px_2px_rgba(23,37,29,0.05)] px-5 py-5">
         <h1 className="font-display font-extrabold tracking-tight text-xl text-brand-950">Créer une publication</h1>
         {!user && (
-          <p className="text-xs bg-brand-50 border border-brand-600/15 text-brand-800 rounded-xl px-3 py-2 mt-3">
+          <p className="text-xs text-brand-800 mt-3">
             Mode invité : aucun compte requis. Ta publication s’affiche dans le fil (elle reste sur cet appareil).
           </p>
         )}
