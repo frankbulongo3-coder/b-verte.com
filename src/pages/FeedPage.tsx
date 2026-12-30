@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  PiChartLine, PiChartBar, PiHash, PiHeartFill, PiImage, PiLeaf, PiNewspaper, PiPlus, PiSolarPanel, PiWarning, PiUsers, PiVideoCamera,
+  PiChartLine, PiChartBar, PiHash, PiHeartFill, PiImage, PiLeaf, PiNewspaper, PiPlus, PiWarning, PiUsers, PiVideoCamera,
 } from 'react-icons/pi';
 import PostCard from '../components/PostCard';
 import Avatar from '../components/Avatar';
@@ -370,8 +370,8 @@ export default function FeedPage() {
           </section>
 
           <section className="bg-white rounded-[1.4rem] ring-1 ring-line px-5 py-4">
-            <p className="font-display font-extrabold tracking-tight text-brand-950 flex items-center gap-2">
-              <PiSolarPanel size={15} className="text-brand-600" aria-hidden /> B-VERTE
+            <p className="font-display font-extrabold tracking-tight text-brand-950">
+              B-VERTE
             </p>
             <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted mt-1.5">Connecter · Vérifier · Alerter · Former · Agir</p>
             <p className="text-[11px] text-muted mt-3">© {new Date().getFullYear()} B-VERTE — RDC</p>
