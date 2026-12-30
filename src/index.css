@@ -3,8 +3,8 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Manrope", ui-sans-system, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Outfit", "Manrope", ui-sans-system, system-ui, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
 
   /* B-VERTE brand palette */
   --color-brand-50: #eaf7ed;
@@ -20,9 +20,7 @@
   --color-muted: #78847b;
   --color-line: #e5ede6;
   --color-appbg: #f7f9f7;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  /* Montserrat for footers */
-  --font-montserrat: "Montserrat", ui-sans-system, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "SF Pro Text", Menlo, monospace;
 }
 
 html {
