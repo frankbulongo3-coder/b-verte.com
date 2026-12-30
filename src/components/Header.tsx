@@ -21,27 +21,29 @@ export default function Header() {
           <NavLink to="/feed" className={linkCls}>
             Fil
           </NavLink>
-          {user && (
-            <NavLink to="/new" className={linkCls}>
-              Publier
-            </NavLink>
-          )}
+          {/* Publishing is open to everyone — no account required */}
+          <NavLink to="/new" className={linkCls}>
+            Publier
+          </NavLink>
           {user ? (
-            <>
-              <button
-                onClick={async () => {
-                  await signOut();
-                  navigate('/feed');
-                }}
-                className="px-3 py-1.5 rounded-full text-sm font-medium text-green-900 hover:bg-green-100"
-              >
-                Déconnexion
-              </button>
-            </>
+            <button
+              onClick={async () => {
+                await signOut();
+                navigate('/feed');
+              }}
+              className="px-3 py-1.5 rounded-full text-sm font-medium text-green-900 hover:bg-green-100"
+            >
+              Déconnexion
+            </button>
           ) : (
-            <NavLink to="/auth" className={linkCls}>
-              Connexion
-            </NavLink>
+            <>
+              <span className="hidden sm:inline-flex items-center gap-1 text-xs font-semibold text-green-800 bg-green-100 border border-green-200 rounded-full px-2.5 py-1.5">
+                👤 Invité
+              </span>
+              <NavLink to="/auth" className={linkCls}>
+                Connexion
+              </NavLink>
+            </>
           )}
         </nav>
       </div>

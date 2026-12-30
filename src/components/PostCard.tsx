@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import Avatar from './Avatar';
 import { mediaUrl } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
@@ -32,20 +32,16 @@ export default function PostCard({ post: initial, linkCard = true }: { post: Pos
   const [post, setPost] = useState(initial);
   const [busy, setBusy] = useState(false);
   const { user } = useAuth();
-  const navigate = useNavigate();
   const img = mediaUrl(post.media_path);
 
   const onLike = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
     if (busy) return;
-    if (!user) {
-      navigate(`/auth?reason=auth_required&from=${encodeURIComponent(location.pathname)}`);
-      return;
-    }
+    // No login wall: guests like locally, members like via Supabase.
     setBusy(true);
     try {
-      setPost(await toggleLike(post, user.id));
+      setPost(await toggleLike(post, user?.id ?? null));
     } catch {
       /* keep previous state on error */
     } finally {

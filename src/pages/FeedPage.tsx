@@ -28,11 +28,9 @@ export default function FeedPage() {
           <h1 className="text-xl font-bold text-green-900">Fil d'actualité</h1>
           <p className="text-xs text-neutral-500">Connecter · Vérifier · Alerter · Former · Agir</p>
         </div>
-        {user && (
-          <Link to="/new" className="bg-green-600 hover:bg-green-700 text-white text-sm font-semibold rounded-full px-4 py-2">
-            + Publier
-          </Link>
-        )}
+        <Link to="/new" className="bg-green-600 hover:bg-green-700 text-white text-sm font-semibold rounded-full px-4 py-2">
+          + Publier
+        </Link>
       </div>
 
       {error && (
@@ -54,11 +52,9 @@ export default function FeedPage() {
           <p className="text-4xl mb-2" aria-hidden>🌱</p>
           <p className="font-semibold">Aucune publication pour le moment</p>
           <p className="text-sm text-neutral-500 mt-1">Le fil se remplira dès les premières publications.</p>
-          {user && (
-            <Link to="/new" className="inline-block mt-4 bg-green-600 text-white font-semibold rounded-full px-5 py-2 text-sm">
-              Publier la première action
-            </Link>
-          )}
+          <Link to="/new" className="inline-block mt-4 bg-green-600 text-white font-semibold rounded-full px-5 py-2 text-sm">
+            Publier la première action
+          </Link>
         </div>
       )}
 

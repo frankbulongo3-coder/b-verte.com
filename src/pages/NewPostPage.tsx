@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { createPost } from '../lib/api';
 
 export default function NewPostPage() {
-  const { user, loading } = useAuth();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const [body, setBody] = useState('');
   const [file, setFile] = useState<File | null>(null);
@@ -12,9 +12,7 @@ export default function NewPostPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  if (!loading && !user) {
-    return <Navigate to="/auth?reason=auth_required&from=%2Fnew" replace />;
-  }
+  // Open to guests too — no login, no account creation required.
 
   const onFile = (f: File | null) => {
     setFile(f);
@@ -26,7 +24,7 @@ export default function NewPostPage() {
     setError(null);
     setBusy(true);
     try {
-      await createPost({ authorId: user?.id || 'demo-user', body, file });
+      await createPost({ authorId: user?.id ?? null, body, file });
       navigate('/feed');
     } catch (err: any) {
       setError(err?.message || 'Échec de la publication');
@@ -43,6 +41,12 @@ export default function NewPostPage() {
       <section className="bg-white rounded-2xl border border-green-100 px-4 py-5">
         <h1 className="font-bold text-lg text-green-900">Nouvelle publication</h1>
         <p className="text-xs text-neutral-500 mt-0.5">Partage une action, une alerte ou un moment fort de ton engagement.</p>
+        {!user && (
+          <p className="text-xs bg-green-50 border border-green-200 text-green-800 rounded-xl px-3 py-2 mt-3">
+            👤 Mode invité : aucun compte requis. Ta publication s'affiche immédiatement dans le fil
+            (elle reste sur cet appareil — crée un compte seulement si tu veux la partager durablement).
+          </p>
+        )}
         <form onSubmit={submit} className="mt-4 space-y-3">
           <label htmlFor="body" className="sr-only">Texte de la publication</label>
           <textarea

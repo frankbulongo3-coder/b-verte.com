@@ -2,29 +2,90 @@ import { supabase, supabaseConfigured } from './supabase';
 import { demoPosts, demoProfiles } from './demo';
 import type { Post, Profile } from './types';
 
-type PostRow = {
-  id: string;
-  author_id: string;
-  body: string;
-  media_path: string | null;
-  category: string;
-  created_at: string;
+/**
+ * Guest mode: the app is fully open — browsing, liking and publishing work
+ * with NO login and NO account. Guest activity is stored locally in the
+ * browser (localStorage) and merged into the feed client-side; it is never
+ * written to Supabase. Logged-in users use the real backend as before.
+ */
+export const GUEST_ID = '99999999-9999-4999-8999-999999999999';
+
+export const guestProfile: Profile = {
+  id: GUEST_ID,
+  display_name: 'Invité',
+  avatar_path: null,
+  bio: 'Mode invité — aucun compte requis pour explorer et publier.',
+  created_at: new Date().toISOString(),
 };
 
-function withDemoLikes(post: Post): Post {
-  let liked: string[] = [];
+const GUEST_POSTS_KEY = 'bv-guest-posts';
+const GUEST_LIKES_KEY = 'bv-guest-likes';
+const DEMO_LIKES_KEY = 'bv-demo-likes';
+
+function readIds(key: string): string[] {
   try {
-    liked = JSON.parse(localStorage.getItem('bv-demo-likes') || '[]');
+    const v = JSON.parse(localStorage.getItem(key) || '[]');
+    return Array.isArray(v) ? v : [];
   } catch {
-    liked = [];
+    return [];
   }
-  const isLiked = liked.includes(post.id);
-  return { ...post, liked_by_me: isLiked, like_count: post.like_count + (isLiked ? 1 : 0) };
+}
+
+function writeIds(key: string, ids: string[]) {
+  try {
+    localStorage.setItem(key, JSON.stringify(ids));
+  } catch {
+    /* storage unavailable (private mode) — guests still work in-session */
+  }
+}
+
+export function getGuestPosts(): Post[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(GUEST_POSTS_KEY) || '[]');
+    return Array.isArray(v) ? v : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveGuestPosts(posts: Post[]) {
+  try {
+    localStorage.setItem(GUEST_POSTS_KEY, JSON.stringify(posts));
+  } catch {
+    /* quota exceeded etc. — post still shows for this session via merge below */
+  }
+}
+
+function withLocalLikes(post: Post, likedIds: string[]): Post {
+  // Source posts arrive with liked_by_me=false for guests; apply the local set.
+  const isLiked = likedIds.includes(post.id);
+  return {
+    ...post,
+    liked_by_me: isLiked,
+    like_count: post.like_count + (isLiked && !post.liked_by_me ? 1 : 0),
+  };
+}
+
+function sortDesc(posts: Post[]): Post[] {
+  return [...posts].sort((a, b) => +new Date(b.created_at) - +new Date(a.created_at));
+}
+
+function mergeGuestPosts(base: Post[], userId: string | null): Post[] {
+  const guest = getGuestPosts();
+  const guestIds = new Set(guest.map((p) => p.id));
+  let merged = base.filter((p) => !guestIds.has(p.id));
+  if (!userId) {
+    const likes = readIds(GUEST_LIKES_KEY);
+    merged = merged.map((p) => withLocalLikes(p, likes));
+  }
+  return sortDesc([...guest, ...merged]);
 }
 
 export async function fetchFeed(userId: string | null): Promise<Post[]> {
   if (!supabaseConfigured || !supabase) {
-    return demoPosts.map(withDemoLikes);
+    const demoLikes = readIds(DEMO_LIKES_KEY);
+    const base = demoPosts.map((p) => withLocalLikes(p, demoLikes));
+    return mergeGuestPosts(base, userId);
   }
   const { data, error } = await supabase
     .from('posts')
@@ -32,7 +93,7 @@ export async function fetchFeed(userId: string | null): Promise<Post[]> {
     .order('created_at', { ascending: false })
     .limit(50);
   if (error) throw error;
-  return (data ?? []).map((row: any) => {
+  const posts = (data ?? []).map((row: any) => {
     const likes: any[] = row.likes ?? [];
     return {
       id: row.id,
@@ -46,13 +107,12 @@ export async function fetchFeed(userId: string | null): Promise<Post[]> {
       liked_by_me: userId ? likes.some((l: any) => l.user_id === userId) : false,
     } as Post;
   });
+  return mergeGuestPosts(posts, userId);
 }
 
 export async function fetchPost(id: string, userId: string | null): Promise<Post | null> {
-  if (!supabaseConfigured || !supabase) {
-    const p = demoPosts.find((x) => x.id === id);
-    return p ? withDemoLikes(p) : null;
-  }
+  const guest = getGuestPosts().find((p) => p.id === id);
+  if (guest) return guest;
   const feed = await fetchFeed(userId);
   return feed.find((p) => p.id === id) ?? null;
 }
@@ -60,10 +120,20 @@ export async function fetchPost(id: string, userId: string | null): Promise<Post
 export async function fetchProfile(
   id: string,
 ): Promise<{ profile: Profile; posts: Post[] } | null> {
+  if (id === GUEST_ID) {
+    return { profile: guestProfile, posts: getGuestPosts() };
+  }
   if (!supabaseConfigured || !supabase) {
     const profile = demoProfiles[id];
     if (!profile) return null;
-    return { profile, posts: demoPosts.filter((p) => p.author_id === id).map(withDemoLikes) };
+    const demoLikes = readIds(DEMO_LIKES_KEY);
+    return {
+      profile,
+      posts: sortDesc([
+        ...getGuestPosts().filter((p) => p.author_id === id),
+        ...demoPosts.filter((p) => p.author_id === id).map((p) => withLocalLikes(p, demoLikes)),
+      ]),
+    };
   }
   const [{ data: profile, error }, posts] = await Promise.all([
     supabase.from('profiles').select('*').eq('id', id).single(),
@@ -73,23 +143,26 @@ export async function fetchProfile(
   return { profile: profile as Profile, posts: posts.filter((p) => p.author_id === id) };
 }
 
-export async function toggleLike(post: Post, userId: string): Promise<Post> {
-  if (!supabaseConfigured || !supabase) {
-    let liked: string[] = [];
-    try {
-      liked = JSON.parse(localStorage.getItem('bv-demo-likes') || '[]');
-    } catch {
-      liked = [];
-    }
-    const next = post.liked_by_me ? liked.filter((x) => x !== post.id) : [...liked, post.id];
-    localStorage.setItem('bv-demo-likes', JSON.stringify(next));
-    const idx = demoPosts.findIndex((p) => p.id === post.id);
-    if (idx >= 0) demoPosts[idx] = { ...demoPosts[idx], liked_by_me: !post.liked_by_me };
-    return {
+export async function toggleLike(post: Post, userId: string | null): Promise<Post> {
+  // Guests (and demo mode): like locally, no account, no backend write.
+  if (!userId || !supabaseConfigured || !supabase) {
+    const key = supabaseConfigured ? GUEST_LIKES_KEY : DEMO_LIKES_KEY;
+    const liked = readIds(key).filter((x) => x !== post.id);
+    if (!post.liked_by_me) liked.push(post.id);
+    writeIds(key, liked);
+    const updated: Post = {
       ...post,
       liked_by_me: !post.liked_by_me,
-      like_count: post.like_count + (post.liked_by_me ? -1 : 1),
+      like_count: Math.max(0, post.like_count + (post.liked_by_me ? -1 : 1)),
     };
+    // Keep a guest post's stored liked state in sync.
+    const guests = getGuestPosts();
+    const idx = guests.findIndex((p) => p.id === post.id);
+    if (idx >= 0) {
+      guests[idx] = updated;
+      saveGuestPosts(guests);
+    }
+    return updated;
   }
   if (post.liked_by_me) {
     const { error } = await supabase.from('likes').delete().eq('post_id', post.id).eq('user_id', userId);
@@ -101,58 +174,65 @@ export async function toggleLike(post: Post, userId: string): Promise<Post> {
   return { ...post, liked_by_me: true, like_count: post.like_count + 1 };
 }
 
+function fileToDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(new Error("Impossible de lire l'image."));
+    reader.readAsDataURL(file);
+  });
+}
+
 export async function createPost(params: {
-  authorId: string;
+  authorId: string | null;
   body: string;
   file: File | null;
 }): Promise<Post> {
   const body = params.body.trim();
   if (!body) throw new Error('Le texte de la publication est requis.');
 
-  if (!supabaseConfigured || !supabase) {
-    const author: Profile = {
-      id: params.authorId || '33333333-3333-4333-8333-333333333333',
-      display_name: 'Vous',
-      avatar_path: null,
-      bio: '',
-      created_at: new Date().toISOString(),
-    };
-    const post: Post = {
-      id: `local-${Date.now()}`,
-      author_id: author.id,
-      body,
-      media_path: params.file ? URL.createObjectURL(params.file) : null,
-      category: 'Vert',
-      created_at: new Date().toISOString(),
-      author,
+  // Logged-in users publish to Supabase; guests publish locally (no account).
+  if (supabaseConfigured && supabase && params.authorId) {
+    let mediaPath: string | null = null;
+    if (params.file) {
+      const ext = params.file.name.split('.').pop()?.toLowerCase() || 'jpg';
+      mediaPath = `${params.authorId}/${crypto.randomUUID()}.${ext}`;
+      const { error: upErr } = await supabase.storage
+        .from('media')
+        .upload(mediaPath, params.file, { contentType: params.file.type || undefined });
+      if (upErr) throw upErr;
+    }
+    const { data, error } = await supabase
+      .from('posts')
+      .insert({ author_id: params.authorId, body, media_path: mediaPath, category: 'Vert' })
+      .select('id, author_id, body, media_path, category, created_at')
+      .single();
+    if (error) throw error;
+    const { data: profile } = await supabase.from('profiles').select('*').eq('id', params.authorId).single();
+    return {
+      ...(data as any),
+      author: (profile as Profile) ?? { id: params.authorId, display_name: 'Vous', avatar_path: null, bio: '', created_at: (data as any).created_at },
       like_count: 0,
       liked_by_me: false,
     };
-    demoPosts.unshift(post);
-    return post;
   }
 
-  let mediaPath: string | null = null;
-  if (params.file) {
-    const ext = params.file.name.split('.').pop()?.toLowerCase() || 'jpg';
-    mediaPath = `${params.authorId}/${crypto.randomUUID()}.${ext}`;
-    const { error: upErr } = await supabase.storage
-      .from('media')
-      .upload(mediaPath, params.file, { contentType: params.file.type || undefined });
-    if (upErr) throw upErr;
-  }
-  const { data, error } = await supabase
-    .from('posts')
-    .insert({ author_id: params.authorId, body, media_path: mediaPath, category: 'Vert' })
-    .select('id, author_id, body, media_path, category, created_at')
-    .single();
-  if (error) throw error;
-  const row = data as PostRow;
-  const { data: profile } = await supabase.from('profiles').select('*').eq('id', params.authorId).single();
-  return {
-    ...row,
-    author: (profile as Profile) ?? { id: params.authorId, display_name: 'Vous', avatar_path: null, bio: '', created_at: row.created_at },
+  // Guest / demo-mode local publish — persisted in this browser only.
+  const media_path = params.file ? await fileToDataUrl(params.file) : null;
+  const author: Profile = params.authorId
+    ? { id: params.authorId, display_name: 'Vous', avatar_path: null, bio: '', created_at: new Date().toISOString() }
+    : guestProfile;
+  const post: Post = {
+    id: `guest-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    author_id: author.id,
+    body,
+    media_path,
+    category: 'Vert',
+    created_at: new Date().toISOString(),
+    author,
     like_count: 0,
     liked_by_me: false,
   };
+  saveGuestPosts([post, ...getGuestPosts()]);
+  return post;
 }

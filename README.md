@@ -47,8 +47,10 @@ without SMTP — turn it off and configure SMTP before any production use.
 
 ## Deviations from the live site (deliberate)
 
-- Posts/profiles are publicly readable here; the live site bounces logged-out
-  visitors to `/auth`. Actions (like, publish) still require an account.
+- **Fully open, no account needed**: browsing, liking and publishing all work
+  as a guest ("Invité"). Guest posts/likes are stored locally in the browser
+  (`localStorage`) and merged into the feed client-side; they are not synced
+  to Supabase. Creating an account (optional) makes activity durable/shared.
 - Media bucket is **public** (no 1-hour signed URLs expiring on cached pages).
 - Missing avatars fall back to an initial-letter avatar instead of the live
   site's broken `Object not found` image.
