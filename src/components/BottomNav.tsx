@@ -16,7 +16,7 @@ export default function BottomNav() {
   return (
     <nav
       aria-label="Navigation principale"
-      className="fixed bottom-0 inset-x-0 z-40 pointer-events-none md:hidden"
+      className="fixed bottom-0 inset-x-0 z-40 pointer-events-none"
       style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 12px)' }}
     >
       <div className="max-w-xl mx-auto px-4">
