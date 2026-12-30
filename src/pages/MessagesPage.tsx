@@ -9,15 +9,15 @@ function toProfile(name: string): Profile {
   return { id: name, display_name: name, avatar_path: null, bio: '', created_at: new Date().toISOString() };
 }
 
-/** Messages footer notice — text only, no logos. */
+/** Messages footer notice — text only, no logos. Pinned just on top of the bottom bar. */
 function MessagesFooterNote({ className = '' }: { className?: string }) {
   return (
-    <div className={`text-center ${className}`} role="note">
-      <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">Messages chiffrés</p>
-      <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-muted/80 mt-1">
-        © {new Date().getFullYear()} B-VERTE · Tous droits réservés
-      </p>
-    </div>
+    <p
+      role="note"
+      className={`mx-auto w-fit max-w-full truncate rounded-full bg-appbg/85 backdrop-blur px-3 py-1 ring-1 ring-line font-mono text-[9px] font-semibold uppercase tracking-[0.14em] text-muted ${className}`}
+    >
+      Messages chiffrés · © {new Date().getFullYear()} B-VERTE — Tous droits réservés
+    </p>
   );
 }
 
@@ -26,7 +26,7 @@ export default function MessagesPage() {
   const list = conversations.filter((c) => !query.trim() || c.name.toLowerCase().includes(query.trim().toLowerCase()));
 
   return (
-    <main className="max-w-xl lg:max-w-2xl mx-auto px-3 sm:px-4 py-4 pb-28">
+    <main className="max-w-xl lg:max-w-2xl mx-auto px-3 sm:px-4 py-4 pb-40">
       <div className="flex items-center justify-between gap-3">
         <div>
           <h1 className="font-display font-extrabold tracking-tight text-[1.6rem] text-brand-950">Messages</h1>
@@ -73,7 +73,10 @@ export default function MessagesPage() {
         )}
       </ul>
 
-      <MessagesFooterNote className="mt-7" />
+      {/* Fixed just on top of the bottom bar */}
+      <div className="fixed inset-x-0 bottom-[96px] z-30 pointer-events-none px-3">
+        <MessagesFooterNote />
+      </div>
     </main>
   );
 }
@@ -148,12 +151,8 @@ export function ConversationPage() {
         <div ref={bottomRef} />
       </div>
 
-      <form onSubmit={send} className="fixed bottom-[92px] inset-x-0 z-30 lg:bottom-6 pointer-events-none">
+      <form onSubmit={send} className="fixed bottom-[118px] inset-x-0 z-30 pointer-events-none">
         <div className="max-w-xl lg:max-w-2xl mx-auto px-3 sm:px-4">
-          {/* Fixed footer notice — pinned above the composer, never moves up with the thread */}
-          <p className="pointer-events-none mx-auto mb-1.5 w-fit max-w-full rounded-full bg-appbg/85 backdrop-blur px-3 py-1 ring-1 ring-line font-mono text-[9px] font-semibold uppercase tracking-[0.14em] text-muted truncate">
-            Messages chiffrés · © {new Date().getFullYear()} B-VERTE — Tous droits réservés
-          </p>
           <div className="pointer-events-auto flex items-center gap-2 bg-white/85 backdrop-blur-xl ring-1 ring-line rounded-full p-1.5 shadow-[0_10px_35px_-10px_rgba(7,91,54,0.35)]">
             <button type="button" aria-label="Joindre un fichier" className="w-10 h-10 rounded-full text-brand-700 hover:bg-brand-50 flex items-center justify-center shrink-0 transition active:scale-95">
               <PiPaperclip size={16} aria-hidden />
@@ -171,6 +170,11 @@ export function ConversationPage() {
           </div>
         </div>
       </form>
+
+      {/* Fixed just on top of the bottom bar, under the composer */}
+      <div className="fixed inset-x-0 bottom-[96px] z-30 pointer-events-none px-3">
+        <MessagesFooterNote />
+      </div>
     </main>
   );
 }
