@@ -21,16 +21,8 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-40 bg-white/85 backdrop-blur-xl border-b border-line">
       <div className="max-w-xl lg:max-w-6xl mx-auto px-4 h-16 flex items-center gap-2">
-        <Link to="/feed" className="flex items-center gap-2.5 mr-auto lg:mr-2">
-          <img src="/logo.svg" alt="B-Verte" className="w-9 h-9 rounded-xl shadow-sm shadow-brand-700/20" />
-          <span className="flex flex-col leading-none">
-            <span className="font-display font-extrabold text-[19px] tracking-tight text-brand-900">
-              B<span className="text-brand-600">-</span>VERTE
-            </span>
-            <span className="font-mono text-[9px] font-semibold uppercase tracking-[0.24em] text-muted mt-1 hidden sm:block">
-              Connecter · Vérifier · Agir
-            </span>
-          </span>
+        <Link to="/feed" aria-label="B-VERTE — Accueil" className="flex items-center mr-auto lg:mr-2 active:scale-95 transition">
+          <img src="/logo.svg" alt="B-Verte" className="w-10 h-10 rounded-xl shadow-sm shadow-brand-700/20" />
         </Link>
 
         {/* Desktop / tablet primary navigation */}
