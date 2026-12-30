@@ -3,6 +3,7 @@ import Header from './components/Header';
 import BottomNav from './components/BottomNav';
 import InstallPrompt from './components/InstallPrompt';
 import ThemeToggle from './components/ThemeToggle';
+import Footer from './components/Footer';
 import FeedPage from './pages/FeedPage';
 import PostPage from './pages/PostPage';
 import ProfilePage from './pages/ProfilePage';
@@ -60,6 +61,7 @@ export default function App() {
       </div>
       {!bare && (
         <>
+          <Footer />
           <div className="h-24 lg:h-10" aria-hidden />
           <BottomNav />
           <InstallPrompt />
