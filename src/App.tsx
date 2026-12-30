@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import Header from './components/Header';
+import BottomNav from './components/BottomNav';
 import InstallPrompt from './components/InstallPrompt';
 import FeedPage from './pages/FeedPage';
 import PostPage from './pages/PostPage';
@@ -27,6 +28,8 @@ export default function App() {
           B-VERTE — Connecter, Vérifier, Alerter, Former, Agir
         </p>
       </footer>
+      <div className="h-20" aria-hidden />
+      <BottomNav />
       <InstallPrompt />
     </div>
   );

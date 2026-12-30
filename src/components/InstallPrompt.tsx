@@ -43,7 +43,7 @@ export default function InstallPrompt() {
   };
 
   return (
-    <div className="fixed bottom-4 inset-x-4 z-50 max-w-xl mx-auto">
+    <div className="fixed bottom-24 inset-x-4 z-50 max-w-xl mx-auto">
       <div className="bg-green-800 text-white rounded-2xl shadow-lg px-4 py-3 flex items-center gap-3">
         <img src="/logo.svg" alt="" className="w-10 h-10 rounded-xl shrink-0" />
         <div className="flex-1 min-w-0">

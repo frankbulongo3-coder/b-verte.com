@@ -39,8 +39,8 @@ Without Supabase env vars the app falls back to built-in demo data
 
 Schema + RLS + public `media` bucket + signup trigger live in
 `supabase/migrations/0001_create_bverte_schema.sql` (already applied to the
-`b-verte` Supabase project, seeded with 4 demo profiles / 5 demo posts using
-the generated images in `public/demo/`).
+`b-verte` Supabase project, seeded with 6 demo profiles / 13 demo posts using
+the generated images in `public/demo/`; see `supabase/seed.sql`).
 
 Auth note: email autoconfirm is **on** for this clone project so signup works
 without SMTP — turn it off and configure SMTP before any production use.
