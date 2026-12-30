@@ -17,7 +17,7 @@ const LINKS = [
  */
 export default function Footer() {
   return (
-    <footer className="border-t border-line bg-white font-futura">
+    <footer className="bg-white font-futura">
       <div className="max-w-xl lg:max-w-6xl mx-auto px-4 py-4 flex flex-col items-center gap-2 text-center">
         <nav aria-label="Pied de page" className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
           {LINKS.map((l, i) => (

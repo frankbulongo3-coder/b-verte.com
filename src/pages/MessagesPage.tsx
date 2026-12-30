@@ -14,7 +14,7 @@ function MessagesFooterNote({ className = '' }: { className?: string }) {
   return (
     <p
       role="note"
-      className={`mx-auto w-fit max-w-full truncate rounded-full bg-appbg/85 backdrop-blur px-3 py-1 ring-1 ring-line font-futura text-[10px] font-semibold uppercase tracking-[0.2em] text-muted ${className}`}
+      className={`mx-auto w-fit max-w-full truncate rounded-full bg-appbg/85 backdrop-blur px-3 py-1 font-futura text-[10px] font-semibold uppercase tracking-[0.2em] text-muted ${className}`}
     >
       Messages chiffrés · © {new Date().getFullYear()} B-VERTE — Tous droits réservés
     </p>
