@@ -169,7 +169,7 @@ export default function FeedPage() {
                       <span className="text-solar-400">{s.icon}</span>
                       <AnimatedNumber value={s.value} />
                     </dd>
-                    <dt className="font-mono text-[9px] font-semibold uppercase tracking-[0.16em] text-brand-50/80 mt-1.5">{s.label}</dt>
+                    <dt className="font-mono text-[10px] font-medium text-brand-50/80 mt-1.5">{s.label}</dt>
                   </div>
                 ))}
               </dl>

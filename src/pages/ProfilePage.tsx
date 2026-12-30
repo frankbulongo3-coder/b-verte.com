@@ -193,7 +193,7 @@ export default function ProfilePage() {
           ].map((s) => (
             <div key={s.label} className="px-1.5 text-center min-w-0">
               <dd className="font-display font-extrabold text-[17px] leading-none flex items-center justify-center gap-1 text-brand-950">{s.icon}{s.value}</dd>
-              <dt className="font-mono text-[8.5px] font-semibold uppercase tracking-[0.14em] text-muted mt-1.5 truncate">{s.label}</dt>
+              <dt className="font-mono text-[10px] font-medium text-muted mt-1.5 truncate">{s.label}</dt>
             </div>
           ))}
         </dl>
