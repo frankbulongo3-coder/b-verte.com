@@ -151,7 +151,7 @@ export default function FeedPage() {
             <div aria-hidden className="absolute -left-16 -bottom-24 w-56 h-56 rounded-full bg-white/10 blur-2xl" />
             <div className="relative px-5 sm:px-6 pt-5 pb-4">
               <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.26em] text-brand-100/90">
-                B-Verte · Climat · Énergie · Santé — RDC
+                BVERTE · Climat · Énergie · Santé, RDC
               </p>
               <h1 className="font-display font-extrabold tracking-tight text-[1.7rem] leading-[1.1] mt-2.5 text-balance">
                 Ensemble pour un monde plus{' '}
@@ -371,10 +371,10 @@ export default function FeedPage() {
 
           <section className="bg-white rounded-[1.4rem] ring-1 ring-line px-5 py-4">
             <p className="font-display font-extrabold tracking-tight text-brand-950">
-              B-VERTE
+              BVERTE
             </p>
             <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted mt-1.5">Connecter · Vérifier · Alerter · Former · Agir</p>
-            <p className="text-[11px] text-muted mt-3">© {new Date().getFullYear()} B-VERTE — RDC</p>
+            <p className="text-[11px] text-muted mt-3">© {new Date().getFullYear()} BVERTE, RDC</p>
           </section>
         </aside>
       </div>

@@ -1,11 +1,11 @@
 import { Link } from 'react-router-dom';
 import { useTheme } from '../lib/theme';
 
-/** Club RFI Beni — demo profile seeded in Supabase / demo data. */
+/** Club RFI Beni, demo profile seeded in Supabase / demo data. */
 const CLUB_RFI_PROFILE = '/profile/11111111-1111-4111-8111-111111111111';
 
 /**
- * Minimal footer — the Club RFI partner logo (red by day, white at
+ * Minimal footer, the Club RFI partner logo (red by day, white at
  * night) and the copyright line. No menu, no extra text, no icons.
  */
 export default function Footer() {
@@ -15,7 +15,7 @@ export default function Footer() {
       <div className="max-w-xl lg:max-w-6xl mx-auto px-4 py-4 flex flex-col items-center gap-2 text-center">
         <Link
           to={CLUB_RFI_PROFILE}
-          aria-label="Club RFI Beni — notre partenaire. Voir le profil."
+          aria-label="Club RFI Beni, notre partenaire. Voir le profil."
           className={`inline-flex items-center rounded-lg transition active:scale-[0.98] ${isDark ? 'px-1 py-1' : 'bg-brand-50 px-2 py-1'}`}
         >
           {/* Day: red Club RFI logo (white font removed; soft-green tile shows through the cutouts).
@@ -24,7 +24,7 @@ export default function Footer() {
         </Link>
 
         <p className="font-medium text-[11px] tracking-[0.04em] text-muted">
-          © {new Date().getFullYear()} B-VERTE
+          © {new Date().getFullYear()} BVERTE
         </p>
       </div>
     </footer>

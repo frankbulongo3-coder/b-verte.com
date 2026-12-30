@@ -19,7 +19,7 @@ const TOGGLES: ToggleRow[] = [
   { key: 'notif-alerts', label: 'Alertes vérifiées', desc: 'Recevoir uniquement les alertes de sources officielles', initial: true },
   { key: 'notif-community', label: 'Signalements communautaires', desc: 'Voir aussi les signalements non vérifiés, clairement étiquetés', initial: false },
   { key: 'notif-messages', label: 'Nouveaux messages', desc: 'Badge sur l’onglet Messages', initial: true },
-  { key: 'profile-public', label: 'Profil public', desc: 'Visible par toutes les communautés B-VERTE', initial: true },
+  { key: 'profile-public', label: 'Profil public', desc: 'Visible par toutes les communautés BVERTE', initial: true },
   { key: 'activity-status', label: 'Statut d’activité', desc: 'Afficher « en ligne » dans les conversations', initial: false },
 ];
 
@@ -114,7 +114,7 @@ export default function SettingsPage() {
         </span>
         <div className="min-w-0 flex-1">
           <p className="font-display font-bold tracking-tight truncate">{me.display_name}</p>
-          <p className="text-[13px] text-muted truncate">{user ? user.email : 'Mode invité — aucun compte'}</p>
+          <p className="text-[13px] text-muted truncate">{user ? user.email : 'Mode invité, aucun compte'}</p>
         </div>
         {!user && (
           <Link to="/auth" className="bg-brand-600 text-white font-display font-bold text-[13px] rounded-full px-4 py-2 shadow-sm shadow-brand-700/25 active:scale-95 transition shrink-0">
@@ -124,7 +124,7 @@ export default function SettingsPage() {
       </section>
 
       <section className="bg-white rounded-[1.3rem] ring-1 ring-line divide-y divide-line overflow-hidden">
-        <Row icon={<PiUser size={15} aria-hidden />} label="Informations personnelles" desc="Nom, e-mail, téléphone, localisation" />
+        <Row icon={<PiUser size={15} aria-hidden />} label="Informations personnelles" desc="Nom, email, téléphone, localisation" />
         <Row icon={<PiLock size={14} aria-hidden />} label="Compte et sécurité" desc="Mot de passe, vérification en deux étapes" />
         <Row icon={<PiShieldCheck size={15} aria-hidden />} label="Confidentialité" desc="Qui peut voir vos publications et vous contacter" />
         <Row icon={<PiUserMinus size={15} aria-hidden />} label="Comptes bloqués" desc="Gérer les personnes bloquées" />
@@ -149,13 +149,13 @@ export default function SettingsPage() {
         <Row
           icon={isDark ? <PiMoon size={15} aria-hidden /> : <PiSun size={15} className="text-solar-500" aria-hidden />}
           label="Mode nuit"
-          desc={isDark ? 'Thème sombre actif' : 'Thème clair actif — touchez pour passer en mode nuit'}
+          desc={isDark ? 'Thème sombre actif' : 'Thème clair actif, touchez pour passer en mode nuit'}
           right={<Switch on={isDark} onClick={toggleTheme} label="Mode nuit" />}
         />
         <Row
           icon={<PiGlobe size={15} aria-hidden />}
           label="Langue"
-          desc="Français et English disponibles — autres langues bientôt"
+          desc="Français et English disponibles, autres langues bientôt"
           right={
             <span className="flex bg-brand-50 ring-1 ring-brand-600/15 rounded-full p-0.5 shrink-0" role="group" aria-label="Choisir la langue">
               {(['Français', 'English'] as const).map((l) => (
@@ -172,8 +172,8 @@ export default function SettingsPage() {
           }
         />
         <Row icon={<PiPalette size={15} aria-hidden />} label="Accessibilité" desc="Mouvement réduit, taille du texte, contrastes" />
-        <Row icon={<PiQuestion size={15} aria-hidden />} label="Aide et support" desc="Centre d’aide B-VERTE" />
-        <Row icon={<PiInfo size={15} aria-hidden />} label="À propos de B-VERTE" desc="Connecter · Vérifier · Alerter · Former · Agir" />
+        <Row icon={<PiQuestion size={15} aria-hidden />} label="Aide et support" desc="Centre d’aide BVERTE" />
+        <Row icon={<PiInfo size={15} aria-hidden />} label="À propos de BVERTE" desc="Connecter · Vérifier · Alerter · Former · Agir" />
       </section>
 
       {user ? (
@@ -189,7 +189,7 @@ export default function SettingsPage() {
         </p>
       )}
       <p className="text-center font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
-        B-VERTE — Agir aujourd’hui pour transformer demain
+        BVERTE, Agir aujourd’hui pour transformer demain
       </p>
     </main>
   );

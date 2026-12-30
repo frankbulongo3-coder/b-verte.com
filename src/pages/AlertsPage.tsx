@@ -33,7 +33,7 @@ export default function AlertsPage() {
         </h1>
         <p className="text-sm text-muted mt-1.5">
           Les alertes <strong className="text-neutral-700">vérifiées</strong> proviennent de sources officielles.
-          Les signalements <strong className="text-neutral-700">communautaires</strong> sont à confirmer — ne sont jamais présentés comme des faits confirmés.
+          Les signalements <strong className="text-neutral-700">communautaires</strong> sont à confirmer, ne sont jamais présentés comme des faits confirmés.
         </p>
       </div>
 
@@ -101,7 +101,7 @@ export default function AlertsPage() {
                     </span>
                   ) : (
                     <span className="inline-flex items-center gap-1.5 bg-neutral-100 text-neutral-600 text-[11px] font-bold rounded-full px-2.5 py-1 ring-1 ring-neutral-200">
-                      <PiUsers size={11} aria-hidden /> Communautaire — à vérifier
+                      <PiUsers size={11} aria-hidden /> Communautaire, à vérifier
                     </span>
                   )}
                   <span className="font-mono text-[10px] uppercase tracking-wider text-muted">

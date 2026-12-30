@@ -20,7 +20,7 @@ export default function BottomNav() {
       style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 10px)' }}
     >
       <div className="max-w-xl mx-auto px-3">
-        {/* Floating transparent glass bar — Accueil · Communautés · + · Messages · Profil */}
+        {/* Floating transparent glass bar, Accueil · Communautés · + · Messages · Profil */}
         <div className="pointer-events-auto grid grid-cols-5 items-center rounded-full bg-white/55 backdrop-blur-xl backdrop-saturate-150 border border-white/60 shadow-[0_10px_36px_rgba(7,91,54,0.22)] px-2 py-1">
           <NavLink to="/feed" className={({ isActive }) => itemCls(isActive)}>
             <PiHouse size={20} aria-hidden />

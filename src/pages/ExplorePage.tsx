@@ -122,7 +122,7 @@ export default function ExplorePage() {
                   <Avatar profile={p} size={46} />
                   <span className="min-w-0 flex-1">
                     <span className="block font-display font-bold text-[15px] truncate">{p.display_name}</span>
-                    <span className="block text-[13px] text-muted truncate">{p.bio || 'Membre B-VERTE'}</span>
+                    <span className="block text-[13px] text-muted truncate">{p.bio || 'Membre BVERTE'}</span>
                   </span>
                   <PiArrowRight size={12} className="text-muted shrink-0" aria-hidden />
                 </Link>
@@ -179,7 +179,7 @@ export default function ExplorePage() {
           <h2 className="font-display font-bold tracking-tight text-[15px] px-1">Publications {q && `pour « ${query} »`}</h2>
           {foundPosts.length === 0 ? (
             <p className="bg-white rounded-[1.4rem] ring-1 ring-line px-4 py-8 text-center text-sm text-muted">
-              Aucune publication trouvée. Essaie un autre mot-clé.
+              Aucune publication trouvée. Essaie un autre mot clé.
             </p>
           ) : (
             foundPosts.slice(0, 5).map((post) => <PostCard key={post.id} post={post} />)

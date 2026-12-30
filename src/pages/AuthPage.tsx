@@ -6,7 +6,7 @@ import {
 import { supabase } from '../lib/supabase';
 
 const TAGLINE_WORDS = ['Connecter', 'Vérifier', 'Alerter', 'Former', 'Agir'];
-const BRAND_LETTERS = ['B', '-', 'V', 'E', 'R', 'T', 'E'];
+const BRAND_LETTERS = ['B', 'V', 'E', 'R', 'T', 'E'];
 const INTERESTS = ['Climat', 'Énergie renouvelable', 'Santé', 'Agriculture durable', 'Protection de l’environnement', 'Innovation verte'];
 
 type View = 'login' | 'signup' | 'forgot';
@@ -54,7 +54,7 @@ export default function AuthPage() {
       if (view === 'forgot') {
         const { error } = await supabase.auth.resetPasswordForEmail(email);
         if (error) throw error;
-        setInfo('Si un compte existe pour cette adresse, un e-mail de réinitialisation vient d’être envoyé.');
+        setInfo('Si un compte existe pour cette adresse, un email de réinitialisation vient d’être envoyé.');
         setView('login');
         return;
       }
@@ -77,7 +77,7 @@ export default function AuthPage() {
         });
         if (error) throw error;
         if (!data.session) {
-          setInfo('Compte créé. Vérifie ta boîte mail pour confirmer ton adresse, puis connecte-toi.');
+          setInfo('Compte créé. Vérifie ta boîte mail pour confirmer ton adresse, puis connecte toi.');
           setView('login');
           return;
         }
@@ -124,10 +124,10 @@ export default function AuthPage() {
       <div className="bg-white rounded-[1.8rem] ring-1 ring-line shadow-[0_20px_50px_-20px_rgba(7,91,54,0.25)] px-6 py-8 text-center overflow-hidden relative">
         <div aria-hidden className="absolute -top-16 -right-16 w-44 h-44 rounded-full bg-brand-50 blur-xl" />
         <div className="relative">
-          <img src="/logo.svg" alt="B-Verte" className="w-16 h-16 mx-auto rounded-2xl bv-pop" />
-          <h1 className="font-display text-3xl font-extrabold tracking-tight text-brand-900 mt-3" aria-label="B-VERTE">
+          <img src="/logo.svg" alt="BVERTE" className="w-16 h-16 mx-auto rounded-2xl bv-pop" />
+          <h1 className="font-display text-3xl font-extrabold tracking-tight text-brand-900 mt-3" aria-label="BVERTE">
             {BRAND_LETTERS.map((ch, i) => (
-              <span key={i} aria-hidden className={`inline-block bv-pop ${ch === '-' ? 'text-brand-500' : ''}`} style={{ animationDelay: `${i * 80}ms` }}>
+              <span key={i} aria-hidden className="inline-block bv-pop" style={{ animationDelay: `${i * 80}ms` }}>
                 {ch}
               </span>
             ))}
@@ -144,7 +144,7 @@ export default function AuthPage() {
           </p>
           <p className="text-sm text-muted mt-1.5">
             {view === 'login' && 'Accédez à votre compte'}
-            {view === 'signup' && 'Rejoignez la communauté B-VERTE'}
+            {view === 'signup' && 'Rejoignez la communauté BVERTE'}
             {view === 'forgot' && 'Réinitialisez votre mot de passe'}
           </p>
 
@@ -187,7 +187,7 @@ export default function AuthPage() {
               </>
             )}
             <Field id="email" icon={<PiEnvelope size={14} aria-hidden />}>
-              <input id="email" type="email" required className={inputCls} value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="Adresse e-mail" />
+              <input id="email" type="email" required className={inputCls} value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="Adresse email" />
             </Field>
 
             {view !== 'forgot' && (
@@ -237,7 +237,7 @@ export default function AuthPage() {
                 </fieldset>
                 <label className="flex items-start gap-2 text-[13px] text-neutral-600 cursor-pointer">
                   <input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} className="accent-green-700 w-4 h-4 mt-0.5 shrink-0" required />
-                  <span>J’accepte les <span className="font-semibold text-brand-800">conditions d’utilisation</span> et la <span className="font-semibold text-brand-800">politique de confidentialité</span> de B-VERTE.</span>
+                  <span>J’accepte les <span className="font-semibold text-brand-800">conditions d’utilisation</span> et la <span className="font-semibold text-brand-800">politique de confidentialité</span> de BVERTE.</span>
                 </label>
               </>
             )}
@@ -279,7 +279,7 @@ export default function AuthPage() {
                   {view === 'login' ? 'Inscription' : 'Connexion'}
                 </button>
               </p>
-              <p className="text-[11px] text-muted mt-2">Astuce : l’app est ouverte en invité — la connexion est optionnelle.</p>
+              <p className="text-[11px] text-muted mt-2">Astuce : l’app est ouverte en invité, la connexion est optionnelle.</p>
             </>
           )}
         </div>

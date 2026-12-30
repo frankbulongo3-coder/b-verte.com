@@ -165,7 +165,7 @@ export default function NewPostPage() {
               <input
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
-                placeholder="Lieu (ex. Beni, Nord-Kivu)"
+                placeholder="Lieu (ex. Beni, Nord Kivu)"
                 aria-label="Lieu de la publication"
                 className="w-full rounded-full bg-appbg ring-1 ring-line pl-10 pr-3 py-2.5 text-[14px] outline-none focus:ring-brand-600/40 placeholder:text-muted"
               />

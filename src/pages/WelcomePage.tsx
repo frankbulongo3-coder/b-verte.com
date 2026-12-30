@@ -6,7 +6,7 @@ const SLIDES = [
   {
     icon: <PiLeaf size={26} aria-hidden />,
     title: 'Agissons pour le climat.',
-    text: 'Découvre les initiatives environnementales et connecte-toi avec les activistes du climat.',
+    text: 'Découvre les initiatives environnementales et connecte toi avec les activistes du climat.',
   },
   {
     icon: <PiSolarPanel size={26} aria-hidden />,
@@ -16,7 +16,7 @@ const SLIDES = [
   {
     icon: <PiHeartbeat size={26} aria-hidden />,
     title: 'Construisons des communautés en bonne santé.',
-    text: 'Partage tes connaissances et promouvois la santé publique et le bien-être pour tous.',
+    text: 'Partage tes connaissances et promouvois la santé publique et le bien être pour tous.',
   },
 ];
 
@@ -42,8 +42,8 @@ export default function WelcomePage() {
           Passer
         </button>
         <div className="relative flex flex-col items-center pt-14 px-6 text-center">
-          <img src="/logo.svg" alt="B-Verte" className="w-16 h-16 rounded-2xl shadow-xl shadow-brand-950/30 bv-pop" />
-          <p className="font-display font-extrabold tracking-tight text-white text-2xl mt-3 drop-shadow">B-VERTE</p>
+          <img src="/logo.svg" alt="BVERTE" className="w-16 h-16 rounded-2xl shadow-xl shadow-brand-950/30 bv-pop" />
+          <p className="font-display font-extrabold tracking-tight text-white text-2xl mt-3 drop-shadow">BVERTE</p>
           <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-brand-50/90 mt-1.5 drop-shadow">
             Connecter · Vérifier · Alerter · Former · Agir
           </p>

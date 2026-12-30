@@ -3,7 +3,7 @@ import { demoPosts, demoProfiles } from './demo';
 import type { Post, Profile } from './types';
 
 /**
- * Guest mode: the app is fully open — browsing, liking and publishing work
+ * Guest mode: the app is fully open, browsing, liking and publishing work
  * with NO login and NO account. Guest activity is stored locally in the
  * browser (localStorage) and merged into the feed client-side; it is never
  * written to Supabase. Logged-in users use the real backend as before.
@@ -14,7 +14,7 @@ export const guestProfile: Profile = {
   id: GUEST_ID,
   display_name: 'Invité',
   avatar_path: null,
-  bio: 'Mode invité — aucun compte requis pour explorer et publier.',
+  bio: 'Mode invité, aucun compte requis pour explorer et publier.',
   created_at: new Date().toISOString(),
 };
 
@@ -35,7 +35,7 @@ function writeIds(key: string, ids: string[]) {
   try {
     localStorage.setItem(key, JSON.stringify(ids));
   } catch {
-    /* storage unavailable (private mode) — guests still work in-session */
+    /* storage unavailable (private mode), guests still work in-session */
   }
 }
 
@@ -52,7 +52,7 @@ function saveGuestPosts(posts: Post[]) {
   try {
     localStorage.setItem(GUEST_POSTS_KEY, JSON.stringify(posts));
   } catch {
-    /* quota exceeded etc. — post still shows for this session via merge below */
+    /* quota exceeded etc., post still shows for this session via merge below */
   }
 }
 
@@ -231,7 +231,7 @@ export async function createPost(params: {
     };
   }
 
-  // Guest / demo-mode local publish — persisted in this browser only.
+  // Guest / demo-mode local publish, persisted in this browser only.
   const media_path = params.file ? await fileToDataUrl(params.file) : null;
   const author: Profile = params.authorId
     ? { id: params.authorId, display_name: 'Vous', avatar_path: null, bio: '', created_at: new Date().toISOString() }

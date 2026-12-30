@@ -101,7 +101,7 @@ export default function CommunitiesPage() {
 
       {list.length === 0 ? (
         <p className="bg-white rounded-[1.4rem] ring-1 ring-line px-4 py-10 text-center text-sm text-muted">
-          Aucune communauté pour ce filtre. Rejoins-en une pour la retrouver ici.
+          Aucune communauté pour ce filtre. Rejoins une communauté pour la retrouver ici.
         </p>
       ) : (
         <div className="grid sm:grid-cols-2 gap-4">
@@ -146,7 +146,7 @@ function CreateCommunityInline() {
     if (!name.trim()) return;
     let mine: Community[] = [];
     try { mine = JSON.parse(localStorage.getItem('bv-my-communities') || '[]'); } catch { /* ignore */ }
-    mine.unshift({ id: `mine-${Date.now()}`, name: name.trim(), handle: `@${name.trim().replace(/\s+/g, '')}`, description: desc.trim() || 'Nouvelle communauté B-VERTE.', members: '1', category: 'Climat', cover: '/demo/salongo.jpg', verified: false, about: desc.trim() || 'Communauté créée par la communauté.' });
+    mine.unshift({ id: `mine-${Date.now()}`, name: name.trim(), handle: `@${name.trim().replace(/\s+/g, '')}`, description: desc.trim() || 'Nouvelle communauté BVERTE.', members: '1', category: 'Climat', cover: '/demo/salongo.jpg', verified: false, about: desc.trim() || 'Communauté créée par la communauté.' });
     communities.unshift(mine[0]);
     try { localStorage.setItem('bv-my-communities', JSON.stringify(mine)); } catch { /* ignore */ }
     setCreated(name.trim());
@@ -169,7 +169,7 @@ function CreateCommunityInline() {
           <button className="w-full bg-brand-600 text-white font-display font-bold text-sm rounded-full py-2 active:scale-95 transition">Créer</button>
         </form>
       )}
-      {created && <p className="absolute right-0 top-12 z-30 w-64 bg-brand-50 ring-1 ring-brand-600/20 text-brand-800 text-[13px] font-semibold rounded-2xl px-3.5 py-2.5 shadow-lg">« {created} » créée — bienvenue !</p>}
+      {created && <p className="absolute right-0 top-12 z-30 w-64 bg-brand-50 ring-1 ring-brand-600/20 text-brand-800 text-[13px] font-semibold rounded-2xl px-3.5 py-2.5 shadow-lg">« {created} » créée, bienvenue !</p>}
     </div>
   );
 }
@@ -240,7 +240,7 @@ export function CommunityDetailPage() {
           )}
           {tab === 'Discussions' && (
             <ul className="space-y-2.5">
-              {['Priorités du mois : bilan et prochaines actions', 'Présentez-vous en un mot', 'Idées d’initiatives près de chez vous'].map((d) => (
+              {['Priorités du mois : bilan et prochaines actions', 'Présentez vous en un mot', 'Idées d’initiatives près de chez vous'].map((d) => (
                 <li key={d} className="bg-white rounded-2xl ring-1 ring-line px-4 py-3.5 font-semibold text-[14px]">{d}</li>
               ))}
             </ul>
@@ -261,7 +261,7 @@ export function CommunityDetailPage() {
           {tab === 'À propos' && (
             <div className="bg-white rounded-2xl ring-1 ring-line px-4 py-4">
               <p className="text-[15px] leading-relaxed text-neutral-700">{community.about}</p>
-              <p className="font-mono text-[10px] uppercase tracking-wider text-muted mt-3">{community.handle} · Administrée par la communauté B-VERTE</p>
+              <p className="font-mono text-[10px] uppercase tracking-wider text-muted mt-3">{community.handle} · Administrée par la communauté BVERTE</p>
             </div>
           )}
         </div>

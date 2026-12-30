@@ -11,10 +11,10 @@ import { useAuth } from '../context/AuthContext';
 import type { Post, Profile } from '../lib/types';
 
 const DEMO_META: Record<string, Partial<Profile>> = {
-  '11111111-1111-4111-8111-111111111111': { location: 'Beni, Nord-Kivu', organization: 'Club RFI', occupation: 'Éducation environnementale', interests: ['Climat', 'Assainissement', 'Jeunesse'] },
-  '55555555-5555-4555-8555-555555555555': { location: 'Bukavu, Sud-Kivu', organization: 'Club RFI', occupation: 'Actions communautaires', interests: ['Climat', 'Santé'] },
-  '22222222-2222-4222-8222-222222222222': { location: 'Bukavu, Sud-Kivu', organization: 'Fondation Save Life', occupation: 'Bénévolat & santé', interests: ['Santé', 'Éducation des enfants'] },
-  '66666666-6666-4666-8666-666666666666': { location: 'Bukavu, Sud-Kivu', occupation: 'Reboisement', interests: ['Climat', 'Agriculture'] },
+  '11111111-1111-4111-8111-111111111111': { location: 'Beni, Nord Kivu', organization: 'Club RFI', occupation: 'Éducation environnementale', interests: ['Climat', 'Assainissement', 'Jeunesse'] },
+  '55555555-5555-4555-8555-555555555555': { location: 'Bukavu, Sud Kivu', organization: 'Club RFI', occupation: 'Actions communautaires', interests: ['Climat', 'Santé'] },
+  '22222222-2222-4222-8222-222222222222': { location: 'Bukavu, Sud Kivu', organization: 'Fondation Save Life', occupation: 'Bénévolat & santé', interests: ['Santé', 'Éducation des enfants'] },
+  '66666666-6666-4666-8666-666666666666': { location: 'Bukavu, Sud Kivu', occupation: 'Reboisement', interests: ['Climat', 'Agriculture'] },
 };
 
 function hashOf(s: string) {
@@ -105,7 +105,7 @@ export default function ProfilePage() {
 
   return (
     <main className="max-w-xl lg:max-w-3xl mx-auto pb-28">
-      {/* Scroll-linked mini profile picture — animates in at the top-right as you scroll */}
+      {/* Scroll-linked mini profile picture, animates in at the top-right as you scroll */}
       <div
         aria-hidden
         className="fixed top-[76px] z-40 pointer-events-none transition-opacity duration-150"

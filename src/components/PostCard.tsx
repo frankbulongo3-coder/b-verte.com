@@ -214,7 +214,7 @@ export default function PostCard({ post: initial, linkCard = true }: { post: Pos
           </span>
         </div>
 
-        {/* Action bar — J’aime / Commenter / Partager, B-VERTE colours */}
+        {/* Action bar, J’aime / Commenter / Partager, BVERTE colours */}
         <div className="flex items-center gap-1 mt-2 pt-1 border-t border-line">
           <button
             onClick={onLike}

@@ -21,8 +21,8 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-40 bg-white/85 backdrop-blur-xl border-b border-line">
       <div className="max-w-xl lg:max-w-6xl mx-auto px-4 h-16 flex items-center gap-2">
-        <Link to="/feed" aria-label="B-VERTE — Accueil" className="flex items-center mr-auto lg:mr-2 active:scale-95 transition">
-          <img src="/logo.svg" alt="B-Verte" className="w-10 h-10 rounded-xl shadow-sm shadow-brand-700/20" />
+        <Link to="/feed" aria-label="BVERTE, Accueil" className="flex items-center mr-auto lg:mr-2 active:scale-95 transition">
+          <img src="/logo.svg" alt="BVERTE" className="w-10 h-10 rounded-xl shadow-sm shadow-brand-700/20" />
         </Link>
 
         {/* Desktop / tablet primary navigation */}
@@ -64,7 +64,7 @@ export default function Header() {
       </div>
       {!configured && (
         <p className="bg-amber-50 text-amber-800 text-xs text-center py-1 px-4">
-          Mode démo — backend Supabase non configuré (voir .env.example)
+          Mode démo, backend Supabase non configuré (voir .env.example)
         </p>
       )}
     </header>

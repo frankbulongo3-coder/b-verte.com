@@ -9,14 +9,14 @@ function toProfile(name: string): Profile {
   return { id: name, display_name: name, avatar_path: null, bio: '', created_at: new Date().toISOString() };
 }
 
-/** Messages footer notice — text only, no logos. Pinned just on top of the bottom bar. */
+/** Messages footer notice, text only, no logos. Pinned just on top of the bottom bar. */
 function MessagesFooterNote({ className = '' }: { className?: string }) {
   return (
     <p
       role="note"
       className={`mx-auto w-fit max-w-full truncate rounded-full bg-appbg/85 backdrop-blur px-3 py-1 font-sans text-[11px] font-medium tracking-[0.04em] text-muted ${className}`}
     >
-      Messages chiffrés · © {new Date().getFullYear()} B-VERTE — Tous droits réservés
+      Messages chiffrés · © {new Date().getFullYear()} BVERTE, Tous droits réservés
     </p>
   );
 }
