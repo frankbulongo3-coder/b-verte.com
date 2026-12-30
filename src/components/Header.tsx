@@ -1,5 +1,5 @@
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { UserRound } from 'lucide-react';
+import { FaUser } from 'react-icons/fa6';
 import { useAuth } from '../context/AuthContext';
 
 export default function Header() {
@@ -39,7 +39,7 @@ export default function Header() {
           ) : (
             <>
               <span className="hidden sm:inline-flex items-center gap-1 text-xs font-semibold text-green-800 bg-green-100 border border-green-200 rounded-full px-2.5 py-1.5">
-                <UserRound size={14} aria-hidden /> Invité
+                <FaUser size={12} aria-hidden /> Invité
               </span>
               <NavLink to="/auth" className={linkCls}>
                 Connexion

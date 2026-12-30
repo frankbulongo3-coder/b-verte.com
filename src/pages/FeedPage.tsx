@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Sprout } from 'lucide-react';
+import { FaSeedling } from 'react-icons/fa6';
 import PostCard from '../components/PostCard';
 import { fetchFeed } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
@@ -50,7 +50,7 @@ export default function FeedPage() {
 
       {posts !== null && posts.length === 0 && (
         <div className="bg-white rounded-2xl border border-green-100 px-4 py-10 text-center">
-          <Sprout size={40} strokeWidth={1.6} className="mx-auto mb-2 text-green-600" aria-hidden />
+          <FaSeedling size={40} className="mx-auto mb-2 text-green-600" aria-hidden />
           <p className="font-semibold">Aucune publication pour le moment</p>
           <p className="text-sm text-neutral-500 mt-1">Le fil se remplira dès les premières publications.</p>
           <Link to="/new" className="inline-block mt-4 bg-green-600 text-white font-semibold rounded-full px-5 py-2 text-sm">
