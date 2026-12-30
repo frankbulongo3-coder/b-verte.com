@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom';
-import { PiBroadcast } from 'react-icons/pi';
 
 /** Club RFI Beni — demo profile seeded in Supabase / demo data. */
 const CLUB_RFI_PROFILE = '/profile/11111111-1111-4111-8111-111111111111';
@@ -15,17 +14,10 @@ export default function Footer() {
         <Link
           to={CLUB_RFI_PROFILE}
           aria-label="Club RFI Beni — notre partenaire. Voir le profil."
-          className="group inline-flex items-center gap-3 rounded-2xl bg-white ring-1 ring-line shadow-[0_2px_10px_rgba(7,91,54,0.08)] pl-2.5 pr-4 py-2.5 hover:ring-brand-600/35 transition active:scale-[0.98]"
+          className="inline-flex items-center rounded-2xl bg-brand-50 ring-1 ring-brand-600/15 shadow-[0_2px_10px_rgba(7,91,54,0.08)] px-4 py-3 hover:ring-brand-600/35 transition active:scale-[0.98]"
         >
-          <span className="w-11 h-11 rounded-xl bg-brand-700 text-white flex items-center justify-center shadow-md shadow-brand-700/25 group-hover:bg-brand-600 transition shrink-0">
-            <PiBroadcast size={22} aria-hidden />
-          </span>
-          <span className="text-left leading-tight">
-            <span className="block font-display font-extrabold tracking-tight text-[15px] text-brand-950">
-              Club <span className="text-brand-600">RFI</span>
-            </span>
-            <span className="block text-[11px] text-muted mt-0.5">Beni · Radio &amp; environnement</span>
-          </span>
+          {/* Club RFI logo with the white font removed (transparent cutouts show the soft-green tile) */}
+          <img src="/partners/club-rfi.png" alt="" aria-hidden className="h-16 w-auto" />
         </Link>
 
         <div className="flex items-center gap-2 pt-1 text-muted">
