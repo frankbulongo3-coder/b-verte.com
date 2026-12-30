@@ -113,7 +113,7 @@ export function ConversationPage() {
   };
 
   return (
-    <main className="max-w-xl lg:max-w-2xl mx-auto px-3 sm:px-4 py-4 pb-40 flex flex-col min-h-[calc(100dvh-64px)]">
+    <main className="max-w-xl lg:max-w-2xl mx-auto px-3 sm:px-4 py-4 pb-52 flex flex-col min-h-[calc(100dvh-64px)]">
       <div className="flex items-center gap-3 bg-white rounded-[1.3rem] ring-1 ring-line px-4 py-3 shadow-[0_1px_2px_rgba(23,37,29,0.05)]">
         <Link to="/messages" aria-label="Retour aux messages" className="text-brand-800 active:scale-95 transition">
           <PiArrowLeft size={16} aria-hidden />
@@ -129,7 +129,6 @@ export function ConversationPage() {
       </div>
 
       <div className="flex-1 space-y-2.5 py-5 px-1" aria-live="polite">
-        <MessagesFooterNote className="pb-4" />
         {msgs.map((m, i) => (
           <div key={i} className={`flex ${m.from === 'me' ? 'justify-end' : 'justify-start'}`}>
             <div
@@ -151,6 +150,10 @@ export function ConversationPage() {
 
       <form onSubmit={send} className="fixed bottom-[92px] inset-x-0 z-30 lg:bottom-6 pointer-events-none">
         <div className="max-w-xl lg:max-w-2xl mx-auto px-3 sm:px-4">
+          {/* Fixed footer notice — pinned above the composer, never moves up with the thread */}
+          <p className="pointer-events-none mx-auto mb-1.5 w-fit max-w-full rounded-full bg-appbg/85 backdrop-blur px-3 py-1 ring-1 ring-line font-mono text-[9px] font-semibold uppercase tracking-[0.14em] text-muted truncate">
+            Messages chiffrés · © {new Date().getFullYear()} B-VERTE — Tous droits réservés
+          </p>
           <div className="pointer-events-auto flex items-center gap-2 bg-white/85 backdrop-blur-xl ring-1 ring-line rounded-full p-1.5 shadow-[0_10px_35px_-10px_rgba(7,91,54,0.35)]">
             <button type="button" aria-label="Joindre un fichier" className="w-10 h-10 rounded-full text-brand-700 hover:bg-brand-50 flex items-center justify-center shrink-0 transition active:scale-95">
               <PiPaperclip size={16} aria-hidden />

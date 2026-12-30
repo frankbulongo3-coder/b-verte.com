@@ -35,7 +35,7 @@ export default function App() {
   const onMessages = pathname.startsWith('/messages');
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-dvh flex flex-col">
       {!bare && <Header />}
       {bare && <ThemeToggle className="fixed top-3 right-3 z-50 shadow-[0_8px_24px_rgba(7,91,54,0.25)]" />}
       <div className="flex-1">
