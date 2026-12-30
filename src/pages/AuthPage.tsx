@@ -66,7 +66,7 @@ export default function AuthPage() {
     <main className="max-w-xl mx-auto px-4 py-10 pb-24">
       <div className="bg-white rounded-3xl border border-green-100 shadow-sm px-6 py-8 text-center">
         <img src="/logo.svg" alt="B-Verte" className="w-16 h-16 mx-auto rounded-2xl bv-pop" />
-        <h1 className="text-3xl font-extrabold tracking-tight text-green-900 mt-3" aria-label="B-VERTE">
+        <h1 className="font-display text-3xl font-extrabold tracking-tight text-green-900 mt-3" aria-label="B-VERTE">
           {BRAND_LETTERS.map((ch, i) => (
             <span
               key={i}

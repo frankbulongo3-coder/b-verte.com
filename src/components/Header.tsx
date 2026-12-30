@@ -7,22 +7,28 @@ export default function Header() {
   const navigate = useNavigate();
 
   const linkCls = ({ isActive }: { isActive: boolean }) =>
-    `px-3 py-1.5 rounded-full text-sm font-medium ${isActive ? 'bg-green-600 text-white' : 'text-green-900 hover:bg-green-100'}`;
+    `px-3.5 py-1.5 rounded-full text-sm font-semibold transition ${
+      isActive ? 'bg-green-700 text-white shadow-sm shadow-green-700/25' : 'text-neutral-600 hover:text-green-800 hover:bg-green-50'
+    }`;
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-green-100">
-      <div className="max-w-xl mx-auto px-4 h-14 flex items-center gap-2">
-        <Link to="/feed" className="flex items-center gap-2 mr-auto">
-          <img src="/logo.svg" alt="B-Verte" className="w-8 h-8 rounded-lg" />
-          <span className="font-bold text-lg tracking-tight text-green-800">
-            B<span className="text-green-600">-</span>VERTE
+    <header className="sticky top-0 z-40 bg-white/80 backdrop-blur-xl border-b border-green-950/[0.06]">
+      <div className="max-w-xl mx-auto px-4 h-16 flex items-center gap-2">
+        <Link to="/feed" className="flex items-center gap-2.5 mr-auto">
+          <img src="/logo.svg" alt="B-Verte" className="w-9 h-9 rounded-xl shadow-sm shadow-green-700/20" />
+          <span className="flex flex-col leading-none">
+            <span className="font-display font-extrabold text-[19px] tracking-tight text-green-950">
+              B<span className="text-green-600">-</span>VERTE
+            </span>
+            <span className="font-mono text-[9px] font-semibold uppercase tracking-[0.24em] text-neutral-400 mt-1">
+              Connecter · Vérifier · Agir
+            </span>
           </span>
         </Link>
         <nav className="flex items-center gap-1">
           <NavLink to="/feed" className={linkCls}>
             Fil
           </NavLink>
-          {/* Publishing is open to everyone — no account required */}
           <NavLink to="/new" className={linkCls}>
             Publier
           </NavLink>
@@ -32,14 +38,14 @@ export default function Header() {
                 await signOut();
                 navigate('/feed');
               }}
-              className="px-3 py-1.5 rounded-full text-sm font-medium text-green-900 hover:bg-green-100"
+              className="px-3.5 py-1.5 rounded-full text-sm font-semibold text-neutral-600 hover:text-green-800 hover:bg-green-50 transition"
             >
               Déconnexion
             </button>
           ) : (
             <>
-              <span className="hidden sm:inline-flex items-center gap-1 text-xs font-semibold text-green-800 bg-green-100 border border-green-200 rounded-full px-2.5 py-1.5">
-                <FaUser size={12} aria-hidden /> Invité
+              <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-mono font-semibold uppercase tracking-wider text-green-800 bg-green-50 ring-1 ring-green-600/15 rounded-full px-2.5 py-1.5">
+                <FaUser size={11} aria-hidden /> Invité
               </span>
               <NavLink to="/auth" className={linkCls}>
                 Connexion

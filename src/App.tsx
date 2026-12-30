@@ -23,10 +23,26 @@ export default function App() {
           <Route path="*" element={<Navigate to="/feed" replace />} />
         </Routes>
       </div>
-      <footer className="border-t border-green-100 bg-white">
-        <p className="max-w-xl mx-auto px-4 py-4 text-center text-xs text-neutral-400">
-          B-VERTE — Connecter, Vérifier, Alerter, Former, Agir
-        </p>
+      <footer className="border-t border-green-950/[0.06] bg-white/70 backdrop-blur">
+        <div className="max-w-xl mx-auto px-4 py-6">
+          <div className="flex items-center gap-2.5">
+            <img src="/logo.svg" alt="" className="w-8 h-8 rounded-lg" />
+            <span className="font-display font-extrabold tracking-tight text-green-950">
+              B<span className="text-green-600">-</span>VERTE
+            </span>
+          </div>
+          <p className="font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-neutral-400 mt-2.5">
+            Connecter · Vérifier · Alerter · Former · Agir
+          </p>
+          <nav className="flex gap-4 mt-3 text-[13px] font-semibold text-neutral-500" aria-label="Pied de page">
+            <a href="/feed" className="hover:text-green-800">Fil</a>
+            <a href="/new" className="hover:text-green-800">Publier</a>
+            <a href="/auth" className="hover:text-green-800">Connexion</a>
+          </nav>
+          <p className="text-[11px] text-neutral-400 mt-4">
+            © {new Date().getFullYear()} B-VERTE — Réseau environnemental, RDC.
+          </p>
+        </div>
       </footer>
       <div className="h-20" aria-hidden />
       <BottomNav />

@@ -1,11 +1,32 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: ui-sans-system, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-sans: "Inter", ui-sans-system, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Sora", "Inter", ui-sans-system, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  @apply bg-green-50 text-neutral-900 antialiased;
+  @apply bg-[#f3f7f2] text-neutral-900 antialiased;
+  font-feature-settings: "cv11", "ss01";
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: #16a34a;
+  color: #ffffff;
+}
+
+/* Hide scrollbars on chip rails while keeping scrollability */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 @keyframes bv-pop {
@@ -18,4 +39,5 @@ body {
 }
 @media (prefers-reduced-motion: reduce) {
   .bv-pop { animation: none; }
+  html { scroll-behavior: auto; }
 }
