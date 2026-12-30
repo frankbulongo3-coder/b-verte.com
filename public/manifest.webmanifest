@@ -1,0 +1,14 @@
+{
+  "name": "B-Verte",
+  "short_name": "B-Verte",
+  "description": "Connecter, Vérifier, Alerter, Former, Agir",
+  "lang": "fr",
+  "start_url": "/feed",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f0fdf4",
+  "theme_color": "#16a34a",
+  "icons": [
+    { "src": "/logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
