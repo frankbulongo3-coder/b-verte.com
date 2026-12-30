@@ -81,32 +81,33 @@ export interface Conversation {
   time: string;
   unread: number;
   online: boolean;
+  lastSeen: string;
   messages: { from: 'me' | 'them'; text: string; time: string }[];
 }
 
 export const conversations: Conversation[] = [
-  { id: 'conv-marie', name: 'Marie Ndala', role: 'Bénévole salongo', lastMessage: 'Merci pour cette info !', time: '2 min', unread: 1, online: true, messages: [
+  { id: 'conv-marie', name: 'Marie Ndala', role: 'Bénévole salongo', lastMessage: 'Merci pour cette info !', time: '2 min', unread: 1, online: true, lastSeen: 'à l’instant', messages: [
     { from: 'them', text: 'Bonjour ! Tu viens au salongo de samedi ?', time: '09:12' },
     { from: 'me', text: 'Oui, j’apporte les gants et les sacs.', time: '09:20' },
     { from: 'them', text: 'Parfait, merci pour cette info !', time: '09:24' },
   ]},
-  { id: 'conv-climat', name: 'Climate RDC', role: 'Organisation', lastMessage: 'Nouvelles initiatives cette semaine', time: '15 min', unread: 0, online: false, messages: [
+  { id: 'conv-climat', name: 'Climate RDC', role: 'Organisation', lastMessage: 'Nouvelles initiatives cette semaine', time: '15 min', unread: 0, online: false, lastSeen: 'il y a 15 min', messages: [
     { from: 'them', text: 'Bonjour, voici les nouvelles initiatives de la semaine dans la région.', time: '08:40' },
     { from: 'me', text: 'Merci, je partage dans la communauté.', time: '08:52' },
   ]},
-  { id: 'conv-mushi', name: 'Dr Mushi', role: 'Santé publique', lastMessage: 'Très bien, continuons ainsi', time: '1 h', unread: 0, online: true, messages: [
+  { id: 'conv-mushi', name: 'Dr Mushi', role: 'Santé publique', lastMessage: 'Très bien, continuons ainsi', time: '1 h', unread: 0, online: true, lastSeen: 'à l’instant', messages: [
     { from: 'them', text: 'La campagne d’assainissement avance bien dans les écoles.', time: 'Hier' },
     { from: 'me', text: 'Super, on continue samedi.', time: 'Hier' },
     { from: 'them', text: 'Très bien, continuons ainsi.', time: 'Hier' },
   ]},
-  { id: 'conv-jeunesse', name: 'Jeunesse Verte', role: 'Communauté', lastMessage: 'Rejoignez notre événement !', time: '2 h', unread: 3, online: false, messages: [
+  { id: 'conv-jeunesse', name: 'Jeunesse Verte', role: 'Communauté', lastMessage: 'Rejoignez notre événement !', time: '2 h', unread: 3, online: false, lastSeen: 'il y a 2 h', messages: [
     { from: 'them', text: 'Rejoignez notre événement de plantation de ce week-end !', time: '07:30' },
   ]},
-  { id: 'conv-energie', name: 'Énergie Durable', role: 'Projet solaire', lastMessage: 'Super projet !', time: '3 h', unread: 0, online: false, messages: [
+  { id: 'conv-energie', name: 'Énergie Durable', role: 'Projet solaire', lastMessage: 'Super projet !', time: '3 h', unread: 0, online: false, lastSeen: 'hier à 18:02', messages: [
     { from: 'them', text: 'Le micro-réseau solaire est installé, merci à tous !', time: 'Hier' },
     { from: 'me', text: 'Super projet !', time: 'Hier' },
   ]},
-  { id: 'conv-club-beni', name: 'Club RFI Beni', role: 'Partenaire', lastMessage: 'Rendez-vous samedi 7h au rond-point', time: 'hier', unread: 0, online: true, messages: [
+  { id: 'conv-club-beni', name: 'Club RFI Beni', role: 'Partenaire', lastMessage: 'Rendez-vous samedi 7h au rond-point', time: 'hier', unread: 0, online: true, lastSeen: 'à l’instant', messages: [
     { from: 'them', text: 'Rendez-vous samedi 7h au rond-point pour le salongo spécial.', time: 'Hier' },
   ]},
 ];
