@@ -19,7 +19,7 @@ const CATEGORIES = [
   { label: 'Innovation', keys: ['innovation', 'application', 'technologie'] },
 ];
 
-function AnimatedNumber({ value, locale }: { value: number; locale: string }) {
+function AnimatedNumber({ value, locale, delay = 0 }: { value: number; locale: string; delay?: number }) {
   const [n, setN] = useState(0);
   useEffect(() => {
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
@@ -27,15 +27,21 @@ function AnimatedNumber({ value, locale }: { value: number; locale: string }) {
       return;
     }
     let raf = 0;
-    const start = performance.now();
-    const tick = (t: number) => {
-      const p = Math.min(1, (t - start) / 900);
-      setN(Math.round(value * (1 - Math.pow(1 - p, 3))));
-      if (p < 1) raf = requestAnimationFrame(tick);
+    let timer = 0;
+    timer = window.setTimeout(() => {
+      const start = performance.now();
+      const tick = (t: number) => {
+        const p = Math.min(1, (t - start) / 1300);
+        setN(Math.round(value * (1 - Math.pow(1 - p, 3))));
+        if (p < 1) raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+    }, delay);
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(timer);
     };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [value]);
+  }, [value, delay]);
   return <>{n.toLocaleString(locale)}</>;
 }
 
@@ -144,33 +150,49 @@ export default function FeedPage() {
 
   const firstAlert = alerts[0];
 
+  // Hero entrance animation (replays on every mount of the home screen, i.e. every login)
+  const heroWords: { w: string; green?: boolean }[] = [
+    ...t.feed.heroPrefix.trim().split(/\s+/).filter(Boolean).map((w) => ({ w })),
+    { w: t.feed.heroGreen + (t.feed.heroSuffix.trimStart().startsWith(',') ? ',' : ''), green: true },
+    ...t.feed.heroSuffix.replace(/^\s*,?\s*/, '').split(/\s+/).filter(Boolean).map((w) => ({ w })),
+  ];
+  const wordBase = 200;
+  const statsDelay = wordBase + heroWords.length * 50 + 120;
+
   return (
     <main className="max-w-xl lg:max-w-6xl mx-auto px-3 sm:px-4 py-4 pb-28">
       <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_330px] lg:gap-6 items-start">
         <div className="space-y-4 min-w-0">
           {/* ------- Hero + impact stats ------- */}
-          <section className="relative overflow-hidden rounded-[1.6rem] bg-gradient-to-br from-brand-800 via-brand-700 to-brand-600 text-white shadow-[0_20px_45px_-18px_rgba(7,91,54,0.55)]">
+          <section className="bv-rise relative overflow-hidden rounded-[1.6rem] bg-gradient-to-br from-brand-800 via-brand-700 to-brand-600 text-white shadow-[0_20px_45px_-18px_rgba(7,91,54,0.55)]">
             <PiLeaf aria-hidden className="absolute -right-8 -top-8 text-white/10 rotate-12" size={190} />
             <div aria-hidden className="absolute -left-16 -bottom-24 w-56 h-56 rounded-full bg-white/10 blur-2xl" />
-            <div className="relative px-5 sm:px-6 pt-5 pb-4">
-              <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.26em] text-brand-100/90">
+            <div key={lang} className="relative px-5 sm:px-6 pt-5 pb-4">
+              <p className="bv-rise font-mono text-[10px] font-semibold uppercase tracking-[0.26em] text-brand-100/90" style={{ animationDelay: '60ms' }}>
                 {t.feed.heroEyebrow}
               </p>
               <h1 className="font-display font-extrabold tracking-tight text-[1.7rem] leading-[1.1] mt-2.5 text-balance">
-                {t.feed.heroPrefix}
-                <span className="underline decoration-solar-400 decoration-[3px] underline-offset-4">{t.feed.heroGreen}</span>
-                {t.feed.heroSuffix}
+                {heroWords.map((word, i) => (
+                  <span
+                    key={i}
+                    className={`bv-word ${word.green ? 'underline decoration-solar-400 decoration-[3px] underline-offset-4' : ''}`}
+                    style={{ animationDelay: `${wordBase + i * 50}ms` }}
+                  >
+                    {word.w}
+                    {i < heroWords.length - 1 ? ' ' : ''}
+                  </span>
+                ))}
               </h1>
-              <dl className="grid grid-cols-3 divide-x divide-white/15 bg-white/10 backdrop-blur rounded-2xl mt-4 p-3 ring-1 ring-white/15">
+              <dl className="bv-rise grid grid-cols-3 divide-x divide-white/15 bg-white/10 backdrop-blur rounded-2xl mt-4 p-3 ring-1 ring-white/15" style={{ animationDelay: `${statsDelay}ms` }}>
                 {[
                   { icon: <PiNewspaper size={12} aria-hidden />, value: stats.total, label: t.feed.statPosts },
                   { icon: <PiUsers size={12} aria-hidden />, value: stats.authors, label: t.feed.statContributors },
                   { icon: <PiHeartFill size={12} aria-hidden />, value: stats.likes, label: t.feed.statLikes },
-                ].map((s) => (
+                ].map((s, i) => (
                   <div key={s.label} className="px-2 text-center">
                     <dd className="font-display font-extrabold text-lg leading-none flex items-center justify-center gap-1.5">
                       <span className="text-solar-400">{s.icon}</span>
-                      <AnimatedNumber value={s.value} locale={locale} />
+                      <AnimatedNumber value={s.value} locale={locale} delay={statsDelay + i * 140} />
                     </dd>
                     <dt className="font-mono text-[10px] font-medium text-brand-50/80 mt-1.5">{s.label}</dt>
                   </div>
