@@ -8,6 +8,7 @@ import Avatar from '../components/Avatar';
 import { fetchFeed, fetchProfiles, guestProfile } from '../lib/api';
 import { alerts, communities } from '../lib/showcase';
 import { useAuth } from '../context/AuthContext';
+import { useLang, catLabel, localeOf } from '../lib/i18n';
 import type { Post, Profile } from '../lib/types';
 
 const CATEGORIES = [
@@ -18,7 +19,7 @@ const CATEGORIES = [
   { label: 'Innovation', keys: ['innovation', 'application', 'technologie'] },
 ];
 
-function AnimatedNumber({ value }: { value: number }) {
+function AnimatedNumber({ value, locale }: { value: number; locale: string }) {
   const [n, setN] = useState(0);
   useEffect(() => {
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
@@ -35,26 +36,26 @@ function AnimatedNumber({ value }: { value: number }) {
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [value]);
-  return <>{n.toLocaleString('fr-FR')}</>;
+  return <>{n.toLocaleString(locale)}</>;
 }
 
 function monthKey(d: Date) {
   return `${d.getFullYear()}-${d.getMonth()}`;
 }
 
-function ActivityChart({ months, maxMonth }: { months: { label: string; count: number }[]; maxMonth: number }) {
+function ActivityChart({ months, maxMonth, title, subtitle, aria }: { months: { label: string; count: number }[]; maxMonth: number; title: string; subtitle: string; aria: string }) {
   return (
     <section
       className="bg-white rounded-[1.4rem] ring-1 ring-line shadow-[0_1px_2px_rgba(23,37,29,0.05)] px-5 py-4"
-      aria-label="Activité du réseau sur les 6 derniers mois"
+      aria-label={aria}
     >
       <div className="flex items-start gap-3">
         <span className="w-9 h-9 rounded-xl bg-brand-50 ring-1 ring-brand-600/15 text-brand-700 flex items-center justify-center shrink-0">
           <PiChartLine size={16} aria-hidden />
         </span>
         <div>
-          <h2 className="font-display font-bold tracking-tight text-[15px] leading-tight">Activité du réseau</h2>
-          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted mt-0.5">Publications · 6 derniers mois</p>
+          <h2 className="font-display font-bold tracking-tight text-[15px] leading-tight">{title}</h2>
+          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted mt-0.5">{subtitle}</p>
         </div>
       </div>
       <div className="flex items-end gap-2.5 h-28 mt-4 px-1" role="img" aria-label={months.map((m) => `${m.label} : ${m.count}`).join(', ')}>
@@ -74,6 +75,8 @@ function ActivityChart({ months, maxMonth }: { months: { label: string; count: n
 }
 
 export default function FeedPage() {
+  const { t, lang } = useLang();
+  const locale = localeOf(lang);
   const [posts, setPosts] = useState<Post[] | null>(null);
   const [people, setPeople] = useState<Profile[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -81,7 +84,7 @@ export default function FeedPage() {
   const [cat, setCat] = useState(CATEGORIES[0]);
   const { user, loading } = useAuth();
   const me = user
-    ? { id: user.id, display_name: (user.user_metadata?.display_name as string) || user.email?.split('@')[0] || 'Vous', avatar_path: null, bio: '', created_at: user.created_at }
+    ? { id: user.id, display_name: (user.user_metadata?.display_name as string) || user.email?.split('@')[0] || t.common.you, avatar_path: null, bio: '', created_at: user.created_at }
     : guestProfile;
 
   useEffect(() => {
@@ -89,7 +92,7 @@ export default function FeedPage() {
     let alive = true;
     fetchFeed(user?.id ?? null)
       .then((p) => alive && setPosts(p))
-      .catch((e) => alive && setError(e.message || 'Erreur de chargement'));
+      .catch((e) => alive && setError(e.message || t.feed.loadErrorFallback));
     fetchProfiles().then((p) => alive && setPeople(p)).catch(() => undefined);
     return () => {
       alive = false;
@@ -122,11 +125,11 @@ export default function FeedPage() {
       const d = new Date(now.getFullYear(), now.getMonth() - (5 - i), 1);
       const key = monthKey(d);
       return {
-        label: d.toLocaleDateString('fr-FR', { month: 'short' }).replace('.', ''),
+        label: d.toLocaleDateString(locale, { month: 'short' }).replace('.', ''),
         count: list.filter((p) => monthKey(new Date(p.created_at)) === key).length,
       };
     });
-  }, [posts]);
+  }, [posts, locale]);
   const maxMonth = Math.max(1, ...months.map((m) => m.count));
 
   const visible = useMemo(() => {
@@ -151,23 +154,23 @@ export default function FeedPage() {
             <div aria-hidden className="absolute -left-16 -bottom-24 w-56 h-56 rounded-full bg-white/10 blur-2xl" />
             <div className="relative px-5 sm:px-6 pt-5 pb-4">
               <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.26em] text-brand-100/90">
-                BVERTE · Climat · Énergie · Santé, RDC
+                {t.feed.heroEyebrow}
               </p>
               <h1 className="font-display font-extrabold tracking-tight text-[1.7rem] leading-[1.1] mt-2.5 text-balance">
-                Ensemble pour un monde plus{' '}
-                <span className="underline decoration-solar-400 decoration-[3px] underline-offset-4">vert</span>,
-                plus sain et durable.
+                {t.feed.heroPrefix}
+                <span className="underline decoration-solar-400 decoration-[3px] underline-offset-4">{t.feed.heroGreen}</span>
+                {t.feed.heroSuffix}
               </h1>
               <dl className="grid grid-cols-3 divide-x divide-white/15 bg-white/10 backdrop-blur rounded-2xl mt-4 p-3 ring-1 ring-white/15">
                 {[
-                  { icon: <PiNewspaper size={12} aria-hidden />, value: stats.total, label: 'Publications' },
-                  { icon: <PiUsers size={12} aria-hidden />, value: stats.authors, label: 'Contributeur·ice·s' },
-                  { icon: <PiHeartFill size={12} aria-hidden />, value: stats.likes, label: 'Mentions' },
+                  { icon: <PiNewspaper size={12} aria-hidden />, value: stats.total, label: t.feed.statPosts },
+                  { icon: <PiUsers size={12} aria-hidden />, value: stats.authors, label: t.feed.statContributors },
+                  { icon: <PiHeartFill size={12} aria-hidden />, value: stats.likes, label: t.feed.statLikes },
                 ].map((s) => (
                   <div key={s.label} className="px-2 text-center">
                     <dd className="font-display font-extrabold text-lg leading-none flex items-center justify-center gap-1.5">
                       <span className="text-solar-400">{s.icon}</span>
-                      <AnimatedNumber value={s.value} />
+                      <AnimatedNumber value={s.value} locale={locale} />
                     </dd>
                     <dt className="font-mono text-[10px] font-medium text-brand-50/80 mt-1.5">{s.label}</dt>
                   </div>
@@ -182,7 +185,7 @@ export default function FeedPage() {
               <span className="w-14 h-14 rounded-full border-2 border-dashed border-brand-600/40 bg-brand-50 flex items-center justify-center text-brand-700 group-hover:bg-brand-100 transition">
                 <PiPlus size={18} aria-hidden />
               </span>
-              <span className="text-[11px] font-semibold text-neutral-600 text-center leading-tight">Votre story</span>
+              <span className="text-[11px] font-semibold text-neutral-600 text-center leading-tight">{t.feed.yourStory}</span>
             </Link>
             {people.slice(0, 12).map((person) => (
               <Link key={person.id} to={`/profile/${person.id}`} className="flex flex-col items-center gap-1.5 shrink-0 w-16">
@@ -202,22 +205,22 @@ export default function FeedPage() {
                 to="/new"
                 className="flex-1 bg-appbg ring-1 ring-line rounded-full px-4 py-2.5 text-[15px] text-muted hover:ring-brand-600/30 transition text-left"
               >
-                Quoi de neuf aujourd'hui ?
+                {t.feed.composerPlaceholder}
               </Link>
               <Link to="/new" className="bg-brand-600 hover:bg-brand-700 text-white font-display font-bold text-[13px] rounded-full px-4 py-2 shadow-sm shadow-brand-700/25 transition active:scale-95">
-                Publier
+                {t.common.publish}
               </Link>
             </div>
             <div className="flex items-center gap-1 mt-2.5 pt-2.5 border-t border-line text-[13px] font-semibold">
-              <Link to="/new" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-brand-700 hover:bg-brand-50 transition"><PiImage size={14} aria-hidden /> Photo</Link>
-              <Link to="/new" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-brand-700 hover:bg-brand-50 transition"><PiVideoCamera size={15} aria-hidden /> Vidéo</Link>
-              <Link to="/new" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-brand-700 hover:bg-brand-50 transition"><PiChartBar size={14} aria-hidden /> Sondage</Link>
-              <Link to="/alerts" className="ml-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-amber-600 hover:bg-amber-50 transition"><PiWarning size={13} aria-hidden /> Alertes</Link>
+              <Link to="/new" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-brand-700 hover:bg-brand-50 transition"><PiImage size={14} aria-hidden /> {t.feed.photo}</Link>
+              <Link to="/new" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-brand-700 hover:bg-brand-50 transition"><PiVideoCamera size={15} aria-hidden /> {t.feed.video}</Link>
+              <Link to="/new" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-brand-700 hover:bg-brand-50 transition"><PiChartBar size={14} aria-hidden /> {t.feed.poll}</Link>
+              <Link to="/alerts" className="ml-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-amber-600 hover:bg-amber-50 transition"><PiWarning size={13} aria-hidden /> {t.nav.alerts}</Link>
             </div>
           </section>
 
           {/* ------- Categories ------- */}
-          <div className="flex gap-2 overflow-x-auto no-scrollbar px-1 -mx-1" role="tablist" aria-label="Catégories du fil">
+          <div className="flex gap-2 overflow-x-auto no-scrollbar px-1 -mx-1" role="tablist" aria-label={t.feed.categoriesAria}>
             {CATEGORIES.map((c) => (
               <button
                 key={c.label}
@@ -230,7 +233,7 @@ export default function FeedPage() {
                     : 'bg-white text-neutral-600 ring-1 ring-line hover:text-brand-800 hover:ring-brand-600/30'
                 }`}
               >
-                {c.label}
+                {catLabel(c.label, lang)}
               </button>
             ))}
           </div>
@@ -238,20 +241,20 @@ export default function FeedPage() {
           {/* Activity chart (mobile/tablet placement) */}
           {posts && posts.length > 0 && (
             <div className="lg:hidden">
-              <ActivityChart months={months} maxMonth={maxMonth} />
+              <ActivityChart months={months} maxMonth={maxMonth} title={t.feed.activityTitle} subtitle={t.feed.activitySub} aria={t.feed.activityAria} />
             </div>
           )}
 
           {/* ------- Feed heading + hashtag filter ------- */}
           <div id="fil" className="scroll-mt-24 pt-1">
             <div className="flex items-baseline justify-between px-1">
-              <h2 className="font-display font-extrabold tracking-tight text-xl text-brand-950">Fil d'actualité</h2>
+              <h2 className="font-display font-extrabold tracking-tight text-xl text-brand-950">{t.feed.feedTitle}</h2>
               <span className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-muted">
-                {visible ? `${visible.length} publication${visible.length > 1 ? 's' : ''}` : ''}
+                {visible ? (visible.length > 1 ? t.feed.postsMany.replace('{n}', String(visible.length)) : t.feed.postsOne.replace('{n}', String(visible.length))) : ''}
               </span>
             </div>
             {topTags.length > 0 && (
-              <div className="flex gap-2 overflow-x-auto no-scrollbar px-1 pt-3 pb-1 -mx-1" aria-label="Filtrer par hashtag">
+              <div className="flex gap-2 overflow-x-auto no-scrollbar px-1 pt-3 pb-1 -mx-1" aria-label={t.feed.hashtagFilterAria}>
                 <button
                   onClick={() => setTag(null)}
                   aria-pressed={tag === null}
@@ -259,19 +262,19 @@ export default function FeedPage() {
                     tag === null ? 'bg-brand-700 text-white shadow-sm' : 'bg-white text-neutral-600 ring-1 ring-line hover:text-brand-800'
                   }`}
                 >
-                  Tous <span className="font-mono text-[10px] opacity-75">{posts?.length ?? 0}</span>
+                  {t.feed.allTags} <span className="font-mono text-[10px] opacity-75">{posts?.length ?? 0}</span>
                 </button>
-                {topTags.map(([t, c]) => (
+                {topTags.map(([tagName, cnt]) => (
                   <button
-                    key={t}
-                    onClick={() => setTag(tag === t ? null : t)}
-                    aria-pressed={tag === t}
+                    key={tagName}
+                    onClick={() => setTag(tag === tagName ? null : tagName)}
+                    aria-pressed={tag === tagName}
                     className={`shrink-0 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition active:scale-95 ${
-                      tag === t ? 'bg-brand-700 text-white shadow-sm' : 'bg-white text-neutral-600 ring-1 ring-line hover:text-brand-800'
+                      tag === tagName ? 'bg-brand-700 text-white shadow-sm' : 'bg-white text-neutral-600 ring-1 ring-line hover:text-brand-800'
                     }`}
                   >
-                    <PiHash size={10} aria-hidden /> {t.slice(1)}
-                    <span className="font-mono text-[10px] opacity-75">{c}</span>
+                    <PiHash size={10} aria-hidden /> {tagName.slice(1)}
+                    <span className="font-mono text-[10px] opacity-75">{cnt}</span>
                   </button>
                 ))}
               </div>
@@ -280,7 +283,7 @@ export default function FeedPage() {
 
           {error && (
             <p className="bg-red-50 border border-red-200 text-red-700 rounded-2xl px-4 py-3 text-sm">
-              Impossible de charger le fil pour le moment. ({error})
+              {t.feed.loadError} ({error})
             </p>
           )}
 
@@ -296,21 +299,21 @@ export default function FeedPage() {
             <div className="bg-white rounded-[1.4rem] ring-1 ring-line px-4 py-10 text-center">
               <PiLeaf size={38} className="mx-auto mb-3 text-brand-600" aria-hidden />
               <p className="font-display font-bold tracking-tight">
-                {tag || cat.label !== 'Tout' ? 'Aucune publication ici pour le moment' : 'Aucune publication pour le moment'}
+                {tag || cat.label !== 'Tout' ? t.feed.emptyFilteredTitle : t.feed.emptyTitle}
               </p>
               <p className="text-sm text-muted mt-1">
-                {tag || cat.label !== 'Tout' ? 'Essaie une autre catégorie ou réinitialise les filtres.' : 'Le fil se remplira dès les premières publications.'}
+                {tag || cat.label !== 'Tout' ? t.feed.emptyFilteredText : t.feed.emptyText}
               </p>
               {tag || cat.label !== 'Tout' ? (
                 <button
                   onClick={() => { setTag(null); setCat(CATEGORIES[0]); }}
                   className="mt-4 bg-brand-700 text-white font-display font-bold rounded-full px-5 py-2 text-sm active:scale-95 transition"
                 >
-                  Tout afficher
+                  {t.feed.showAll}
                 </button>
               ) : (
                 <Link to="/new" className="inline-block mt-4 bg-brand-700 text-white font-display font-bold rounded-full px-5 py-2 text-sm active:scale-95 transition">
-                  Publier la première action
+                  {t.feed.publishFirst}
                 </Link>
               )}
             </div>
@@ -323,19 +326,19 @@ export default function FeedPage() {
 
         {/* ------- Desktop right sidebar ------- */}
         <aside className="hidden lg:block space-y-4 sticky top-24">
-          {posts && posts.length > 0 && <ActivityChart months={months} maxMonth={maxMonth} />}
+          {posts && posts.length > 0 && <ActivityChart months={months} maxMonth={maxMonth} title={t.feed.activityTitle} subtitle={t.feed.activitySub} aria={t.feed.activityAria} />}
 
           <section className="bg-white rounded-[1.4rem] ring-1 ring-line shadow-[0_1px_2px_rgba(23,37,29,0.05)] px-5 py-4">
             <h3 className="font-display font-bold tracking-tight text-[15px] flex items-center gap-2">
-              <PiHash size={14} className="text-brand-600" aria-hidden /> Tendances
+              <PiHash size={14} className="text-brand-600" aria-hidden /> {t.feed.trends}
             </h3>
             <ul className="mt-3 space-y-2.5">
-              {topTags.length === 0 && <li className="text-sm text-muted">Aucun hashtag pour le moment.</li>}
-              {topTags.map(([t, c]) => (
-                <li key={t}>
-                  <button onClick={() => setTag(t)} className="w-full flex items-baseline justify-between text-left group">
-                    <span className="font-semibold text-[14px] text-neutral-800 group-hover:text-brand-800">{t}</span>
-                    <span className="font-mono text-[11px] text-muted">{c} publication{c > 1 ? 's' : ''}</span>
+              {topTags.length === 0 && <li className="text-sm text-muted">{t.feed.noTags}</li>}
+              {topTags.map(([tagName, cnt]) => (
+                <li key={tagName}>
+                  <button onClick={() => setTag(tagName)} className="w-full flex items-baseline justify-between text-left group">
+                    <span className="font-semibold text-[14px] text-neutral-800 group-hover:text-brand-800">{tagName}</span>
+                    <span className="font-mono text-[11px] text-muted">{cnt > 1 ? t.feed.postsMany.replace('{n}', String(cnt)) : t.feed.postsOne.replace('{n}', String(cnt))}</span>
                   </button>
                 </li>
               ))}
@@ -343,38 +346,38 @@ export default function FeedPage() {
           </section>
 
           <section className="bg-white rounded-[1.4rem] ring-1 ring-line shadow-[0_1px_2px_rgba(23,37,29,0.05)] px-5 py-4">
-            <h3 className="font-display font-bold tracking-tight text-[15px]">Communautés suggérées</h3>
+            <h3 className="font-display font-bold tracking-tight text-[15px]">{t.feed.suggestedCommunities}</h3>
             <ul className="mt-3 space-y-3">
               {communities.slice(0, 3).map((c) => (
                 <li key={c.id} className="flex items-center gap-3">
                   <span className="w-10 h-10 rounded-2xl bg-brand-700 text-white font-display font-extrabold flex items-center justify-center shrink-0">{c.name[0]}</span>
                   <span className="min-w-0 flex-1">
                     <span className="block font-semibold text-[14px] truncate">{c.name}</span>
-                    <span className="block font-mono text-[10px] uppercase tracking-wider text-muted">{c.members} membres</span>
+                    <span className="block font-mono text-[10px] uppercase tracking-wider text-muted">{c.members} {t.feed.members}</span>
                   </span>
-                  <Link to={`/community/${c.id}`} className="text-[12px] font-bold text-brand-700 hover:underline shrink-0">Voir</Link>
+                  <Link to={`/community/${c.id}`} className="text-[12px] font-bold text-brand-700 hover:underline shrink-0">{t.feed.view}</Link>
                 </li>
               ))}
             </ul>
-            <Link to="/communities" className="inline-block mt-3 text-[13px] font-bold text-brand-700 hover:underline">Toutes les communautés →</Link>
+            <Link to="/communities" className="inline-block mt-3 text-[13px] font-bold text-brand-700 hover:underline">{t.feed.allCommunities}</Link>
           </section>
 
           <section className="bg-amber-50 rounded-[1.4rem] ring-1 ring-amber-200/70 px-5 py-4">
             <h3 className="font-display font-bold tracking-tight text-[15px] flex items-center gap-2 text-amber-800">
-              <PiWarning size={14} aria-hidden /> Alerte vérifiée
+              <PiWarning size={14} aria-hidden /> {t.feed.verifiedAlert}
             </h3>
             <p className="font-semibold text-[14px] mt-2">{firstAlert.title}</p>
             <p className="text-[13px] text-neutral-600 leading-relaxed mt-1 line-clamp-2">{firstAlert.description}</p>
             <p className="font-mono text-[10px] uppercase tracking-wider text-amber-700 mt-2">{firstAlert.source}</p>
-            <Link to="/alerts" className="inline-block mt-2 text-[13px] font-bold text-brand-700 hover:underline">Voir toutes les alertes →</Link>
+            <Link to="/alerts" className="inline-block mt-2 text-[13px] font-bold text-brand-700 hover:underline">{t.feed.seeAllAlerts}</Link>
           </section>
 
           <section className="bg-white rounded-[1.4rem] ring-1 ring-line px-5 py-4">
             <p className="font-display font-extrabold tracking-tight text-brand-950">
               BVERTE
             </p>
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted mt-1.5">Connecter · Vérifier · Alerter · Former · Agir</p>
-            <p className="text-[11px] text-muted mt-3">© {new Date().getFullYear()} BVERTE, RDC</p>
+            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted mt-1.5">{t.common.tagline}</p>
+            <p className="text-[11px] text-muted mt-3">© {new Date().getFullYear()} {t.feed.rightsRdc}</p>
           </section>
         </aside>
       </div>

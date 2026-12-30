@@ -6,10 +6,13 @@ import PostCard from '../components/PostCard';
 import { fetchFeed, fetchProfiles } from '../lib/api';
 import { communities, projects } from '../lib/showcase';
 import type { Post, Profile } from '../lib/types';
+import { useLang, catLabel } from '../lib/i18n';
 
 const TABS = ['Tout', 'Personnes', 'Communautés', 'Publications', 'Projets', 'Hashtags'] as const;
 
 export default function ExplorePage() {
+  const { t, lang } = useLang();
+  const tabLabel = (x: string) => ({ Tout: t.cats.all, Personnes: t.explore.tabPeople, Communautés: t.nav.communities, Publications: t.explore.tabPosts, Projets: t.projects.tabProjects, Hashtags: t.explore.tabHashtags } as Record<string, string>)[x] ?? x;
   const [query, setQuery] = useState('');
   const [tab, setTab] = useState<(typeof TABS)[number]>('Tout');
   const [people, setPeople] = useState<Profile[]>([]);
@@ -53,9 +56,9 @@ export default function ExplorePage() {
   return (
     <main className="max-w-xl lg:max-w-5xl mx-auto px-3 sm:px-4 py-4 pb-28 space-y-5">
       <div>
-        <h1 className="font-display font-extrabold tracking-tight text-[1.6rem] text-brand-950">Explorer</h1>
+        <h1 className="font-display font-extrabold tracking-tight text-[1.6rem] text-brand-950">{t.explore.title}</h1>
         <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-muted mt-1">
-          Découvrir · Climat · Énergie · Santé
+          {t.explore.subtitle}
         </p>
       </div>
 
@@ -64,13 +67,13 @@ export default function ExplorePage() {
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Rechercher des personnes, communautés, publications…"
+          placeholder={t.explore.searchPlaceholder}
           className="flex-1 bg-transparent outline-none text-[15px] placeholder:text-muted min-w-0"
-          aria-label="Rechercher"
+          aria-label={t.common.search}
         />
       </label>
 
-      <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-1 px-1" role="tablist" aria-label="Filtres">
+      <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-1 px-1" role="tablist" aria-label={t.explore.filtersAria}>
         {TABS.map((t) => (
           <button
             key={t}
@@ -81,7 +84,7 @@ export default function ExplorePage() {
               tab === t ? 'bg-brand-700 text-white shadow-sm shadow-brand-700/25' : 'bg-white text-neutral-600 ring-1 ring-line hover:text-brand-800'
             }`}
           >
-            {t}
+            {tabLabel(t)}
           </button>
         ))}
       </div>
@@ -91,7 +94,7 @@ export default function ExplorePage() {
       {!loading && showTags && topTags.length > 0 && (
         <section>
           <h2 className="font-display font-bold tracking-tight text-[15px] flex items-center gap-2 px-1">
-            <PiHash size={13} className="text-brand-600" aria-hidden /> Tendances
+            <PiHash size={13} className="text-brand-600" aria-hidden /> {t.feed.trends}
           </h2>
           <div className="flex flex-wrap gap-2 mt-3">
             {topTags.filter(([t]) => match(t)).map(([t, c]) => (
@@ -112,7 +115,7 @@ export default function ExplorePage() {
       {!loading && showPeople && foundPeople.length > 0 && (
         <section>
           <div className="flex items-baseline justify-between px-1">
-            <h2 className="font-display font-bold tracking-tight text-[15px]">Personnes recommandées</h2>
+            <h2 className="font-display font-bold tracking-tight text-[15px]">{t.explore.recommendedPeople}</h2>
             <span className="font-mono text-[10px] uppercase tracking-wider text-muted">{foundPeople.length}</span>
           </div>
           <ul className="mt-3 space-y-2">
@@ -122,7 +125,7 @@ export default function ExplorePage() {
                   <Avatar profile={p} size={46} />
                   <span className="min-w-0 flex-1">
                     <span className="block font-display font-bold text-[15px] truncate">{p.display_name}</span>
-                    <span className="block text-[13px] text-muted truncate">{p.bio || 'Membre BVERTE'}</span>
+                    <span className="block text-[13px] text-muted truncate">{p.bio || t.explore.memberBVERTE}</span>
                   </span>
                   <PiArrowRight size={12} className="text-muted shrink-0" aria-hidden />
                 </Link>
@@ -136,9 +139,9 @@ export default function ExplorePage() {
         <section>
           <div className="flex items-baseline justify-between px-1">
             <h2 className="font-display font-bold tracking-tight text-[15px] flex items-center gap-2">
-              <PiUsers size={13} className="text-brand-600" aria-hidden /> Communautés en vedette
+              <PiUsers size={13} className="text-brand-600" aria-hidden /> {t.explore.featuredCommunities}
             </h2>
-            <Link to="/communities" className="text-[13px] font-bold text-brand-700 hover:underline">Tout voir</Link>
+            <Link to="/communities" className="text-[13px] font-bold text-brand-700 hover:underline">{t.explore.seeAll}</Link>
           </div>
           <div className="grid sm:grid-cols-2 gap-3 mt-3">
             {foundCommunities.slice(0, 4).map((c) => (
@@ -146,7 +149,7 @@ export default function ExplorePage() {
                 <img src={c.cover} alt="" className="h-24 w-full object-cover" loading="lazy" />
                 <div className="px-4 py-3">
                   <p className="font-display font-bold tracking-tight truncate group-hover:text-brand-800">{c.name}</p>
-                  <p className="font-mono text-[10px] uppercase tracking-wider text-muted mt-0.5">{c.members} membres · {c.category}</p>
+                  <p className="font-mono text-[10px] uppercase tracking-wider text-muted mt-0.5">{c.members} {t.feed.members} · {catLabel(c.category, lang)}</p>
                 </div>
               </Link>
             ))}
@@ -157,8 +160,8 @@ export default function ExplorePage() {
       {!loading && showProjects && foundProjects.length > 0 && (
         <section>
           <div className="flex items-baseline justify-between px-1">
-            <h2 className="font-display font-bold tracking-tight text-[15px]">Projets à découvrir</h2>
-            <Link to="/projects" className="text-[13px] font-bold text-brand-700 hover:underline">Tout voir</Link>
+            <h2 className="font-display font-bold tracking-tight text-[15px]">{t.explore.projectsToDiscover}</h2>
+            <Link to="/projects" className="text-[13px] font-bold text-brand-700 hover:underline">{t.explore.seeAll}</Link>
           </div>
           <div className="grid sm:grid-cols-2 gap-3 mt-3">
             {foundProjects.slice(0, 4).map((p) => (
@@ -176,10 +179,10 @@ export default function ExplorePage() {
 
       {!loading && showPosts && (
         <section className="space-y-4">
-          <h2 className="font-display font-bold tracking-tight text-[15px] px-1">Publications {q && `pour « ${query} »`}</h2>
+          <h2 className="font-display font-bold tracking-tight text-[15px] px-1">{t.explore.postsTitle} {q && t.explore.postsFor.replace('{q}', query)}</h2>
           {foundPosts.length === 0 ? (
             <p className="bg-white rounded-[1.4rem] ring-1 ring-line px-4 py-8 text-center text-sm text-muted">
-              Aucune publication trouvée. Essaie un autre mot clé.
+              {t.explore.noPostsFound}
             </p>
           ) : (
             foundPosts.slice(0, 5).map((post) => <PostCard key={post.id} post={post} />)

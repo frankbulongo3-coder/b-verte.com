@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { PiDownloadSimple, PiDotsThreeVertical, PiX } from 'react-icons/pi';
+import { useLang } from '../lib/i18n';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -8,6 +9,7 @@ interface BeforeInstallPromptEvent extends Event {
 
 /** PWA install banner, mirroring the live site's "Installer BVERTE" prompt. */
 export default function InstallPrompt() {
+  const { t } = useLang();
   const [deferred, setDeferred] = useState<BeforeInstallPromptEvent | null>(null);
   const [dismissed, setDismissed] = useState(() => localStorage.getItem('bv-install-dismissed') === '1');
   const [showFallback, setShowFallback] = useState(false);
@@ -48,19 +50,19 @@ export default function InstallPrompt() {
       <div className="bg-green-800 text-white rounded-2xl shadow-lg px-4 py-3 flex items-center gap-3">
         <img src="/logo.svg" alt="" className="w-10 h-10 rounded-xl shrink-0" />
         <div className="flex-1 min-w-0">
-          <p className="font-semibold text-sm">Installer BVERTE</p>
+          <p className="font-semibold text-sm">{t.install.title}</p>
           {showFallback && !deferred ? (
             <p className="text-xs text-green-100">
-              Clique sur <PiDownloadSimple size={12} className="inline -mt-0.5" aria-hidden />/<PiDotsThreeVertical size={12} className="inline -mt-0.5" aria-hidden /> dans la barre d'adresse, puis « Installer BVERTE ».
+              {t.install.clickPre}<PiDownloadSimple size={12} className="inline -mt-0.5" aria-hidden />/<PiDotsThreeVertical size={12} className="inline -mt-0.5" aria-hidden />{t.install.clickPost}
             </p>
           ) : (
-            <p className="text-xs text-green-100">Accède au fil BVERTE comme une application.</p>
+            <p className="text-xs text-green-100">{t.install.appText}</p>
           )}
         </div>
         <button onClick={install} className="bg-white text-green-800 font-semibold text-sm rounded-full px-4 py-2 shrink-0">
-          Installer
+          {t.install.installBtn}
         </button>
-        <button onClick={dismiss} aria-label="Fermer" className="text-green-200 hover:text-white text-xl leading-none px-1 shrink-0">
+        <button onClick={dismiss} aria-label={t.install.closeAria} className="text-green-200 hover:text-white text-xl leading-none px-1 shrink-0">
           <PiX size={17} aria-hidden />
         </button>
       </div>

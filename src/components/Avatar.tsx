@@ -2,8 +2,10 @@ import { useState } from 'react';
 import { PiCheckCircle } from 'react-icons/pi';
 import { mediaUrl } from '../lib/supabase';
 import type { Profile } from '../lib/types';
+import { useLang } from '../lib/i18n';
 
 export default function Avatar({ profile, size = 40 }: { profile: Profile; size?: number }) {
+  const { t } = useLang();
   const [broken, setBroken] = useState(false);
   const src = mediaUrl(profile.avatar_path);
   const initial = (profile.display_name?.trim()?.[0] || '?').toUpperCase();
@@ -33,7 +35,7 @@ export default function Avatar({ profile, size = 40 }: { profile: Profile; size?
         <PiCheckCircle
           size={Math.max(12, Math.round(size * 0.36))}
           className="absolute -bottom-0.5 -right-0.5 text-brand-600 bg-white rounded-full"
-          aria-label="Compte vérifié"
+          aria-label={t.common.verifiedAccount}
         />
       )}
     </span>

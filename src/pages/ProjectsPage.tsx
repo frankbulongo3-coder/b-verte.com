@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { PiCalendar, PiMapPin, PiUsers } from 'react-icons/pi';
 import { events as seedEvents, projects as seedProjects } from '../lib/showcase';
+import { useLang, catLabel } from '../lib/i18n';
 
 export default function ProjectsPage() {
+  const { t, lang } = useLang();
   const [tab, setTab] = useState<'Projets' | 'Événements'>('Projets');
   const [supported, setSupported] = useState<string[]>([]);
   const [going, setGoing] = useState<string[]>([]);
@@ -13,24 +15,24 @@ export default function ProjectsPage() {
   return (
     <main className="max-w-xl lg:max-w-5xl mx-auto px-3 sm:px-4 py-4 pb-28 space-y-4">
       <div>
-        <h1 className="font-display font-extrabold tracking-tight text-[1.6rem] text-brand-950">Événements & Projets</h1>
+        <h1 className="font-display font-extrabold tracking-tight text-[1.6rem] text-brand-950">{t.projects.title}</h1>
         <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-muted mt-1">
-          Agir ensemble · Près de chez toi
+          {t.projects.subtitle}
         </p>
       </div>
 
-      <div className="flex bg-white ring-1 ring-line rounded-full p-1 w-fit" role="tablist" aria-label="Projets ou événements">
-        {(['Projets', 'Événements'] as const).map((t) => (
+      <div className="flex bg-white ring-1 ring-line rounded-full p-1 w-fit" role="tablist" aria-label={t.projects.tabsAria}>
+        {(['Projets', 'Événements'] as const).map((tabName) => (
           <button
-            key={t}
+            key={tabName}
             role="tab"
-            aria-selected={tab === t}
-            onClick={() => setTab(t)}
+            aria-selected={tab === tabName}
+            onClick={() => setTab(tabName)}
             className={`rounded-full px-5 py-2 text-[13px] font-display font-bold transition active:scale-95 ${
-              tab === t ? 'bg-brand-700 text-white shadow-sm' : 'text-neutral-500 hover:text-brand-800'
+              tab === tabName ? 'bg-brand-700 text-white shadow-sm' : 'text-neutral-500 hover:text-brand-800'
             }`}
           >
-            {t}
+            {tabName === 'Projets' ? t.projects.tabProjects : t.projects.tabEvents}
           </button>
         ))}
       </div>
@@ -43,7 +45,7 @@ export default function ProjectsPage() {
               <article key={p.id} className="bg-white rounded-[1.4rem] ring-1 ring-line overflow-hidden shadow-[0_1px_2px_rgba(23,37,29,0.05)] hover:ring-brand-600/25 transition">
                 <div className="relative">
                   <img src={p.image} alt="" className="h-36 w-full object-cover" loading="lazy" />
-                  <span className="absolute top-2.5 left-2.5 bg-brand-700 text-white font-mono text-[10px] font-semibold uppercase tracking-wider rounded-full px-2.5 py-1">{p.category}</span>
+                  <span className="absolute top-2.5 left-2.5 bg-brand-700 text-white font-mono text-[10px] font-semibold uppercase tracking-wider rounded-full px-2.5 py-1">{catLabel(p.category, lang)}</span>
                 </div>
                 <div className="px-4 py-3.5">
                   <h3 className="font-display font-bold tracking-tight leading-snug">{p.title}</h3>
@@ -66,7 +68,7 @@ export default function ProjectsPage() {
                       isIn ? 'bg-brand-50 text-brand-800 ring-1 ring-brand-600/25' : 'bg-brand-600 text-white shadow-sm shadow-brand-700/25 hover:bg-brand-700'
                     }`}
                   >
-                    {isIn ? '✓ Vous soutenez ce projet' : 'Soutenir ce projet'}
+                    {isIn ? t.projects.supported : t.projects.support}
                   </button>
                 </div>
               </article>
@@ -87,7 +89,7 @@ export default function ProjectsPage() {
                   <h3 className="font-display font-bold tracking-tight leading-snug mt-2">{e.title}</h3>
                   <div className="flex items-center gap-3 mt-1.5 font-mono text-[10px] uppercase tracking-wider text-neutral-500">
                     <span className="inline-flex items-center gap-1"><PiMapPin size={10} aria-hidden /> {e.location}</span>
-                    <span className="inline-flex items-center gap-1"><PiUsers size={10} aria-hidden /> {e.participants} présents</span>
+                    <span className="inline-flex items-center gap-1"><PiUsers size={10} aria-hidden /> {t.projects.attending.replace('{n}', e.participants)}</span>
                   </div>
                   <button
                     onClick={() => toggle(going, setGoing, e.id)}
@@ -96,7 +98,7 @@ export default function ProjectsPage() {
                       isIn ? 'bg-brand-50 text-brand-800 ring-1 ring-brand-600/25' : 'bg-brand-600 text-white shadow-sm shadow-brand-700/25 hover:bg-brand-700'
                     }`}
                   >
-                    {isIn ? '✓ Vous y serez' : 'Participer'}
+                    {isIn ? t.projects.participating : t.projects.participate}
                   </button>
                 </div>
               </article>

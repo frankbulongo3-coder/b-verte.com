@@ -8,7 +8,8 @@ import Avatar from './Avatar';
 import { mediaUrl } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { guestProfile, toggleLike } from '../lib/api';
-import { relativeTimeFr, type Post, type Profile } from '../lib/types';
+import { type Post, type Profile } from '../lib/types';
+import { useLang, relativeTime, catLabel, localeOf } from '../lib/i18n';
 
 function CategoryIcon({ category }: { category: string }) {
   const c = category.toLowerCase();
@@ -29,10 +30,7 @@ function readJson<T>(key: string, fallback: T): T {
 
 interface CardComment { name: string; text: string; time: string }
 
-const SEED_COMMENTS: CardComment[] = [
-  { name: 'Marie Ndala', text: 'Belle initiative, merci pour le partage !', time: 'il y a 2 h' },
-  { name: 'Club RFI Beni', text: 'Ensemble pour un environnement plus propre.', time: 'il y a 5 h' },
-];
+
 
 const SEED_LIKES = [4, 2];
 
@@ -63,6 +61,11 @@ function renderBody(body: string) {
 }
 
 export default function PostCard({ post: initial, linkCard = true }: { post: Post; linkCard?: boolean }) {
+  const { t, lang } = useLang();
+  const SEED_COMMENTS: CardComment[] = [
+    { name: 'Marie Ndala', text: t.postCard.seed1, time: lang === 'en' ? '2h ago' : 'il y a 2 h' },
+    { name: 'Club RFI Beni', text: t.postCard.seed2, time: lang === 'en' ? '5h ago' : 'il y a 5 h' },
+  ];
   const [post, setPost] = useState(initial);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -83,7 +86,7 @@ export default function PostCard({ post: initial, linkCard = true }: { post: Pos
   const img = mediaUrl(post.media_path);
 
   const me: Profile = user
-    ? { id: user.id, display_name: (user.user_metadata?.display_name as string) || user.email?.split('@')[0] || 'Vous', avatar_path: null, bio: '', created_at: user.created_at }
+    ? { id: user.id, display_name: (user.user_metadata?.display_name as string) || user.email?.split('@')[0] || t.common.you, avatar_path: null, bio: '', created_at: user.created_at }
     : guestProfile;
 
   const onLike = async (e: React.MouseEvent) => {
@@ -140,7 +143,7 @@ export default function PostCard({ post: initial, linkCard = true }: { post: Pos
     const item: CardComment = {
       name: me.display_name,
       text,
-      time: new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }),
+      time: new Date().toLocaleDateString(localeOf(lang), { day: 'numeric', month: 'short' }),
     };
     const mine = [...loadUserComments(post.id), item];
     try { localStorage.setItem(`bv-comments-${post.id}`, JSON.stringify(mine)); } catch { /* ignore */ }
@@ -167,16 +170,16 @@ export default function PostCard({ post: initial, linkCard = true }: { post: Pos
             className="flex items-center gap-1.5 font-display font-bold text-[15px] leading-tight tracking-tight text-ink truncate hover:text-brand-800"
           >
             <span className="truncate">{post.author.display_name}</span>
-            {post.author.verified && <PiCheckCircle size={13} className="text-brand-600 shrink-0" aria-label="Compte vérifié" />}
+            {post.author.verified && <PiCheckCircle size={13} className="text-brand-600 shrink-0" aria-label={t.common.verifiedAccount} />}
           </Link>
           <p className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-muted mt-0.5">
-            {relativeTimeFr(post.created_at)}
+            {relativeTime(post.created_at, lang)}
             {post.author.username ? <span className="normal-case tracking-normal"> · @{post.author.username}</span> : null}
           </p>
         </div>
         <span className="inline-flex items-center gap-1.5 text-[10px] font-mono font-semibold uppercase tracking-[0.14em] text-brand-700 bg-brand-50 ring-1 ring-brand-600/15 rounded-full px-2.5 py-1 shrink-0">
           <CategoryIcon category={post.category || 'Vert'} />
-          {post.category || 'Vert'}
+          {catLabel(post.category || 'Vert', lang)}
         </span>
       </div>
 
@@ -195,22 +198,22 @@ export default function PostCard({ post: initial, linkCard = true }: { post: Pos
             <button
               onClick={onLike}
               disabled={busy}
-              aria-label={post.liked_by_me ? 'Retirer la mention' : 'Mentionner'}
+              aria-label={post.liked_by_me ? t.postCard.likeAriaRemove : t.postCard.likeAriaAdd}
               className="inline-flex items-center gap-1.5 hover:underline active:scale-[0.97] transition disabled:opacity-60"
             >
               <span className="w-[18px] h-[18px] rounded-full bg-brand-600 text-white flex items-center justify-center shadow-sm shadow-brand-700/30" aria-hidden>
                 <PiThumbsUpFill size={10} />
               </span>
-              <span className="font-medium">{post.like_count.toLocaleString('fr-FR')}</span>
+              <span className="font-medium">{post.like_count.toLocaleString(localeOf(lang))}</span>
             </button>
           ) : (
             <span aria-hidden />
           )}
           <span className="inline-flex items-center gap-2.5 shrink-0">
             <button onClick={toggleComments} aria-expanded={showComments} className="hover:underline active:scale-[0.97] transition">
-              {comments.length} commentaires
+              {t.postCard.commentsCount.replace('{n}', String(comments.length))}
             </button>
-            {shares > 0 && <span>{shares} partages</span>}
+            {shares > 0 && <span>{t.postCard.sharesCount.replace('{n}', String(shares))}</span>}
           </span>
         </div>
 
@@ -220,7 +223,7 @@ export default function PostCard({ post: initial, linkCard = true }: { post: Pos
             onClick={onLike}
             disabled={busy}
             aria-pressed={post.liked_by_me}
-            aria-label={post.liked_by_me ? 'Retirer la mention J’aime' : 'J’aime cette publication'}
+            aria-label={post.liked_by_me ? t.postCard.likeAriaRemove : t.postCard.likeAriaAdd}
             className={`${barBtn} disabled:opacity-60 ${
               post.liked_by_me ? 'text-brand-700 font-bold hover:bg-brand-50' : 'text-neutral-500 hover:bg-brand-50 hover:text-brand-700'
             }`}
@@ -232,32 +235,32 @@ export default function PostCard({ post: initial, linkCard = true }: { post: Pos
                 <PiThumbsUp size={17} />
               )}
             </span>
-            {post.liked_by_me ? 'Aimé' : 'J’aime'}
+            {post.liked_by_me ? t.postCard.liked : t.postCard.like}
           </button>
 
           <button
             onClick={toggleComments}
             aria-expanded={showComments}
-            aria-label={showComments ? 'Masquer les commentaires' : 'Afficher les commentaires'}
+            aria-label={t.postCard.comment}
             className={`${barBtn} ${showComments ? 'bg-brand-50 text-brand-700 font-bold' : 'text-neutral-500 hover:bg-brand-50 hover:text-brand-700'}`}
           >
             <PiChatTeardrop size={17} aria-hidden />
-            Commenter
+            {t.postCard.comment}
           </button>
 
           <button
             onClick={onShare}
-            aria-label="Partager la publication (copier le lien)"
+            aria-label={t.postCard.shareAria}
             className={`${barBtn} ${copied ? 'text-brand-700 font-bold bg-brand-50' : 'text-neutral-500 hover:bg-brand-50 hover:text-brand-700'}`}
           >
             {copied ? <PiCheck size={16} aria-hidden /> : <PiShareNetwork size={16} aria-hidden />}
-            {copied ? 'Lien copié' : 'Partager'}
+            {copied ? t.postCard.linkCopied : t.postCard.share}
           </button>
 
           <button
             onClick={onSave}
             aria-pressed={saved}
-            aria-label={saved ? 'Retirer des favoris' : 'Enregistrer'}
+            aria-label={saved ? t.postCard.unsave : t.postCard.save}
             className={`ml-1 w-9 h-9 shrink-0 rounded-full flex items-center justify-center transition active:scale-90 ${
               saved ? 'bg-solar-400/20 text-amber-600' : 'text-neutral-400 hover:bg-brand-50 hover:text-brand-700'
             }`}
@@ -289,14 +292,14 @@ export default function PostCard({ post: initial, linkCard = true }: { post: Pos
                           className={`inline-flex items-center gap-1 transition active:scale-95 ${liked ? 'text-brand-700' : 'text-muted hover:text-brand-700'}`}
                         >
                           <PiThumbsUpFill size={11} aria-hidden />
-                          J’aime{count > 0 ? ` · ${count}` : ''}
+                          {t.postCard.like}{count > 0 ? ` · ${count}` : ''}
                         </button>
                         <button
                           type="button"
                           onClick={() => inputRef.current?.focus()}
                           className="text-muted hover:text-brand-700 transition active:scale-95"
                         >
-                          Répondre
+                          {t.postCard.reply}
                         </button>
                         <span className="font-mono font-normal text-[10px] uppercase tracking-wider text-muted">{c.time}</span>
                       </div>
@@ -312,14 +315,14 @@ export default function PostCard({ post: initial, linkCard = true }: { post: Pos
                 ref={inputRef}
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
-                placeholder="Écris un commentaire…"
-                aria-label="Écrire un commentaire"
+                placeholder={t.postCard.commentPlaceholder}
+                aria-label={t.postCard.commentPlaceholder.replace('…', '')}
                 className="flex-1 min-w-0 bg-appbg ring-1 ring-line rounded-full px-3.5 py-2 text-[13px] outline-none focus:ring-brand-600/40 placeholder:text-muted"
               />
               <button
                 type="submit"
                 disabled={!draft.trim()}
-                aria-label="Publier le commentaire"
+                aria-label={t.postCard.sendComment}
                 className="w-9 h-9 rounded-full bg-brand-600 hover:bg-brand-700 disabled:opacity-40 text-white flex items-center justify-center shrink-0 shadow shadow-brand-700/25 transition active:scale-90"
               >
                 <PiPaperPlaneTilt size={14} aria-hidden />

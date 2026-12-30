@@ -15,6 +15,7 @@ Club RFI Beni/Bukavu/Kinshasa, Fondation Save Life, anti-plastic campaigns.
   (`vcjhcotikzercjfntiur`, eu-west-1)
 - PWA: `public/manifest.webmanifest` + install prompt
 - Typography: Apple system font only — SF Pro (display/body) + SF Mono (tiny labels) via system stack, no webfonts loaded
+- Languages: French (default) and English across the whole app, switchable in Settings > Language (FR/EN), persisted in localStorage (`bv-lang`) and applied to all UI strings, dates, numbers and relative times
 
 ## Routes
 

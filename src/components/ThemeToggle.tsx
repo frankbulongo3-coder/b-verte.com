@@ -1,5 +1,6 @@
 import { PiMoon, PiSun } from 'react-icons/pi';
 import { useTheme } from '../lib/theme';
+import { useLang } from '../lib/i18n';
 
 /**
  * Day / night switch icon.
@@ -8,7 +9,8 @@ import { useTheme } from '../lib/theme';
  */
 export default function ThemeToggle({ className = '' }: { className?: string }) {
   const { isDark, toggle } = useTheme();
-  const label = isDark ? 'Activer le mode jour' : 'Activer le mode nuit';
+  const { t } = useLang();
+  const label = isDark ? t.common.themeDay : t.common.themeNight;
 
   return (
     <button

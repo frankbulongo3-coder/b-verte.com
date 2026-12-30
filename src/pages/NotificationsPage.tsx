@@ -3,6 +3,7 @@ import {
   PiAt, PiBell, PiChats, PiGraduationCap, PiHeartFill, PiChatCircle, PiWarning, PiUserPlus, PiUsers,
 } from 'react-icons/pi';
 import { notifications as seed, type NotifItem } from '../lib/showcase';
+import { useLang } from '../lib/i18n';
 
 function iconFor(type: NotifItem['type']) {
   switch (type) {
@@ -25,6 +26,7 @@ const tileFor = (type: NotifItem['type'], unread: boolean) =>
       : 'bg-brand-50 text-brand-700 ring-1 ring-brand-600/15';
 
 export default function NotificationsPage() {
+  const { t } = useLang();
   const [items, setItems] = useState<NotifItem[]>(seed);
   const unread = items.filter((i) => i.unread).length;
 
@@ -39,15 +41,15 @@ export default function NotificationsPage() {
             <span className="w-10 h-10 rounded-2xl bg-brand-700 text-white flex items-center justify-center shadow-lg shadow-brand-700/25">
               <PiBell size={17} aria-hidden />
             </span>
-            Notifications
+            {t.common.notifications}
           </h1>
           <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-muted mt-2">
-            {unread} non lue{unread > 1 ? 's' : ''}
+            {(unread > 1 ? t.notifications.unreadMany : t.notifications.unreadOne).replace('{n}', String(unread))}
           </p>
         </div>
         {unread > 0 && (
           <button onClick={markAll} className="bg-brand-600 hover:bg-brand-700 text-white font-display font-bold text-[13px] rounded-full px-4 py-2 shadow-sm shadow-brand-700/25 transition active:scale-95 shrink-0">
-            Tout marquer lu
+            {t.notifications.markAllRead}
           </button>
         )}
       </div>
@@ -57,7 +59,7 @@ export default function NotificationsPage() {
         if (!groupItems.length) return null;
         return (
           <section key={group} className="mt-5">
-            <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-muted px-1">{group}</h2>
+            <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-muted px-1">{group === 'Hier' ? t.messages.yesterday : t.messages.today}</h2>
             <ul className="mt-2.5 space-y-2">
               {groupItems.map((n) => (
                 <li key={n.id}>
@@ -74,7 +76,7 @@ export default function NotificationsPage() {
                       <span className={`block text-[14px] leading-snug ${n.unread ? 'font-semibold text-ink' : 'text-neutral-700'}`}>{n.text}</span>
                       <span className="font-mono text-[10px] uppercase tracking-wider text-muted mt-1 block">{n.time}</span>
                     </span>
-                    {n.unread && <span className="w-2.5 h-2.5 rounded-full bg-brand-600 shrink-0 mt-1.5" aria-label="Non lu" />}
+                    {n.unread && <span className="w-2.5 h-2.5 rounded-full bg-brand-600 shrink-0 mt-1.5" aria-label={t.notifications.unreadAria} />}
                   </button>
                 </li>
               ))}

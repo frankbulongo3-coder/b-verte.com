@@ -7,6 +7,7 @@ import Avatar from '../components/Avatar';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../lib/theme';
 import { guestProfile } from '../lib/api';
+import { useLang } from '../lib/i18n';
 
 interface ToggleRow {
   key: string;
@@ -24,15 +25,15 @@ const TOGGLES: ToggleRow[] = [
 ];
 
 export default function SettingsPage() {
+  const { t, lang, setLang } = useLang();
   const { user, signOut } = useAuth();
   const { isDark, toggle: toggleTheme } = useTheme();
   const navigate = useNavigate();
-  const [lang, setLang] = useState<'Français' | 'English'>('Français');
   const [state, setState] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(TOGGLES.map((t) => [t.key, t.initial])),
   );
   const me = user
-    ? { id: user.id, display_name: (user.user_metadata?.display_name as string) || user.email?.split('@')[0] || 'Vous', avatar_path: null, bio: '', created_at: user.created_at }
+    ? { id: user.id, display_name: (user.user_metadata?.display_name as string) || user.email?.split('@')[0] || t.common.you, avatar_path: null, bio: '', created_at: user.created_at }
     : guestProfile;
 
   const [scrollY, setScrollY] = useState(0);
@@ -94,11 +95,11 @@ export default function SettingsPage() {
         </span>
       </div>
       <div className="flex items-center gap-3">
-        <Link to="/feed" aria-label="Retour" className="w-9 h-9 rounded-full bg-white ring-1 ring-line flex items-center justify-center text-brand-800 active:scale-95 transition">
+        <Link to="/feed" aria-label={t.common.back} className="w-9 h-9 rounded-full bg-white ring-1 ring-line flex items-center justify-center text-brand-800 active:scale-95 transition">
           <PiArrowLeft size={14} aria-hidden />
         </Link>
         <h1 className="font-display font-extrabold tracking-tight text-[1.5rem] text-brand-950 flex items-center gap-2.5">
-          <PiGear size={20} className="text-brand-700" aria-hidden /> Paramètres
+          <PiGear size={20} className="text-brand-700" aria-hidden /> {t.settings.title}
         </h1>
       </div>
 
@@ -114,33 +115,33 @@ export default function SettingsPage() {
         </span>
         <div className="min-w-0 flex-1">
           <p className="font-display font-bold tracking-tight truncate">{me.display_name}</p>
-          <p className="text-[13px] text-muted truncate">{user ? user.email : 'Mode invité, aucun compte'}</p>
+          <p className="text-[13px] text-muted truncate">{user ? user.email : t.settings.guestModeLine}</p>
         </div>
         {!user && (
           <Link to="/auth" className="bg-brand-600 text-white font-display font-bold text-[13px] rounded-full px-4 py-2 shadow-sm shadow-brand-700/25 active:scale-95 transition shrink-0">
-            Se connecter
+            {t.settings.login}
           </Link>
         )}
       </section>
 
       <section className="bg-white rounded-[1.3rem] ring-1 ring-line divide-y divide-line overflow-hidden">
-        <Row icon={<PiUser size={15} aria-hidden />} label="Informations personnelles" desc="Nom, email, téléphone, localisation" />
-        <Row icon={<PiLock size={14} aria-hidden />} label="Compte et sécurité" desc="Mot de passe, vérification en deux étapes" />
-        <Row icon={<PiShieldCheck size={15} aria-hidden />} label="Confidentialité" desc="Qui peut voir vos publications et vous contacter" />
-        <Row icon={<PiUserMinus size={15} aria-hidden />} label="Comptes bloqués" desc="Gérer les personnes bloquées" />
+        <Row icon={<PiUser size={15} aria-hidden />} label={t.settings.personal} desc={t.settings.personalDesc} />
+        <Row icon={<PiLock size={14} aria-hidden />} label={t.settings.security} desc={t.settings.securityDesc} />
+        <Row icon={<PiShieldCheck size={15} aria-hidden />} label={t.settings.privacy} desc={t.settings.privacyDesc} />
+        <Row icon={<PiUserMinus size={15} aria-hidden />} label={t.settings.blocked} desc={t.settings.blockedDesc} />
       </section>
 
-      <section className="bg-white rounded-[1.3rem] ring-1 ring-line divide-y divide-line overflow-hidden" aria-label="Notifications et confidentialité">
+      <section className="bg-white rounded-[1.3rem] ring-1 ring-line divide-y divide-line overflow-hidden" aria-label={t.settings.notifHeading}>
         <p className="px-4 pt-3.5 pb-1 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-muted flex items-center gap-2">
-          <PiBell size={11} aria-hidden /> Notifications & confidentialité
+          <PiBell size={11} aria-hidden /> {t.settings.notifHeading}
         </p>
-        {TOGGLES.map((t) => (
+        {TOGGLES.map((row) => (
           <Row
-            key={t.key}
-            icon={t.key.startsWith('notif') ? <PiBell size={14} aria-hidden /> : <PiShieldCheck size={14} aria-hidden />}
-            label={t.label}
-            desc={t.desc}
-            right={<Switch on={!!state[t.key]} onClick={() => flip(t.key)} label={t.label} />}
+            key={row.key}
+            icon={row.key.startsWith('notif') ? <PiBell size={14} aria-hidden /> : <PiShieldCheck size={14} aria-hidden />}
+            label={t.settings.toggles[row.key].label}
+            desc={t.settings.toggles[row.key].desc}
+            right={<Switch on={!!state[row.key]} onClick={() => flip(row.key)} label={t.settings.toggles[row.key].label} />}
           />
         ))}
       </section>
@@ -148,32 +149,32 @@ export default function SettingsPage() {
       <section className="bg-white rounded-[1.3rem] ring-1 ring-line divide-y divide-line overflow-hidden">
         <Row
           icon={isDark ? <PiMoon size={15} aria-hidden /> : <PiSun size={15} className="text-solar-500" aria-hidden />}
-          label="Mode nuit"
-          desc={isDark ? 'Thème sombre actif' : 'Thème clair actif, touchez pour passer en mode nuit'}
-          right={<Switch on={isDark} onClick={toggleTheme} label="Mode nuit" />}
+          label={t.settings.nightMode}
+          desc={isDark ? t.settings.nightOn : t.settings.nightOff}
+          right={<Switch on={isDark} onClick={toggleTheme} label={t.settings.nightMode} />}
         />
         <Row
           icon={<PiGlobe size={15} aria-hidden />}
-          label="Langue"
-          desc="Français et English disponibles, autres langues bientôt"
+          label={t.settings.language}
+          desc={t.settings.languageDesc}
           right={
-            <span className="flex bg-brand-50 ring-1 ring-brand-600/15 rounded-full p-0.5 shrink-0" role="group" aria-label="Choisir la langue">
-              {(['Français', 'English'] as const).map((l) => (
+            <span className="flex bg-brand-50 ring-1 ring-brand-600/15 rounded-full p-0.5 shrink-0" role="group" aria-label={t.settings.chooseLanguage}>
+              {(['fr', 'en'] as const).map((l) => (
                 <button
                   key={l}
                   onClick={() => setLang(l)}
                   aria-pressed={lang === l}
                   className={`rounded-full px-3 py-1 text-[12px] font-bold transition active:scale-95 ${lang === l ? 'bg-brand-700 text-white' : 'text-neutral-500'}`}
                 >
-                  {l === 'Français' ? 'FR' : 'EN'}
+                  {l === 'fr' ? 'FR' : 'EN'}
                 </button>
               ))}
             </span>
           }
         />
-        <Row icon={<PiPalette size={15} aria-hidden />} label="Accessibilité" desc="Mouvement réduit, taille du texte, contrastes" />
-        <Row icon={<PiQuestion size={15} aria-hidden />} label="Aide et support" desc="Centre d’aide BVERTE" />
-        <Row icon={<PiInfo size={15} aria-hidden />} label="À propos de BVERTE" desc="Connecter · Vérifier · Alerter · Former · Agir" />
+        <Row icon={<PiPalette size={15} aria-hidden />} label={t.settings.accessibility} desc={t.settings.accessibilityDesc} />
+        <Row icon={<PiQuestion size={15} aria-hidden />} label={t.settings.help} desc={t.settings.helpDesc} />
+        <Row icon={<PiInfo size={15} aria-hidden />} label={t.settings.about} desc={t.common.tagline} />
       </section>
 
       {user ? (
@@ -181,15 +182,15 @@ export default function SettingsPage() {
           onClick={async () => { await signOut(); navigate('/feed'); }}
           className="w-full inline-flex items-center justify-center gap-2 bg-red-50 ring-1 ring-red-200 text-red-600 font-display font-bold rounded-full py-3 transition active:scale-[0.98]"
         >
-          <PiSignOut size={14} aria-hidden /> Se déconnecter
+          <PiSignOut size={14} aria-hidden /> {t.common.signOut}
         </button>
       ) : (
         <p className="text-center text-[13px] text-muted px-4">
-          Tu navigues en invité : aucune donnée n’est envoyée. Tes publications d’invité restent sur cet appareil.
+          {t.settings.guestNote}
         </p>
       )}
       <p className="text-center font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
-        BVERTE, Agir aujourd’hui pour transformer demain
+        {t.settings.slogan}
       </p>
     </main>
   );

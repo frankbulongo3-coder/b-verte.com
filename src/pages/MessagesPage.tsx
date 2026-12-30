@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { PiArrowLeft, PiChecks, PiMagnifyingGlass, PiPaperclip, PiPaperPlaneTilt, PiNotePencil } from 'react-icons/pi';
 import Avatar from '../components/Avatar';
 import { conversations, type Conversation } from '../lib/showcase';
+import { useLang, lastSeenLabel, localeOf } from '../lib/i18n';
 import type { Profile } from '../lib/types';
 
 function toProfile(name: string): Profile {
@@ -11,17 +12,19 @@ function toProfile(name: string): Profile {
 
 /** Messages footer notice, text only, no logos. Pinned just on top of the bottom bar. */
 function MessagesFooterNote({ className = '' }: { className?: string }) {
+  const { t } = useLang();
   return (
     <p
       role="note"
       className={`mx-auto w-fit max-w-full truncate rounded-full bg-appbg/85 backdrop-blur px-3 py-1 font-sans text-[11px] font-medium tracking-[0.04em] text-muted ${className}`}
     >
-      Messages chiffrés · © {new Date().getFullYear()} BVERTE, Tous droits réservés
+      {t.messages.footerNote.replace('{year}', String(new Date().getFullYear()))}
     </p>
   );
 }
 
 export default function MessagesPage() {
+  const { t, lang } = useLang();
   const [query, setQuery] = useState('');
   const list = conversations.filter((c) => !query.trim() || c.name.toLowerCase().includes(query.trim().toLowerCase()));
 
@@ -29,19 +32,19 @@ export default function MessagesPage() {
     <main className="max-w-xl lg:max-w-2xl mx-auto px-3 sm:px-4 py-4 pb-40">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h1 className="font-display font-extrabold tracking-tight text-[1.6rem] text-brand-950">Messages</h1>
+          <h1 className="font-display font-extrabold tracking-tight text-[1.6rem] text-brand-950">{t.messages.title}</h1>
           <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-muted mt-1">
-            Conversations · {conversations.reduce((s, c) => s + c.unread, 0)} non lues
+            {(conversations.reduce((s, c) => s + c.unread, 0) > 1 ? t.messages.unreadMany : t.messages.unreadOne).replace('{n}', String(conversations.reduce((s, c) => s + c.unread, 0)))}
           </p>
         </div>
-        <Link to="/explore" aria-label="Nouveau message" className="w-10 h-10 rounded-full bg-brand-600 text-white flex items-center justify-center shadow-lg shadow-brand-700/25 active:scale-95 transition">
+        <Link to="/explore" aria-label={t.messages.newMessage} className="w-10 h-10 rounded-full bg-brand-600 text-white flex items-center justify-center shadow-lg shadow-brand-700/25 active:scale-95 transition">
           <PiNotePencil size={15} aria-hidden />
         </Link>
       </div>
 
       <label className="flex items-center gap-2.5 bg-white ring-1 ring-line rounded-full px-4 py-3 mt-4 shadow-[0_1px_2px_rgba(23,37,29,0.05)] focus-within:ring-brand-600/40">
         <PiMagnifyingGlass size={15} className="text-muted shrink-0" aria-hidden />
-        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Rechercher une conversation…" className="flex-1 bg-transparent outline-none text-[15px] placeholder:text-muted min-w-0" aria-label="Rechercher une conversation" />
+        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.messages.searchPlaceholder} className="flex-1 bg-transparent outline-none text-[15px] placeholder:text-muted min-w-0" aria-label={t.messages.searchAria} />
       </label>
 
       <ul className="mt-4 space-y-2">
@@ -57,7 +60,7 @@ export default function MessagesPage() {
                   <span className={`font-display font-bold tracking-tight truncate ${c.unread ? 'text-ink' : 'text-neutral-800'}`}>{c.name}</span>
                   <span className={`font-mono text-[10px] shrink-0 ${c.unread ? 'text-brand-700 font-bold' : 'text-muted'}`}>{c.time}</span>
                 </span>
-                <span className="block text-[12px] text-brand-600 font-medium">{c.role} · {c.online ? 'en ligne' : `vu ${c.lastSeen}`}</span>
+                <span className="block text-[12px] text-brand-600 font-medium">{c.role} · {c.online ? t.messages.onlineSuffix : lastSeenLabel(c.lastSeen, lang)}</span>
                 <span className="flex items-center justify-between gap-2 mt-0.5">
                   <span className={`text-[14px] truncate ${c.unread ? 'font-semibold text-neutral-800' : 'text-muted'}`}>{c.lastMessage}</span>
                   {c.unread > 0 && (
@@ -69,7 +72,7 @@ export default function MessagesPage() {
           </li>
         ))}
         {list.length === 0 && (
-          <li className="bg-white rounded-[1.4rem] ring-1 ring-line px-4 py-8 text-center text-sm text-muted">Aucune conversation trouvée.</li>
+          <li className="bg-white rounded-[1.4rem] ring-1 ring-line px-4 py-8 text-center text-sm text-muted">{t.messages.emptyList}</li>
         )}
       </ul>
 
@@ -84,6 +87,7 @@ export default function MessagesPage() {
 type Msg = Conversation['messages'][number];
 
 export function ConversationPage() {
+  const { t, lang } = useLang();
   const { id } = useParams();
   const conv = conversations.find((c) => c.id === id);
   const [msgs, setMsgs] = useState<Msg[]>(conv?.messages ?? []);
@@ -98,8 +102,8 @@ export function ConversationPage() {
   if (!conv) {
     return (
       <main className="max-w-xl mx-auto px-4 py-10 pb-28 text-center">
-        <p className="font-display font-bold">Conversation introuvable</p>
-        <Link to="/messages" className="inline-block mt-3 text-brand-700 font-bold text-sm hover:underline">← Tous les messages</Link>
+        <p className="font-display font-bold">{t.messages.notFound}</p>
+        <Link to="/messages" className="inline-block mt-3 text-brand-700 font-bold text-sm hover:underline">{t.messages.allMessages}</Link>
       </main>
     );
   }
@@ -108,20 +112,20 @@ export function ConversationPage() {
     e.preventDefault();
     const value = text.trim();
     if (!value) return;
-    const time = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    const time = new Date().toLocaleTimeString(localeOf(lang), { hour: '2-digit', minute: '2-digit' });
     setMsgs((m) => [...m, { from: 'me', text: value, time }]);
     setText('');
     setTyping(true);
     setTimeout(() => {
       setTyping(false);
-      setMsgs((m) => [...m, { from: 'them', text: 'Merci pour ton message ! On continue l’action ensemble.', time }]);
+      setMsgs((m) => [...m, { from: 'them', text: t.messages.autoReply, time }]);
     }, 1300);
   };
 
   return (
     <main className="max-w-xl lg:max-w-2xl mx-auto px-3 sm:px-4 py-4 pb-40 flex flex-col min-h-[calc(100dvh-64px)]">
       <div className="sticky top-[72px] z-20 flex items-center gap-3 bg-white rounded-[1.3rem] ring-1 ring-line px-4 py-3 shadow-[0_4px_18px_-6px_rgba(7,91,54,0.18)]">
-        <Link to="/messages" aria-label="Retour aux messages" className="text-brand-800 active:scale-95 transition">
+        <Link to="/messages" aria-label={t.messages.backToMessages} className="text-brand-800 active:scale-95 transition">
           <PiArrowLeft size={16} aria-hidden />
         </Link>
         <span className="relative shrink-0">
@@ -132,7 +136,7 @@ export function ConversationPage() {
           <span className="block font-display font-bold tracking-tight truncate">{conv.name}</span>
           <span className={`flex items-center gap-1.5 text-[12px] font-medium ${conv.online || typing ? 'text-brand-600' : 'text-muted'}`}>
             <span className={`w-2 h-2 rounded-full shrink-0 ${conv.online || typing ? 'bg-brand-500' : 'bg-neutral-300'}`} aria-hidden />
-            <span className="truncate">{typing ? 'écrit…' : conv.online ? 'En ligne' : `Vu ${conv.lastSeen}`}</span>
+            <span className="truncate">{typing ? t.messages.typing : conv.online ? t.messages.online : lastSeenLabel(conv.lastSeen, lang).replace(/^./, (ch) => ch.toUpperCase())}</span>
           </span>
         </span>
       </div>
@@ -147,7 +151,7 @@ export function ConversationPage() {
       >
         <div className="flex justify-center pb-4">
           <span className="rounded-full bg-white ring-1 ring-line px-3 py-1 font-mono text-[9px] font-semibold uppercase tracking-[0.16em] text-muted shadow-sm">
-            {conv.messages[0]?.time === 'Hier' ? 'Hier' : "Aujourd'hui"}
+            {conv.messages[0]?.time === 'Hier' ? t.messages.yesterday : t.messages.today}
           </span>
         </div>
 
@@ -181,7 +185,7 @@ export function ConversationPage() {
         })}
 
         {typing && (
-          <div className="flex items-end gap-2 mt-3.5" aria-label={`${conv.name} est en train d’écrire`}>
+          <div className="flex items-end gap-2 mt-3.5" aria-label={t.messages.typingAria.replace('{name}', conv.name)}>
             <Avatar profile={toProfile(conv.name)} size={30} />
             <div className="bg-white ring-1 ring-line shadow-sm rounded-[1.25rem] rounded-bl-md px-4 py-3.5 flex items-center gap-1.5">
               {[0, 1, 2].map((d) => (
@@ -197,17 +201,17 @@ export function ConversationPage() {
       <form onSubmit={send} className="fixed bottom-[92px] inset-x-0 z-30 pointer-events-none">
         <div className="max-w-xl lg:max-w-2xl mx-auto px-3 sm:px-4">
           <div className="pointer-events-auto flex items-center gap-2 bg-white/85 backdrop-blur-xl ring-1 ring-line rounded-full p-1.5 shadow-[0_10px_35px_-10px_rgba(7,91,54,0.35)]">
-            <button type="button" aria-label="Joindre un fichier" className="w-10 h-10 rounded-full text-brand-700 hover:bg-brand-50 flex items-center justify-center shrink-0 transition active:scale-95">
+            <button type="button" aria-label={t.messages.attachFile} className="w-10 h-10 rounded-full text-brand-700 hover:bg-brand-50 flex items-center justify-center shrink-0 transition active:scale-95">
               <PiPaperclip size={16} aria-hidden />
             </button>
             <input
               value={text}
               onChange={(e) => setText(e.target.value)}
-              placeholder="Écrire un message…"
-              aria-label="Écrire un message"
+              placeholder={t.messages.writePlaceholder}
+              aria-label={t.messages.writeAria}
               className="flex-1 min-w-0 bg-transparent outline-none text-[15px] px-1 placeholder:text-muted"
             />
-            <button type="submit" aria-label="Envoyer" disabled={!text.trim()} className="w-10 h-10 rounded-full bg-brand-600 hover:bg-brand-700 disabled:opacity-40 text-white flex items-center justify-center shrink-0 shadow shadow-brand-700/25 transition active:scale-95">
+            <button type="submit" aria-label={t.messages.send} disabled={!text.trim()} className="w-10 h-10 rounded-full bg-brand-600 hover:bg-brand-700 disabled:opacity-40 text-white flex items-center justify-center shrink-0 shadow shadow-brand-700/25 transition active:scale-95">
               <PiPaperPlaneTilt size={15} aria-hidden />
             </button>
           </div>
