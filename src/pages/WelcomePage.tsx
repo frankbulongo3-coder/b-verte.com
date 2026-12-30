@@ -1,0 +1,90 @@
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { FaArrowRight, FaHeartPulse, FaLeaf, FaSolarPanel } from 'react-icons/fa6';
+
+const SLIDES = [
+  {
+    icon: <FaLeaf size={26} aria-hidden />,
+    title: 'Agissons pour le climat.',
+    text: 'Découvre les initiatives environnementales et connecte-toi avec les activistes du climat.',
+  },
+  {
+    icon: <FaSolarPanel size={26} aria-hidden />,
+    title: "Accélérons l'énergie propre.",
+    text: 'Découvre les solutions, projets et innovations en énergie renouvelable près de chez toi.',
+  },
+  {
+    icon: <FaHeartPulse size={26} aria-hidden />,
+    title: 'Construisons des communautés en bonne santé.',
+    text: 'Partage tes connaissances et promouvois la santé publique et le bien-être pour tous.',
+  },
+];
+
+export default function WelcomePage() {
+  const [idx, setIdx] = useState(0);
+  const navigate = useNavigate();
+  const last = idx === SLIDES.length - 1;
+
+  const finish = (to: string) => {
+    try { localStorage.setItem('bv-onboarded', '1'); } catch { /* ignore */ }
+    navigate(to, { replace: true });
+  };
+
+  return (
+    <main className="min-h-screen bg-brand-800 flex flex-col">
+      <div className="relative max-w-xl w-full mx-auto flex-1 flex flex-col">
+        <img src="/demo/earth-hands.jpg" alt="" className="absolute inset-x-0 top-0 h-[46%] w-full object-cover" />
+        <div aria-hidden className="absolute inset-x-0 top-0 h-[46%] bg-gradient-to-b from-brand-950/30 via-transparent to-brand-800" />
+        <button
+          onClick={() => finish('/feed')}
+          className="absolute top-4 right-4 z-10 bg-white/20 backdrop-blur text-white font-mono text-[11px] font-semibold uppercase tracking-[0.16em] rounded-full px-3.5 py-1.5 ring-1 ring-white/30 active:scale-95 transition"
+        >
+          Passer
+        </button>
+        <div className="relative flex flex-col items-center pt-14 px-6 text-center">
+          <img src="/logo.svg" alt="B-Verte" className="w-16 h-16 rounded-2xl shadow-xl shadow-brand-950/30 bv-pop" />
+          <p className="font-display font-extrabold tracking-tight text-white text-2xl mt-3 drop-shadow">B-VERTE</p>
+          <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-brand-50/90 mt-1.5 drop-shadow">
+            Connecter · Vérifier · Alerter · Former · Agir
+          </p>
+        </div>
+
+        <div className="relative flex-1" />
+
+        <section className="relative bg-white rounded-t-[2rem] px-6 pt-7 pb-[calc(env(safe-area-inset-bottom)+24px)] shadow-[0_-18px_45px_rgba(6,63,39,0.35)]">
+          <div key={idx} className="bv-pop text-center">
+            <span className="mx-auto w-14 h-14 rounded-2xl bg-brand-700 text-white flex items-center justify-center shadow-lg shadow-brand-700/30">
+              {SLIDES[idx].icon}
+            </span>
+            <h1 className="font-display font-extrabold tracking-tight text-[1.55rem] leading-tight text-brand-950 mt-4 text-balance">
+              {SLIDES[idx].title}
+            </h1>
+            <p className="text-[15px] leading-relaxed text-muted mt-2 max-w-[38ch] mx-auto">{SLIDES[idx].text}</p>
+          </div>
+
+          <div className="flex items-center justify-center gap-1.5 mt-6" aria-hidden>
+            {SLIDES.map((_, i) => (
+              <span
+                key={i}
+                className={`h-2 rounded-full transition-all duration-500 ${i === idx ? 'w-7 bg-brand-600' : 'w-2 bg-neutral-300'}`}
+              />
+            ))}
+          </div>
+
+          <button
+            onClick={() => (last ? finish('/feed') : setIdx(idx + 1))}
+            className="mt-6 w-full inline-flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 text-white font-display font-bold rounded-full py-3.5 shadow-lg shadow-brand-700/25 transition active:scale-[0.98]"
+          >
+            {last ? 'Commencer' : 'Suivant'} <FaArrowRight size={14} aria-hidden />
+          </button>
+          <button onClick={() => finish('/auth')} className="mt-3 w-full text-center font-semibold text-brand-800 text-sm py-1.5 hover:underline">
+            Se connecter
+          </button>
+          <p className="text-center font-mono text-[10px] uppercase tracking-[0.18em] text-muted mt-2">
+            Ensemble pour un monde plus vert, plus sain et durable
+          </p>
+        </section>
+      </div>
+    </main>
+  );
+}

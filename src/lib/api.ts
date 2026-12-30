@@ -81,6 +81,19 @@ function mergeGuestPosts(base: Post[], userId: string | null): Post[] {
   return sortDesc([...guest, ...merged]);
 }
 
+export async function fetchProfiles(): Promise<Profile[]> {
+  const mark = (p: Profile): Profile => ({
+    ...p,
+    verified: p.verified ?? p.display_name.startsWith('Club RFI'),
+  });
+  if (!supabaseConfigured || !supabase) {
+    return [...Object.values(demoProfiles), guestProfile].map(mark);
+  }
+  const { data, error } = await supabase.from('profiles').select('*').order('display_name').limit(50);
+  if (error) throw error;
+  return ((data ?? []) as Profile[]).map(mark);
+}
+
 export async function fetchFeed(userId: string | null): Promise<Post[]> {
   if (!supabaseConfigured || !supabase) {
     const demoLikes = readIds(DEMO_LIKES_KEY);
@@ -187,6 +200,7 @@ export async function createPost(params: {
   authorId: string | null;
   body: string;
   file: File | null;
+  category?: string;
 }): Promise<Post> {
   const body = params.body.trim();
   if (!body) throw new Error('Le texte de la publication est requis.');
@@ -204,7 +218,7 @@ export async function createPost(params: {
     }
     const { data, error } = await supabase
       .from('posts')
-      .insert({ author_id: params.authorId, body, media_path: mediaPath, category: 'Vert' })
+      .insert({ author_id: params.authorId, body, media_path: mediaPath, category: params.category ?? 'Vert' })
       .select('id, author_id, body, media_path, category, created_at')
       .single();
     if (error) throw error;
@@ -227,7 +241,7 @@ export async function createPost(params: {
     author_id: author.id,
     body,
     media_path,
-    category: 'Vert',
+    category: params.category ?? 'Vert',
     created_at: new Date().toISOString(),
     author,
     like_count: 0,

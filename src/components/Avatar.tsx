@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { FaCircleCheck } from 'react-icons/fa6';
 import { mediaUrl } from '../lib/supabase';
 import type { Profile } from '../lib/types';
 
@@ -8,27 +9,33 @@ export default function Avatar({ profile, size = 40 }: { profile: Profile; size?
   const initial = (profile.display_name?.trim()?.[0] || '?').toUpperCase();
   const dim = { width: size, height: size };
 
-  if (src && !broken) {
-    return (
-      <img
-        src={src}
-        alt={profile.display_name}
-        style={dim}
-        onError={() => setBroken(true)}
-        className="rounded-full object-cover bg-green-100 shrink-0"
-      />
-    );
-  }
-  // Initial-letter fallback — also used when the avatar object is missing
-  // in Storage (the live site shows a broken "Object not found" image there).
   return (
-    <div
-      style={{ ...dim, fontSize: size * 0.42 }}
-      className="rounded-full bg-green-600 text-white font-semibold flex items-center justify-center shrink-0 select-none"
-      aria-label={profile.display_name}
-      role="img"
-    >
-      {initial}
-    </div>
+    <span className="relative inline-flex shrink-0" style={dim}>
+      {src && !broken ? (
+        <img
+          src={src}
+          alt={profile.display_name}
+          style={dim}
+          onError={() => setBroken(true)}
+          className="rounded-full object-cover bg-brand-50"
+        />
+      ) : (
+        <span
+          style={{ ...dim, fontSize: size * 0.42 }}
+          className="rounded-full bg-gradient-to-br from-brand-600 to-brand-800 text-white font-display font-bold flex items-center justify-center select-none"
+          aria-label={profile.display_name}
+          role="img"
+        >
+          {initial}
+        </span>
+      )}
+      {profile.verified && (
+        <FaCircleCheck
+          size={Math.max(12, Math.round(size * 0.36))}
+          className="absolute -bottom-0.5 -right-0.5 text-brand-600 bg-white rounded-full"
+          aria-label="Compte vérifié"
+        />
+      )}
+    </span>
   );
 }

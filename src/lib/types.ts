@@ -4,6 +4,12 @@ export interface Profile {
   avatar_path: string | null;
   bio: string;
   created_at: string;
+  username?: string;
+  verified?: boolean;
+  location?: string;
+  organization?: string;
+  occupation?: string;
+  interests?: string[];
 }
 
 export interface Post {

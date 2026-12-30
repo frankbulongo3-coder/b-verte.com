@@ -24,6 +24,33 @@ Club RFI Beni/Bukavu/Kinshasa, Fondation Save Life, anti-plastic campaigns.
 | `/auth` | Login / signup (`?reason=auth_required&from=…` supported) |
 | `/new` | Create a post (login required; optional image → `media` bucket) |
 
+## Complete app experience
+
+Mobile-first social app (5-tab floating glass bottom nav: Accueil · Communautés · ＋ · Messages · Profil):
+
+| Route | Screen |
+|---|---|
+| `/welcome` | Splash + onboarding (3 slides, shown once) |
+| `/feed` | Home: hero stats, stories, composer card, topic categories (Climat/Énergie/Santé/Innovation), activity chart, hashtag filters, desktop sidebar |
+| `/post/:id` | Publication + comments thread |
+| `/new` | Publisher: type, topic, location, hashtags, audience, media upload, drafts |
+| `/explore` | Search + trends, people, communities, projects, posts |
+| `/communities`, `/community/:id` | Communities list/detail (join, create, tabs) |
+| `/learn` | VERTER learning center (courses, progress) |
+| `/alerts` | Alerts center (verified vs community, clearly labelled) |
+| `/messages`, `/messages/:id` | Conversations list + working chat (demo threads) |
+| `/profile/:id` | Profile: cover, verified badge, follow/message, stats, tabs |
+| `/notifications` | Notification center (grouped, mark-all-read) |
+| `/projects` | Projects & events |
+| `/settings` | Settings & privacy (toggles persisted locally) |
+| `/auth` | Login / register (interests) / forgot password + social buttons |
+
+Brand palette: forest `#075B36`, primary `#119447`, fresh `#39B54A`, solar `#F7C843`
+(tokens in `src/index.css`). Showcase data (communities/courses/alerts/chats…)
+lives in `src/lib/showcase.ts`; posts/profiles are real (Supabase or guest-local).
+6 topic sample posts are seeded — delete them anytime with
+`delete from public.posts;` in Supabase SQL editor.
+
 ## Run locally
 
 ```bash

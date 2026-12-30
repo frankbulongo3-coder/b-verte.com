@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import Header from './components/Header';
 import BottomNav from './components/BottomNav';
 import InstallPrompt from './components/InstallPrompt';
@@ -7,46 +7,62 @@ import PostPage from './pages/PostPage';
 import ProfilePage from './pages/ProfilePage';
 import AuthPage from './pages/AuthPage';
 import NewPostPage from './pages/NewPostPage';
+import WelcomePage from './pages/WelcomePage';
+import ExplorePage from './pages/ExplorePage';
+import CommunitiesPage, { CommunityDetailPage } from './pages/CommunitiesPage';
+import LearnPage from './pages/LearnPage';
+import AlertsPage from './pages/AlertsPage';
+import MessagesPage, { ConversationPage } from './pages/MessagesPage';
+import NotificationsPage from './pages/NotificationsPage';
+import ProjectsPage from './pages/ProjectsPage';
+import SettingsPage from './pages/SettingsPage';
+
+function RootGate() {
+  let seen = false;
+  try {
+    seen = localStorage.getItem('bv-onboarded') === '1';
+  } catch {
+    seen = true;
+  }
+  return <Navigate to={seen ? '/feed' : '/welcome'} replace />;
+}
 
 export default function App() {
+  const { pathname } = useLocation();
+  const bare = pathname === '/welcome' || pathname === '/auth';
+
   return (
     <div className="min-h-screen flex flex-col">
-      <Header />
+      {!bare && <Header />}
       <div className="flex-1">
         <Routes>
-          <Route path="/" element={<Navigate to="/feed" replace />} />
+          <Route path="/" element={<RootGate />} />
+          <Route path="/welcome" element={<WelcomePage />} />
           <Route path="/feed" element={<FeedPage />} />
           <Route path="/post/:id" element={<PostPage />} />
           <Route path="/profile/:id" element={<ProfilePage />} />
           <Route path="/auth" element={<AuthPage />} />
           <Route path="/new" element={<NewPostPage />} />
+          <Route path="/explore" element={<ExplorePage />} />
+          <Route path="/communities" element={<CommunitiesPage />} />
+          <Route path="/community/:id" element={<CommunityDetailPage />} />
+          <Route path="/learn" element={<LearnPage />} />
+          <Route path="/alerts" element={<AlertsPage />} />
+          <Route path="/messages" element={<MessagesPage />} />
+          <Route path="/messages/:id" element={<ConversationPage />} />
+          <Route path="/notifications" element={<NotificationsPage />} />
+          <Route path="/projects" element={<ProjectsPage />} />
+          <Route path="/settings" element={<SettingsPage />} />
           <Route path="*" element={<Navigate to="/feed" replace />} />
         </Routes>
       </div>
-      <footer className="border-t border-green-950/[0.06] bg-white/70 backdrop-blur">
-        <div className="max-w-xl mx-auto px-4 py-6">
-          <div className="flex items-center gap-2.5">
-            <img src="/logo.svg" alt="" className="w-8 h-8 rounded-lg" />
-            <span className="font-display font-extrabold tracking-tight text-green-950">
-              B<span className="text-green-600">-</span>VERTE
-            </span>
-          </div>
-          <p className="font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-neutral-400 mt-2.5">
-            Connecter · Vérifier · Alerter · Former · Agir
-          </p>
-          <nav className="flex gap-4 mt-3 text-[13px] font-semibold text-neutral-500" aria-label="Pied de page">
-            <a href="/feed" className="hover:text-green-800">Fil</a>
-            <a href="/new" className="hover:text-green-800">Publier</a>
-            <a href="/auth" className="hover:text-green-800">Connexion</a>
-          </nav>
-          <p className="text-[11px] text-neutral-400 mt-4">
-            © {new Date().getFullYear()} B-VERTE — Réseau environnemental, RDC.
-          </p>
-        </div>
-      </footer>
-      <div className="h-20" aria-hidden />
-      <BottomNav />
-      <InstallPrompt />
+      {!bare && (
+        <>
+          <div className="h-24 lg:h-10" aria-hidden />
+          <BottomNav />
+          <InstallPrompt />
+        </>
+      )}
     </div>
   );
 }
