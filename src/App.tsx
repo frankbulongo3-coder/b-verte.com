@@ -32,7 +32,7 @@ function RootGate() {
 export default function App() {
   const { pathname } = useLocation();
   const bare = pathname === '/welcome' || pathname === '/auth';
-  const onMessages = pathname.startsWith('/messages');
+  const hideFooter = pathname.startsWith('/messages') || pathname === '/new';
 
   return (
     <div className="min-h-dvh flex flex-col">
@@ -62,7 +62,7 @@ export default function App() {
       </div>
       {!bare && (
         <>
-          {!onMessages && <Footer />}
+          {!hideFooter && <Footer />}
           <div className="h-24 lg:h-10" aria-hidden />
           <BottomNav />
           <InstallPrompt />
