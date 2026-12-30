@@ -9,6 +9,18 @@ function toProfile(name: string): Profile {
   return { id: name, display_name: name, avatar_path: null, bio: '', created_at: new Date().toISOString() };
 }
 
+/** Messages footer notice — text only, no logos. */
+function MessagesFooterNote({ className = '' }: { className?: string }) {
+  return (
+    <div className={`text-center ${className}`} role="note">
+      <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">Messages chiffrés</p>
+      <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-muted/80 mt-1">
+        © {new Date().getFullYear()} B-VERTE · Tous droits réservés
+      </p>
+    </div>
+  );
+}
+
 export default function MessagesPage() {
   const [query, setQuery] = useState('');
   const list = conversations.filter((c) => !query.trim() || c.name.toLowerCase().includes(query.trim().toLowerCase()));
@@ -60,6 +72,8 @@ export default function MessagesPage() {
           <li className="bg-white rounded-[1.4rem] ring-1 ring-line px-4 py-8 text-center text-sm text-muted">Aucune conversation trouvée.</li>
         )}
       </ul>
+
+      <MessagesFooterNote className="mt-7" />
     </main>
   );
 }
@@ -115,6 +129,7 @@ export function ConversationPage() {
       </div>
 
       <div className="flex-1 space-y-2.5 py-5 px-1" aria-live="polite">
+        <MessagesFooterNote className="pb-4" />
         {msgs.map((m, i) => (
           <div key={i} className={`flex ${m.from === 'me' ? 'justify-end' : 'justify-start'}`}>
             <div
