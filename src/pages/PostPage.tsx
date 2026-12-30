@@ -93,13 +93,11 @@ export default function PostPage() {
             {comments.map((c, i) => (
               <li key={i} className="flex gap-3">
                 <Avatar profile={{ id: c.name, display_name: c.name, avatar_path: null, bio: '', created_at: '' }} size={36} />
-                <div className="min-w-0">
-                  <p className="text-[13px]">
-                    <strong className="font-display font-bold">{c.name}</strong>{' '}
-                    <span className="font-mono text-[10px] uppercase tracking-wider text-muted">{c.time}</span>
-                  </p>
-                  <p className="text-[14px] leading-relaxed text-neutral-700 mt-0.5 whitespace-pre-wrap break-words">{c.text}</p>
-                </div>
+                <p className="min-w-0 text-[14px] leading-relaxed text-neutral-700 whitespace-pre-wrap break-words">
+                  <strong className="font-display font-bold text-ink">{c.name}</strong>{' '}
+                  {c.text}{' '}
+                  <span className="font-mono text-[10px] uppercase tracking-wider text-muted">{c.time}</span>
+                </p>
               </li>
             ))}
           </ul>

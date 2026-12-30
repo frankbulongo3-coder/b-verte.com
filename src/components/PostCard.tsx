@@ -279,30 +279,28 @@ export default function PostCard({ post: initial, linkCard = true }: { post: Pos
                 return (
                   <li key={i} className="flex gap-2.5">
                     <Avatar profile={{ id: c.name, display_name: c.name, avatar_path: null, bio: '', created_at: '' } as Profile} size={32} />
-                    <div className="min-w-0">
-                      <div className="bg-appbg ring-1 ring-line/70 rounded-[1.1rem] rounded-tl-md px-3 py-2">
-                        <p className="font-display font-bold text-[12px] leading-tight tracking-tight">{c.name}</p>
-                        <p className="text-[13px] leading-snug text-neutral-800 mt-0.5 whitespace-pre-wrap break-words">{c.text}</p>
-                      </div>
-                      <div className="flex items-center gap-3.5 mt-1 px-1.5 text-[11px] font-semibold">
+                    <div className="min-w-0 bg-appbg ring-1 ring-line/70 rounded-[1.1rem] rounded-tl-md px-3 py-2">
+                      <p className="text-[13px] leading-snug text-neutral-800 whitespace-pre-wrap break-words">
+                        <strong className="font-display font-bold text-[12px] tracking-tight text-ink">{c.name}</strong>{' '}
+                        {c.text}{' '}
                         <button
                           type="button"
                           onClick={() => toggleCommentLike(i)}
                           aria-pressed={liked}
-                          className={`inline-flex items-center gap-1 transition active:scale-95 ${liked ? 'text-brand-700' : 'text-muted hover:text-brand-700'}`}
+                          className={`inline-flex items-center gap-1 align-middle text-[11px] font-semibold transition active:scale-95 ${liked ? 'text-brand-700' : 'text-muted hover:text-brand-700'}`}
                         >
                           <PiThumbsUpFill size={11} aria-hidden />
                           {t.postCard.like}{count > 0 ? ` · ${count}` : ''}
-                        </button>
+                        </button>{' '}
                         <button
                           type="button"
                           onClick={() => inputRef.current?.focus()}
-                          className="text-muted hover:text-brand-700 transition active:scale-95"
+                          className="align-middle text-[11px] font-semibold text-muted hover:text-brand-700 transition active:scale-95"
                         >
                           {t.postCard.reply}
-                        </button>
+                        </button>{' '}
                         <span className="font-mono font-normal text-[10px] uppercase tracking-wider text-muted">{c.time}</span>
-                      </div>
+                      </p>
                     </div>
                   </li>
                 );
