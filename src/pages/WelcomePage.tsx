@@ -36,26 +36,36 @@ export default function WelcomePage() {
   return (
     <main className="min-h-screen bg-brand-800 flex flex-col">
       <div className="relative max-w-xl w-full mx-auto flex-1 flex flex-col">
-        <img src="/demo/earth-hands.jpg" alt="" className="absolute inset-x-0 top-0 h-[46%] w-full object-cover" />
+        <img src="/demo/earth-hands.jpg" alt="" className="bv-rise absolute inset-x-0 top-0 h-[46%] w-full object-cover" />
         <div aria-hidden className="absolute inset-x-0 top-0 h-[46%] bg-gradient-to-b from-brand-950/30 via-transparent to-brand-800" />
         <button
           onClick={() => finish('/feed')}
-          className="absolute top-4 right-4 z-10 bg-white/20 backdrop-blur text-white font-mono text-[11px] font-semibold uppercase tracking-[0.16em] rounded-full px-3.5 py-1.5 ring-1 ring-white/30 active:scale-95 transition"
+          className="bv-rise absolute top-4 right-4 z-10 bg-white/20 backdrop-blur text-white font-mono text-[11px] font-semibold uppercase tracking-[0.16em] rounded-full px-3.5 py-1.5 ring-1 ring-white/30 active:scale-95 transition"
+          style={{ animationDelay: '1050ms' }}
         >
           {t.welcome.skip}
         </button>
         <div className="relative flex flex-col items-center pt-14 px-6 text-center">
-          <img src="/logo.svg" alt="BVERTE" className="w-16 h-16 rounded-2xl shadow-xl shadow-brand-950/30 bv-pop" />
-          <p className="font-display font-extrabold tracking-tight text-white text-2xl mt-3 drop-shadow">BVERTE</p>
-          <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-brand-50/90 mt-1.5 drop-shadow">
-            {t.common.tagline}
+          <img src="/logo.svg" alt="BVERTE" className="bv-rise w-16 h-16 rounded-2xl shadow-xl shadow-brand-950/30" style={{ animationDelay: '100ms' }} />
+          <p className="font-display font-extrabold tracking-tight text-white text-2xl mt-3 drop-shadow" aria-label="BVERTE">
+            {'BVERTE'.split('').map((ch, i) => (
+              <span key={i} aria-hidden className="bv-word" style={{ animationDelay: `${250 + i * 70}ms` }}>{ch}</span>
+            ))}
+          </p>
+          <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-brand-50/90 mt-1.5 drop-shadow" aria-label={t.common.tagline}>
+            {t.common.tagline.split(/\s+/).map((word, i, arr) => (
+              <span key={i} aria-hidden className="bv-word" style={{ animationDelay: `${720 + i * 70}ms` }}>
+                {word}
+                {i < arr.length - 1 ? ' ' : ''}
+              </span>
+            ))}
           </p>
         </div>
 
         <div className="relative flex-1" />
 
-        <section className="relative bg-white rounded-t-[2rem] px-6 pt-7 pb-[calc(env(safe-area-inset-bottom)+24px)] shadow-[0_-18px_45px_rgba(6,63,39,0.35)]">
-          <div key={idx} className="bv-pop text-center">
+        <section className="bv-rise relative bg-white rounded-t-[2rem] px-6 pt-7 pb-[calc(env(safe-area-inset-bottom)+24px)] shadow-[0_-18px_45px_rgba(6,63,39,0.35)]" style={{ animationDelay: '400ms' }}>
+          <div key={idx} className="bv-rise text-center">
             <span className="mx-auto w-14 h-14 rounded-2xl bg-brand-700 text-white flex items-center justify-center shadow-lg shadow-brand-700/30">
               {slides[idx].icon}
             </span>
@@ -83,7 +93,7 @@ export default function WelcomePage() {
           <button onClick={() => finish('/auth')} className="mt-3 w-full text-center font-semibold text-brand-800 text-sm py-1.5 hover:underline">
             {t.welcome.login}
           </button>
-          <p className="text-center font-mono text-[10px] uppercase tracking-[0.18em] text-muted mt-2">
+          <p className="bv-rise text-center font-mono text-[10px] uppercase tracking-[0.18em] text-muted mt-2" style={{ animationDelay: '1000ms' }}>
             {t.welcome.slogan}
           </p>
         </section>
