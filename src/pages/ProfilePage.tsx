@@ -33,6 +33,17 @@ export default function ProfilePage() {
     try { return JSON.parse(localStorage.getItem('bv-following') || '[]').includes(id); } catch { return false; }
   });
   const [copied, setCopied] = useState(false);
+  const [scrollY, setScrollY] = useState(0);
+
+  useEffect(() => {
+    const onScroll = () => setScrollY(window.scrollY);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  // 0 when at the top of the profile, 1 once scrolled ~180px (picture has "moved" to top-right)
+  const progress = Math.min(1, Math.max(0, scrollY / 180));
 
   useEffect(() => {
     if (!id) return;
@@ -95,6 +106,20 @@ export default function ProfilePage() {
 
   return (
     <main className="max-w-xl lg:max-w-3xl mx-auto pb-28">
+      {/* Scroll-linked mini profile picture — animates in at the top-right as you scroll */}
+      <div
+        aria-hidden
+        className="fixed top-[76px] z-40 pointer-events-none transition-opacity duration-150"
+        style={{
+          right: 'max(1rem, calc((100vw - 48rem) / 2 + 1rem))',
+          opacity: progress,
+          transform: `translateY(${((1 - progress) * -14).toFixed(1)}px) scale(${(0.75 + progress * 0.25).toFixed(3)})`,
+        }}
+      >
+        <span className="block rounded-full bg-white p-0.5 shadow-[0_10px_28px_-8px_rgba(7,91,54,0.45)] ring-1 ring-brand-600/20">
+          <Avatar profile={profile} size={42} />
+        </span>
+      </div>
       <div className="relative">
         <img src="/demo/earth-hands.jpg" alt="" className="h-40 sm:h-48 w-full object-cover sm:rounded-b-[1.6rem]" />
         <Link to="/feed" aria-label="Retour" className="absolute top-4 left-4 w-9 h-9 rounded-full bg-white/85 backdrop-blur flex items-center justify-center text-brand-900 shadow active:scale-95 transition">
@@ -107,7 +132,13 @@ export default function ProfilePage() {
 
       <div className="px-4 -mt-12 relative">
         <div className="flex items-end gap-3">
-          <span className="rounded-full ring-4 ring-white shadow-lg shrink-0 bg-white">
+          <span
+            className="rounded-full ring-4 ring-white shadow-lg shrink-0 bg-white origin-bottom-left"
+            style={{
+              transform: `translateX(${(progress * 26).toFixed(1)}px) translateY(${(progress * 8).toFixed(1)}px) scale(${(1 - progress * 0.22).toFixed(3)})`,
+              opacity: 1 - progress * 0.3,
+            }}
+          >
             <Avatar profile={profile} size={84} />
           </span>
           <span className="flex-1" />
