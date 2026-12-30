@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Heart } from 'lucide-react';
 import Avatar from './Avatar';
 import { mediaUrl } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
@@ -85,7 +86,7 @@ export default function PostCard({ post: initial, linkCard = true }: { post: Pos
               post.liked_by_me ? 'bg-green-600 text-white' : 'bg-neutral-100 text-neutral-700 hover:bg-green-50'
             }`}
           >
-            <span aria-hidden>{post.liked_by_me ? '💚' : '🤍'}</span>
+            <Heart size={16} strokeWidth={2.2} className={post.liked_by_me ? 'fill-current' : ''} aria-hidden />
             {post.like_count > 0 ? post.like_count : ''}
           </button>
           <span className="text-xs text-neutral-400 ml-auto">Voir la publication</span>

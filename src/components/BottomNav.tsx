@@ -1,4 +1,5 @@
 import { Link, NavLink } from 'react-router-dom';
+import { Home, Plus, UserRound } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { GUEST_ID } from '../lib/api';
 
@@ -20,7 +21,7 @@ export default function BottomNav() {
     >
       <div className="max-w-xl mx-auto px-4 grid grid-cols-3 items-end">
         <NavLink to="/feed" className={({ isActive }) => itemCls(isActive)}>
-          <span className="text-xl leading-none" aria-hidden>🏠</span>
+          <Home size={23} strokeWidth={2.1} aria-hidden />
           Fil
         </NavLink>
 
@@ -29,15 +30,15 @@ export default function BottomNav() {
           <Link
             to="/new"
             aria-label="Publier"
-            className="-mt-6 w-14 h-14 rounded-full bg-green-600 hover:bg-green-700 text-white text-3xl leading-none shadow-lg shadow-green-600/40 border-4 border-white flex items-center justify-center transition active:scale-95"
+            className="-mt-6 w-14 h-14 rounded-full bg-green-600 hover:bg-green-700 text-white shadow-lg shadow-green-600/40 border-4 border-white flex items-center justify-center transition active:scale-95"
           >
-            +
+            <Plus size={28} strokeWidth={2.5} aria-hidden />
           </Link>
           <span className="text-[11px] font-semibold text-green-700 pb-2 pt-0.5">Publier</span>
         </div>
 
         <NavLink to={profileTo} className={({ isActive }) => itemCls(isActive || (!user && location.pathname === profileTo))}>
-          <span className="text-xl leading-none" aria-hidden>👤</span>
+          <UserRound size={23} strokeWidth={2.1} aria-hidden />
           {user ? 'Profil' : 'Invité'}
         </NavLink>
       </div>

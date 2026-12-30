@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
 import Avatar from '../components/Avatar';
 import PostCard from '../components/PostCard';
 import { fetchProfile } from '../lib/api';
@@ -23,7 +24,7 @@ export default function ProfilePage() {
   return (
     <main className="max-w-xl mx-auto px-3 sm:px-4 py-4 pb-24 space-y-4">
       <Link to="/feed" className="text-sm text-green-800 font-medium hover:underline inline-block">
-        ← Retour au fil
+        <ArrowLeft size={16} className="inline -mt-0.5" aria-hidden /> Retour au fil
       </Link>
 
       {data === undefined && <div className="bg-white rounded-2xl border border-green-100 h-40 animate-pulse" aria-busy="true" />}

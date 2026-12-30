@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { ArrowLeft, Camera, UserRound } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { createPost } from '../lib/api';
 
@@ -36,14 +37,14 @@ export default function NewPostPage() {
   return (
     <main className="max-w-xl mx-auto px-3 sm:px-4 py-4 pb-24">
       <Link to="/feed" className="text-sm text-green-800 font-medium hover:underline inline-block mb-3">
-        ← Retour au fil
+        <ArrowLeft size={16} className="inline -mt-0.5" aria-hidden /> Retour au fil
       </Link>
       <section className="bg-white rounded-2xl border border-green-100 px-4 py-5">
         <h1 className="font-bold text-lg text-green-900">Nouvelle publication</h1>
         <p className="text-xs text-neutral-500 mt-0.5">Partage une action, une alerte ou un moment fort de ton engagement.</p>
         {!user && (
           <p className="text-xs bg-green-50 border border-green-200 text-green-800 rounded-xl px-3 py-2 mt-3">
-            👤 Mode invité : aucun compte requis. Ta publication s'affiche immédiatement dans le fil
+            <UserRound size={14} className="inline -mt-0.5" aria-hidden /> Mode invité : aucun compte requis. Ta publication s'affiche immédiatement dans le fil
             (elle reste sur cet appareil — crée un compte seulement si tu veux la partager durablement).
           </p>
         )}
@@ -65,7 +66,7 @@ export default function NewPostPage() {
 
           <div className="flex items-center gap-3">
             <label className="inline-flex cursor-pointer items-center gap-2 bg-green-50 hover:bg-green-100 border border-green-200 text-green-900 text-sm font-medium rounded-full px-4 py-2">
-              📷 Ajouter une image
+              <Camera size={16} aria-hidden /> Ajouter une image
               <input type="file" accept="image/*" className="sr-only" onChange={(e) => onFile(e.target.files?.[0] ?? null)} />
             </label>
             {file && <span className="text-xs text-neutral-500 truncate">{file.name}</span>}
