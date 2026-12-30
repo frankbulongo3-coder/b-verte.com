@@ -119,7 +119,7 @@ export function ConversationPage() {
   };
 
   return (
-    <main className="max-w-xl lg:max-w-2xl mx-auto px-3 sm:px-4 py-4 pb-52 flex flex-col min-h-[calc(100dvh-64px)]">
+    <main className="max-w-xl lg:max-w-2xl mx-auto px-3 sm:px-4 py-4 pb-40 flex flex-col min-h-[calc(100dvh-64px)]">
       <div className="sticky top-[72px] z-20 flex items-center gap-3 bg-white rounded-[1.3rem] ring-1 ring-line px-4 py-3 shadow-[0_4px_18px_-6px_rgba(7,91,54,0.18)]">
         <Link to="/messages" aria-label="Retour aux messages" className="text-brand-800 active:scale-95 transition">
           <PiArrowLeft size={16} aria-hidden />
@@ -194,7 +194,7 @@ export function ConversationPage() {
         <div ref={bottomRef} />
       </div>
 
-      <form onSubmit={send} className="fixed bottom-[118px] inset-x-0 z-30 pointer-events-none">
+      <form onSubmit={send} className="fixed bottom-[92px] inset-x-0 z-30 pointer-events-none">
         <div className="max-w-xl lg:max-w-2xl mx-auto px-3 sm:px-4">
           <div className="pointer-events-auto flex items-center gap-2 bg-white/85 backdrop-blur-xl ring-1 ring-line rounded-full p-1.5 shadow-[0_10px_35px_-10px_rgba(7,91,54,0.35)]">
             <button type="button" onClick={() => setText((t) => `${t} 🌱`)} aria-label="Ajouter un emoji" className="w-10 h-10 rounded-full text-brand-700 hover:bg-brand-50 flex items-center justify-center shrink-0 transition active:scale-95">
@@ -217,10 +217,6 @@ export function ConversationPage() {
         </div>
       </form>
 
-      {/* Fixed just on top of the bottom bar, under the composer */}
-      <div className="fixed inset-x-0 bottom-[96px] z-30 pointer-events-none px-3">
-        <MessagesFooterNote />
-      </div>
     </main>
   );
 }
