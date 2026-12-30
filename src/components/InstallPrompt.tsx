@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { FaDownload, FaEllipsisVertical, FaXmark } from 'react-icons/fa6';
+import { PiDownloadSimple, PiDotsThreeVertical, PiX } from 'react-icons/pi';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -51,7 +51,7 @@ export default function InstallPrompt() {
           <p className="font-semibold text-sm">Installer B-Verte</p>
           {showFallback && !deferred ? (
             <p className="text-xs text-green-100">
-              Clique sur <FaDownload size={12} className="inline -mt-0.5" aria-hidden />/<FaEllipsisVertical size={12} className="inline -mt-0.5" aria-hidden /> dans la barre d'adresse, puis « Installer B-Verte ».
+              Clique sur <PiDownloadSimple size={12} className="inline -mt-0.5" aria-hidden />/<PiDotsThreeVertical size={12} className="inline -mt-0.5" aria-hidden /> dans la barre d'adresse, puis « Installer B-Verte ».
             </p>
           ) : (
             <p className="text-xs text-green-100">Accède au fil B-Verte comme une application.</p>
@@ -61,7 +61,7 @@ export default function InstallPrompt() {
           Installer
         </button>
         <button onClick={dismiss} aria-label="Fermer" className="text-green-200 hover:text-white text-xl leading-none px-1 shrink-0">
-          <FaXmark size={17} aria-hidden />
+          <PiX size={17} aria-hidden />
         </button>
       </div>
     </div>

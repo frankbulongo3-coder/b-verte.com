@@ -1,4 +1,4 @@
-import { FaMoon, FaSun } from 'react-icons/fa6';
+import { PiMoon, PiSun } from 'react-icons/pi';
 import { useTheme } from '../lib/theme';
 
 /**
@@ -21,9 +21,9 @@ export default function ThemeToggle({ className = '' }: { className?: string }) 
     >
       <span key={isDark ? 'sun' : 'moon'} className="bv-pop flex items-center justify-center" aria-hidden>
         {isDark ? (
-          <FaSun size={16} className="text-solar-400" aria-hidden />
+          <PiSun size={16} className="text-solar-400" aria-hidden />
         ) : (
-          <FaMoon size={15} aria-hidden />
+          <PiMoon size={15} aria-hidden />
         )}
       </span>
     </button>

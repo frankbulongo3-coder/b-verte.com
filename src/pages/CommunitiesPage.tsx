@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { FaArrowLeft, FaCircleCheck, FaCalendarDays, FaUsers } from 'react-icons/fa6';
+import { PiArrowLeft, PiCheckCircle, PiCalendar, PiUsers } from 'react-icons/pi';
 import { communities, events, type Community } from '../lib/showcase';
 
 const CATS = ['Toutes', 'Climat', 'Énergie', 'Santé', 'Agriculture', 'Innovation', 'Environnement'];
@@ -110,7 +110,7 @@ export default function CommunitiesPage() {
               <Link to={`/community/${c.id}`} className="block relative">
                 <img src={c.cover} alt="" className="h-28 w-full object-cover" loading="lazy" />
                 <span className="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1 bg-white/90 backdrop-blur rounded-full px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-brand-800">
-                  <FaUsers size={10} aria-hidden /> {c.members} membres
+                  <PiUsers size={10} aria-hidden /> {c.members} membres
                 </span>
               </Link>
               <div className="px-4 py-3.5">
@@ -119,7 +119,7 @@ export default function CommunitiesPage() {
                   <div className="min-w-0 flex-1">
                     <Link to={`/community/${c.id}`} className="font-display font-bold tracking-tight flex items-center gap-1.5 hover:text-brand-800">
                       <span className="truncate">{c.name}</span>
-                      {c.verified && <FaCircleCheck size={13} className="text-brand-600 shrink-0" aria-label="Communauté vérifiée" />}
+                      {c.verified && <PiCheckCircle size={13} className="text-brand-600 shrink-0" aria-label="Communauté vérifiée" />}
                     </Link>
                     <p className="text-[13px] text-muted truncate">{c.description}</p>
                     <p className="font-mono text-[10px] uppercase tracking-wider text-brand-700 mt-1">{c.category}</p>
@@ -194,7 +194,7 @@ export function CommunityDetailPage() {
       <div className="relative">
         <img src={community.cover} alt="" className="h-44 w-full object-cover sm:rounded-b-[1.6rem]" />
         <Link to="/communities" className="absolute top-4 left-4 w-9 h-9 rounded-full bg-white/85 backdrop-blur flex items-center justify-center text-brand-900 shadow active:scale-95 transition" aria-label="Retour">
-          <FaArrowLeft size={14} aria-hidden />
+          <PiArrowLeft size={14} aria-hidden />
         </Link>
       </div>
 
@@ -206,7 +206,7 @@ export function CommunityDetailPage() {
           <div className="min-w-0 pb-1">
             <h1 className="font-display font-extrabold tracking-tight text-xl flex items-center gap-1.5">
               <span className="truncate">{community.name}</span>
-              {community.verified && <FaCircleCheck size={16} className="text-brand-600 shrink-0" aria-label="Vérifiée" />}
+              {community.verified && <PiCheckCircle size={16} className="text-brand-600 shrink-0" aria-label="Vérifiée" />}
             </h1>
             <p className="font-mono text-[10px] uppercase tracking-wider text-muted mt-0.5">{community.members} membres · Communauté publique · {community.category}</p>
           </div>
@@ -252,7 +252,7 @@ export function CommunityDetailPage() {
                   <img src={e.image} alt="" className="w-12 h-12 rounded-xl object-cover shrink-0" loading="lazy" />
                   <span className="min-w-0">
                     <span className="block font-display font-bold text-[14px] truncate">{e.title}</span>
-                    <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-wider text-muted mt-0.5"><FaCalendarDays size={10} aria-hidden /> {e.date} · {e.location}</span>
+                    <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-wider text-muted mt-0.5"><PiCalendar size={10} aria-hidden /> {e.date} · {e.location}</span>
                   </span>
                 </li>
               ))}

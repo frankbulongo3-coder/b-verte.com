@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { FaCirclePlay, FaClock, FaGraduationCap, FaSignal } from 'react-icons/fa6';
+import { PiPlayCircle, PiClock, PiGraduationCap, PiCellSignalMedium } from 'react-icons/pi';
 import { courseCategories, courses as seedCourses } from '../lib/showcase';
 
 function loadProgress(): Record<string, number> {
@@ -35,7 +35,7 @@ export default function LearnPage() {
     <main className="max-w-xl lg:max-w-5xl mx-auto px-3 sm:px-4 py-4 pb-28 space-y-4">
       <div className="flex items-start gap-3">
         <span className="w-11 h-11 rounded-2xl bg-brand-700 text-white flex items-center justify-center shrink-0 shadow-lg shadow-brand-700/25">
-          <FaGraduationCap size={20} aria-hidden />
+          <PiGraduationCap size={20} aria-hidden />
         </span>
         <div>
           <h1 className="font-display font-extrabold tracking-tight text-[1.6rem] leading-none text-brand-950">VERTER</h1>
@@ -83,7 +83,7 @@ export default function LearnPage() {
                 <img src={c.image} alt="" className="h-36 w-full object-cover" loading="lazy" />
                 <span className="absolute inset-0 flex items-center justify-center">
                   <span className="w-12 h-12 rounded-full bg-white/90 backdrop-blur text-brand-700 flex items-center justify-center shadow-lg">
-                    <FaCirclePlay size={22} aria-hidden />
+                    <PiPlayCircle size={22} aria-hidden />
                   </span>
                 </span>
                 <span className="absolute top-2.5 left-2.5 bg-brand-700 text-white font-mono text-[10px] font-semibold uppercase tracking-wider rounded-full px-2.5 py-1">{c.category}</span>
@@ -93,8 +93,8 @@ export default function LearnPage() {
                 <h3 className="font-display font-bold tracking-tight leading-snug">{c.title}</h3>
                 <p className="text-[13px] text-muted mt-0.5">par {c.instructor}</p>
                 <div className="flex items-center gap-4 mt-2 font-mono text-[10px] uppercase tracking-wider text-neutral-500">
-                  <span className="inline-flex items-center gap-1"><FaClock size={10} aria-hidden /> {c.duration}</span>
-                  <span className="inline-flex items-center gap-1"><FaSignal size={10} aria-hidden /> {c.level}</span>
+                  <span className="inline-flex items-center gap-1"><PiClock size={10} aria-hidden /> {c.duration}</span>
+                  <span className="inline-flex items-center gap-1"><PiCellSignalMedium size={10} aria-hidden /> {c.level}</span>
                 </div>
                 {p > 0 && (
                   <div className="flex items-center gap-2 mt-3">

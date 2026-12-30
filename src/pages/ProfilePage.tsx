@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
-  FaArrowLeft, FaCircleCheck, FaBriefcase, FaCalendarDays, FaCheck, FaCommentDots, FaHashtag,
-  FaHeart, FaLocationDot, FaNewspaper, FaShareNodes, FaUsers,
-} from 'react-icons/fa6';
+  PiArrowLeft, PiCheckCircle, PiBriefcase, PiCalendar, PiCheck, PiChatCircleDots, PiHash, PiHeartFill, PiMapPin, PiNewspaper, PiShareNetwork, PiUsers,
+} from 'react-icons/pi';
 import Avatar from '../components/Avatar';
 import PostCard from '../components/PostCard';
 import { fetchProfile, GUEST_ID } from '../lib/api';
@@ -123,10 +122,10 @@ export default function ProfilePage() {
       <div className="relative">
         <img src="/demo/earth-hands.jpg" alt="" className="h-40 sm:h-48 w-full object-cover sm:rounded-b-[1.6rem]" />
         <Link to="/feed" aria-label="Retour" className="absolute top-4 left-4 w-9 h-9 rounded-full bg-white/85 backdrop-blur flex items-center justify-center text-brand-900 shadow active:scale-95 transition">
-          <FaArrowLeft size={14} aria-hidden />
+          <PiArrowLeft size={14} aria-hidden />
         </Link>
         <button onClick={share} aria-label="Partager le profil" className="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/85 backdrop-blur flex items-center justify-center text-brand-900 shadow active:scale-95 transition">
-          {copied ? <FaCheck size={13} aria-hidden /> : <FaShareNodes size={13} aria-hidden />}
+          {copied ? <PiCheck size={13} aria-hidden /> : <PiShareNetwork size={13} aria-hidden />}
         </button>
       </div>
 
@@ -152,7 +151,7 @@ export default function ProfilePage() {
                 {following ? '✓ Suivi' : 'Suivre'}
               </button>
               <Link to={conv ? `/messages/${conv.id}` : '/messages'} aria-label={`Message à ${profile.display_name}`} className="w-10 h-10 rounded-full bg-white ring-1 ring-line text-brand-800 flex items-center justify-center active:scale-95 transition">
-                <FaCommentDots size={15} aria-hidden />
+                <PiChatCircleDots size={15} aria-hidden />
               </Link>
             </span>
           )}
@@ -160,16 +159,16 @@ export default function ProfilePage() {
 
         <h1 className="font-display font-extrabold tracking-tight text-[1.45rem] leading-tight mt-3 flex items-center gap-1.5">
           <span className="truncate">{profile.display_name}</span>
-          {profile.verified && <FaCircleCheck size={18} className="text-brand-600 shrink-0" aria-label="Compte vérifié" />}
+          {profile.verified && <PiCheckCircle size={18} className="text-brand-600 shrink-0" aria-label="Compte vérifié" />}
         </h1>
         <p className="text-sm text-muted">{username}</p>
         {profile.bio && <p className="text-[15px] leading-relaxed text-neutral-700 mt-2">{profile.bio}</p>}
 
         <div className="flex flex-wrap gap-x-4 gap-y-1.5 mt-2.5 text-[13px] text-neutral-600">
-          {profile.location && <span className="inline-flex items-center gap-1.5"><FaLocationDot size={12} className="text-brand-600" aria-hidden /> {profile.location}</span>}
-          {profile.occupation && <span className="inline-flex items-center gap-1.5"><FaBriefcase size={12} className="text-brand-600" aria-hidden /> {profile.occupation}{profile.organization ? ` · ${profile.organization}` : ''}</span>}
+          {profile.location && <span className="inline-flex items-center gap-1.5"><PiMapPin size={12} className="text-brand-600" aria-hidden /> {profile.location}</span>}
+          {profile.occupation && <span className="inline-flex items-center gap-1.5"><PiBriefcase size={12} className="text-brand-600" aria-hidden /> {profile.occupation}{profile.organization ? ` · ${profile.organization}` : ''}</span>}
           <span className="inline-flex items-center gap-1.5">
-            <FaCalendarDays size={12} className="text-brand-600" aria-hidden />
+            <PiCalendar size={12} className="text-brand-600" aria-hidden />
             Membre depuis {new Date(profile.created_at).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}
           </span>
         </div>
@@ -178,7 +177,7 @@ export default function ProfilePage() {
           <div className="flex flex-wrap gap-1.5 mt-3">
             {profile.interests.map((i) => (
               <span key={i} className="inline-flex items-center gap-1 bg-brand-50 ring-1 ring-brand-600/15 text-brand-800 text-[12px] font-semibold rounded-full px-2.5 py-1">
-                <FaHashtag size={9} aria-hidden /> {i}
+                <PiHash size={9} aria-hidden /> {i}
               </span>
             ))}
           </div>
@@ -187,10 +186,10 @@ export default function ProfilePage() {
         {/* Stats infographic */}
         <dl className="grid grid-cols-4 divide-x divide-line bg-white ring-1 ring-line rounded-[1.2rem] mt-4 py-3.5 shadow-[0_1px_2px_rgba(23,37,29,0.05)]">
           {[
-            { icon: <FaUsers size={12} className="text-brand-600" aria-hidden />, value: followers.toLocaleString('fr-FR'), label: 'Abonnés' },
-            { icon: <FaUsers size={12} className="text-brand-600" aria-hidden />, value: followingCount.toLocaleString('fr-FR'), label: 'Abonnements' },
-            { icon: <FaNewspaper size={12} className="text-brand-600" aria-hidden />, value: String(posts.length), label: 'Publications' },
-            { icon: <FaHeart size={12} className="text-brand-600" aria-hidden />, value: totalLikes.toLocaleString('fr-FR'), label: 'Mentions' },
+            { icon: <PiUsers size={12} className="text-brand-600" aria-hidden />, value: followers.toLocaleString('fr-FR'), label: 'Abonnés' },
+            { icon: <PiUsers size={12} className="text-brand-600" aria-hidden />, value: followingCount.toLocaleString('fr-FR'), label: 'Abonnements' },
+            { icon: <PiNewspaper size={12} className="text-brand-600" aria-hidden />, value: String(posts.length), label: 'Publications' },
+            { icon: <PiHeartFill size={12} className="text-brand-600" aria-hidden />, value: totalLikes.toLocaleString('fr-FR'), label: 'Mentions' },
           ].map((s) => (
             <div key={s.label} className="px-1.5 text-center min-w-0">
               <dd className="font-display font-extrabold text-[17px] leading-none flex items-center justify-center gap-1 text-brand-950">{s.icon}{s.value}</dd>

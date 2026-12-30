@@ -1,19 +1,19 @@
 import { useState } from 'react';
 import {
-  FaAt, FaBell, FaComments, FaGraduationCap, FaHeart, FaMessage, FaTriangleExclamation, FaUserPlus, FaUsers,
-} from 'react-icons/fa6';
+  PiAt, PiBell, PiChats, PiGraduationCap, PiHeartFill, PiChatCircle, PiWarning, PiUserPlus, PiUsers,
+} from 'react-icons/pi';
 import { notifications as seed, type NotifItem } from '../lib/showcase';
 
 function iconFor(type: NotifItem['type']) {
   switch (type) {
-    case 'like': return <FaHeart size={15} aria-hidden />;
-    case 'follow': return <FaUserPlus size={14} aria-hidden />;
-    case 'comment': return <FaComments size={15} aria-hidden />;
-    case 'mention': return <FaAt size={15} aria-hidden />;
-    case 'message': return <FaMessage size={14} aria-hidden />;
-    case 'community': return <FaUsers size={14} aria-hidden />;
-    case 'course': return <FaGraduationCap size={15} aria-hidden />;
-    case 'alert': return <FaTriangleExclamation size={14} aria-hidden />;
+    case 'like': return <PiHeartFill size={15} aria-hidden />;
+    case 'follow': return <PiUserPlus size={14} aria-hidden />;
+    case 'comment': return <PiChats size={15} aria-hidden />;
+    case 'mention': return <PiAt size={15} aria-hidden />;
+    case 'message': return <PiChatCircle size={14} aria-hidden />;
+    case 'community': return <PiUsers size={14} aria-hidden />;
+    case 'course': return <PiGraduationCap size={15} aria-hidden />;
+    case 'alert': return <PiWarning size={14} aria-hidden />;
   }
 }
 
@@ -37,7 +37,7 @@ export default function NotificationsPage() {
         <div>
           <h1 className="font-display font-extrabold tracking-tight text-[1.6rem] text-brand-950 flex items-center gap-2.5">
             <span className="w-10 h-10 rounded-2xl bg-brand-700 text-white flex items-center justify-center shadow-lg shadow-brand-700/25">
-              <FaBell size={17} aria-hidden />
+              <PiBell size={17} aria-hidden />
             </span>
             Notifications
           </h1>

@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  FaArrowLeft, FaBell, FaChevronRight, FaCircleInfo, FaGear, FaGlobe, FaLock, FaMoon, FaPalette,
-  FaRightFromBracket, FaShieldHalved, FaSun, FaUser, FaUserSlash, FaCircleQuestion,
-} from 'react-icons/fa6';
+  PiArrowLeft, PiBell, PiCaretRight, PiInfo, PiGear, PiGlobe, PiLock, PiMoon, PiPalette, PiSignOut, PiShieldCheck, PiSun, PiUser, PiUserMinus, PiQuestion,
+} from 'react-icons/pi';
 import Avatar from '../components/Avatar';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../lib/theme';
@@ -62,7 +61,7 @@ export default function SettingsPage() {
         <span className="block font-semibold text-[14px] leading-tight">{label}</span>
         {desc && <span className="block text-[12px] text-muted mt-0.5 leading-snug">{desc}</span>}
       </span>
-      {right ?? <FaChevronRight size={11} className="text-neutral-300 shrink-0" aria-hidden />}
+      {right ?? <PiCaretRight size={11} className="text-neutral-300 shrink-0" aria-hidden />}
     </div>
   );
 
@@ -96,10 +95,10 @@ export default function SettingsPage() {
       </div>
       <div className="flex items-center gap-3">
         <Link to="/feed" aria-label="Retour" className="w-9 h-9 rounded-full bg-white ring-1 ring-line flex items-center justify-center text-brand-800 active:scale-95 transition">
-          <FaArrowLeft size={14} aria-hidden />
+          <PiArrowLeft size={14} aria-hidden />
         </Link>
         <h1 className="font-display font-extrabold tracking-tight text-[1.5rem] text-brand-950 flex items-center gap-2.5">
-          <FaGear size={20} className="text-brand-700" aria-hidden /> Paramètres
+          <PiGear size={20} className="text-brand-700" aria-hidden /> Paramètres
         </h1>
       </div>
 
@@ -125,20 +124,20 @@ export default function SettingsPage() {
       </section>
 
       <section className="bg-white rounded-[1.3rem] ring-1 ring-line divide-y divide-line overflow-hidden">
-        <Row icon={<FaUser size={15} aria-hidden />} label="Informations personnelles" desc="Nom, e-mail, téléphone, localisation" />
-        <Row icon={<FaLock size={14} aria-hidden />} label="Compte et sécurité" desc="Mot de passe, vérification en deux étapes" />
-        <Row icon={<FaShieldHalved size={15} aria-hidden />} label="Confidentialité" desc="Qui peut voir vos publications et vous contacter" />
-        <Row icon={<FaUserSlash size={15} aria-hidden />} label="Comptes bloqués" desc="Gérer les personnes bloquées" />
+        <Row icon={<PiUser size={15} aria-hidden />} label="Informations personnelles" desc="Nom, e-mail, téléphone, localisation" />
+        <Row icon={<PiLock size={14} aria-hidden />} label="Compte et sécurité" desc="Mot de passe, vérification en deux étapes" />
+        <Row icon={<PiShieldCheck size={15} aria-hidden />} label="Confidentialité" desc="Qui peut voir vos publications et vous contacter" />
+        <Row icon={<PiUserMinus size={15} aria-hidden />} label="Comptes bloqués" desc="Gérer les personnes bloquées" />
       </section>
 
       <section className="bg-white rounded-[1.3rem] ring-1 ring-line divide-y divide-line overflow-hidden" aria-label="Notifications et confidentialité">
         <p className="px-4 pt-3.5 pb-1 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-muted flex items-center gap-2">
-          <FaBell size={11} aria-hidden /> Notifications & confidentialité
+          <PiBell size={11} aria-hidden /> Notifications & confidentialité
         </p>
         {TOGGLES.map((t) => (
           <Row
             key={t.key}
-            icon={t.key.startsWith('notif') ? <FaBell size={14} aria-hidden /> : <FaShieldHalved size={14} aria-hidden />}
+            icon={t.key.startsWith('notif') ? <PiBell size={14} aria-hidden /> : <PiShieldCheck size={14} aria-hidden />}
             label={t.label}
             desc={t.desc}
             right={<Switch on={!!state[t.key]} onClick={() => flip(t.key)} label={t.label} />}
@@ -148,13 +147,13 @@ export default function SettingsPage() {
 
       <section className="bg-white rounded-[1.3rem] ring-1 ring-line divide-y divide-line overflow-hidden">
         <Row
-          icon={isDark ? <FaMoon size={15} aria-hidden /> : <FaSun size={15} className="text-solar-500" aria-hidden />}
+          icon={isDark ? <PiMoon size={15} aria-hidden /> : <PiSun size={15} className="text-solar-500" aria-hidden />}
           label="Mode nuit"
           desc={isDark ? 'Thème sombre actif' : 'Thème clair actif — touchez pour passer en mode nuit'}
           right={<Switch on={isDark} onClick={toggleTheme} label="Mode nuit" />}
         />
         <Row
-          icon={<FaGlobe size={15} aria-hidden />}
+          icon={<PiGlobe size={15} aria-hidden />}
           label="Langue"
           desc="Français et English disponibles — autres langues bientôt"
           right={
@@ -172,9 +171,9 @@ export default function SettingsPage() {
             </span>
           }
         />
-        <Row icon={<FaPalette size={15} aria-hidden />} label="Accessibilité" desc="Mouvement réduit, taille du texte, contrastes" />
-        <Row icon={<FaCircleQuestion size={15} aria-hidden />} label="Aide et support" desc="Centre d’aide B-VERTE" />
-        <Row icon={<FaCircleInfo size={15} aria-hidden />} label="À propos de B-VERTE" desc="Connecter · Vérifier · Alerter · Former · Agir" />
+        <Row icon={<PiPalette size={15} aria-hidden />} label="Accessibilité" desc="Mouvement réduit, taille du texte, contrastes" />
+        <Row icon={<PiQuestion size={15} aria-hidden />} label="Aide et support" desc="Centre d’aide B-VERTE" />
+        <Row icon={<PiInfo size={15} aria-hidden />} label="À propos de B-VERTE" desc="Connecter · Vérifier · Alerter · Former · Agir" />
       </section>
 
       {user ? (
@@ -182,7 +181,7 @@ export default function SettingsPage() {
           onClick={async () => { await signOut(); navigate('/feed'); }}
           className="w-full inline-flex items-center justify-center gap-2 bg-red-50 ring-1 ring-red-200 text-red-600 font-display font-bold rounded-full py-3 transition active:scale-[0.98]"
         >
-          <FaRightFromBracket size={14} aria-hidden /> Se déconnecter
+          <PiSignOut size={14} aria-hidden /> Se déconnecter
         </button>
       ) : (
         <p className="text-center text-[13px] text-muted px-4">

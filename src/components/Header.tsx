@@ -1,5 +1,5 @@
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { FaBell, FaGraduationCap, FaHouse, FaMagnifyingGlass, FaComments, FaPlus, FaTriangleExclamation, FaUsers } from 'react-icons/fa6';
+import { PiBell, PiGraduationCap, PiHouse, PiMagnifyingGlass, PiChats, PiPlus, PiWarning, PiUsers } from 'react-icons/pi';
 import { useAuth } from '../context/AuthContext';
 import { GUEST_ID, guestProfile } from '../lib/api';
 import Avatar from './Avatar';
@@ -35,11 +35,11 @@ export default function Header() {
 
         {/* Desktop / tablet primary navigation */}
         <nav className="hidden lg:flex items-center gap-0.5 mx-auto" aria-label="Navigation principale">
-          <NavLink to="/feed" className={desktopLink}><FaHouse size={13} aria-hidden /> Accueil</NavLink>
-          <NavLink to="/communities" className={desktopLink}><FaUsers size={13} aria-hidden /> Communautés</NavLink>
-          <NavLink to="/learn" className={desktopLink}><FaGraduationCap size={14} aria-hidden /> VERTER</NavLink>
-          <NavLink to="/alerts" className={desktopLink}><FaTriangleExclamation size={13} aria-hidden /> Alertes</NavLink>
-          <NavLink to="/messages" className={desktopLink}><FaComments size={13} aria-hidden /> Messages</NavLink>
+          <NavLink to="/feed" className={desktopLink}><PiHouse size={13} aria-hidden /> Accueil</NavLink>
+          <NavLink to="/communities" className={desktopLink}><PiUsers size={13} aria-hidden /> Communautés</NavLink>
+          <NavLink to="/learn" className={desktopLink}><PiGraduationCap size={14} aria-hidden /> VERTER</NavLink>
+          <NavLink to="/alerts" className={desktopLink}><PiWarning size={13} aria-hidden /> Alertes</NavLink>
+          <NavLink to="/messages" className={desktopLink}><PiChats size={13} aria-hidden /> Messages</NavLink>
         </nav>
 
         <div className="flex items-center gap-1.5 ml-auto lg:ml-0">
@@ -47,14 +47,14 @@ export default function Header() {
             to="/new"
             className="hidden md:inline-flex items-center gap-1.5 bg-brand-600 hover:bg-brand-700 text-white font-display font-bold text-[13px] rounded-full px-4 py-2 shadow-sm shadow-brand-700/25 transition active:scale-95"
           >
-            <FaPlus size={12} aria-hidden /> Publier
+            <PiPlus size={12} aria-hidden /> Publier
           </Link>
           <ThemeToggle />
           <Link to="/explore" aria-label="Rechercher" className="w-10 h-10 rounded-full bg-brand-50 ring-1 ring-brand-600/10 text-brand-800 flex items-center justify-center hover:bg-brand-100 transition active:scale-95">
-            <FaMagnifyingGlass size={16} aria-hidden />
+            <PiMagnifyingGlass size={16} aria-hidden />
           </Link>
           <Link to="/notifications" aria-label="Notifications" className="relative w-10 h-10 rounded-full bg-brand-50 ring-1 ring-brand-600/10 text-brand-800 flex items-center justify-center hover:bg-brand-100 transition active:scale-95">
-            <FaBell size={16} aria-hidden />
+            <PiBell size={16} aria-hidden />
             <span className="absolute top-1.5 right-2 w-2.5 h-2.5 rounded-full bg-red-500 ring-2 ring-white" aria-hidden />
           </Link>
           <Link to={profileTo} aria-label="Mon profil" className="rounded-full ring-2 ring-brand-600/15 shrink-0 active:scale-95 transition">

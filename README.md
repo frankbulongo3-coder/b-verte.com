@@ -9,7 +9,8 @@ Club RFI Beni/Bukavu/Kinshasa, Fondation Save Life, anti-plastic campaigns.
 
 ## Stack
 
-- Frontend: Vite + React + TypeScript + Tailwind CSS v4, React Router
+- Frontend: Vite + React (latest 19.3.x) + TypeScript + Tailwind CSS v4, React Router
+- Icons: latest `react-icons` (5.7.0) — **Phosphor** set (`react-icons/pi`), the new-generation rounded Flaticon-style family; liked/saved states use its Fill variants
 - Backend: Supabase (Postgres + Auth + Storage) — project `b-verte`
   (`vcjhcotikzercjfntiur`, eu-west-1)
 - PWA: `public/manifest.webmanifest` + install prompt

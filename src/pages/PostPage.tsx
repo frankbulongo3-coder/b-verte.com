@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { FaArrowLeft, FaPaperPlane } from 'react-icons/fa6';
+import { PiArrowLeft, PiPaperPlaneTilt } from 'react-icons/pi';
 import Avatar from '../components/Avatar';
 import PostCard from '../components/PostCard';
 import { fetchPost, guestProfile } from '../lib/api';
@@ -70,7 +70,7 @@ export default function PostPage() {
   return (
     <main className="max-w-xl lg:max-w-2xl mx-auto px-3 sm:px-4 py-4 pb-28 space-y-4">
       <Link to="/feed" className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-800 hover:underline">
-        <FaArrowLeft size={13} aria-hidden /> Retour au fil
+        <PiArrowLeft size={13} aria-hidden /> Retour au fil
       </Link>
 
       {post === undefined && <div className="bg-white rounded-[1.4rem] ring-1 ring-line h-64 animate-pulse" aria-busy="true" />}
@@ -118,7 +118,7 @@ export default function PostPage() {
               aria-label="Envoyer le commentaire"
               className="w-10 h-10 rounded-full bg-brand-600 hover:bg-brand-700 disabled:opacity-40 text-white flex items-center justify-center shrink-0 shadow shadow-brand-700/25 transition active:scale-95"
             >
-              <FaPaperPlane size={14} aria-hidden />
+              <PiPaperPlaneTilt size={14} aria-hidden />
             </button>
           </form>
         </section>

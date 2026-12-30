@@ -1,17 +1,17 @@
 import { useMemo, useState } from 'react';
 import {
-  FaCircleCheck, FaCircleInfo, FaDroplet, FaHeartPulse, FaLeaf, FaTriangleExclamation, FaUsers, FaBolt,
-} from 'react-icons/fa6';
+  PiCheckCircle, PiInfo, PiDrop, PiHeartbeat, PiLeaf, PiWarning, PiUsers, PiLightning,
+} from 'react-icons/pi';
 import { alerts } from '../lib/showcase';
 
 const CATS = ['Toutes', 'Climat', 'Santé', 'Énergie', 'Environnement'];
 
 function catIcon(cat: string) {
   const c = cat.toLowerCase();
-  if (c.includes('santé') || c.includes('sante')) return <FaHeartPulse size={15} aria-hidden />;
-  if (c.includes('énergie') || c.includes('energie')) return <FaBolt size={14} aria-hidden />;
-  if (c.includes('environnement')) return <FaDroplet size={14} aria-hidden />;
-  return <FaLeaf size={14} aria-hidden />;
+  if (c.includes('santé') || c.includes('sante')) return <PiHeartbeat size={15} aria-hidden />;
+  if (c.includes('énergie') || c.includes('energie')) return <PiLightning size={14} aria-hidden />;
+  if (c.includes('environnement')) return <PiDrop size={14} aria-hidden />;
+  return <PiLeaf size={14} aria-hidden />;
 }
 
 export default function AlertsPage() {
@@ -27,7 +27,7 @@ export default function AlertsPage() {
       <div>
         <h1 className="font-display font-extrabold tracking-tight text-[1.6rem] text-brand-950 flex items-center gap-2.5">
           <span className="w-10 h-10 rounded-2xl bg-amber-500 text-white flex items-center justify-center shadow-lg shadow-amber-500/30">
-            <FaTriangleExclamation size={18} aria-hidden />
+            <PiWarning size={18} aria-hidden />
           </span>
           Alertes
         </h1>
@@ -58,7 +58,7 @@ export default function AlertsPage() {
             onlyVerified ? 'bg-solar-400 text-brand-950 shadow-sm' : 'bg-white text-neutral-600 ring-1 ring-line hover:text-brand-800'
           }`}
         >
-          <FaCircleCheck size={12} aria-hidden /> Vérifiées uniquement
+          <PiCheckCircle size={12} aria-hidden /> Vérifiées uniquement
         </button>
       </div>
 
@@ -91,17 +91,17 @@ export default function AlertsPage() {
                 </div>
                 <p className="text-[14px] leading-relaxed text-neutral-700 mt-1">{a.description}</p>
                 <p className="inline-flex items-start gap-1.5 text-[13px] text-brand-800 bg-brand-50 ring-1 ring-brand-600/10 rounded-xl px-3 py-2 mt-2.5">
-                  <FaCircleInfo size={13} className="mt-0.5 shrink-0" aria-hidden />
+                  <PiInfo size={13} className="mt-0.5 shrink-0" aria-hidden />
                   <span><strong>Action recommandée :</strong> {a.action}</span>
                 </p>
                 <div className="flex items-center gap-2 flex-wrap mt-3">
                   {a.verified ? (
                     <span className="inline-flex items-center gap-1.5 bg-brand-700 text-white text-[11px] font-bold rounded-full px-2.5 py-1">
-                      <FaCircleCheck size={11} aria-hidden /> Source officielle vérifiée
+                      <PiCheckCircle size={11} aria-hidden /> Source officielle vérifiée
                     </span>
                   ) : (
                     <span className="inline-flex items-center gap-1.5 bg-neutral-100 text-neutral-600 text-[11px] font-bold rounded-full px-2.5 py-1 ring-1 ring-neutral-200">
-                      <FaUsers size={11} aria-hidden /> Communautaire — à vérifier
+                      <PiUsers size={11} aria-hidden /> Communautaire — à vérifier
                     </span>
                   )}
                   <span className="font-mono text-[10px] uppercase tracking-wider text-muted">

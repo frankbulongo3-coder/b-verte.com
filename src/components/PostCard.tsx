@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  FaCircleCheck, FaBookmark, FaCheck, FaHeart, FaHeartPulse, FaLeaf, FaLightbulb,
-  FaRegBookmark, FaRegComment, FaRegHeart, FaShareNodes, FaSolarPanel,
-} from 'react-icons/fa6';
+  PiCheckCircle, PiBookmarkFill, PiCheck, PiHeartFill, PiHeartbeat, PiLeaf, PiLightbulb, PiBookmark, PiChatTeardrop, PiHeart, PiShareNetwork, PiSolarPanel,
+} from 'react-icons/pi';
 import Avatar from './Avatar';
 import { mediaUrl } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
@@ -12,10 +11,10 @@ import { relativeTimeFr, type Post } from '../lib/types';
 
 function CategoryIcon({ category }: { category: string }) {
   const c = category.toLowerCase();
-  if (c.includes('énergie') || c.includes('energie')) return <FaSolarPanel size={10} aria-hidden />;
-  if (c.includes('santé') || c.includes('sante')) return <FaHeartPulse size={10} aria-hidden />;
-  if (c.includes('innovation')) return <FaLightbulb size={10} aria-hidden />;
-  return <FaLeaf size={10} aria-hidden />;
+  if (c.includes('énergie') || c.includes('energie')) return <PiSolarPanel size={10} aria-hidden />;
+  if (c.includes('santé') || c.includes('sante')) return <PiHeartbeat size={10} aria-hidden />;
+  if (c.includes('innovation')) return <PiLightbulb size={10} aria-hidden />;
+  return <PiLeaf size={10} aria-hidden />;
 }
 
 function readJson<T>(key: string, fallback: T): T {
@@ -115,7 +114,7 @@ export default function PostCard({ post: initial, linkCard = true }: { post: Pos
             className="flex items-center gap-1.5 font-display font-bold text-[15px] leading-tight tracking-tight text-ink truncate hover:text-brand-800"
           >
             <span className="truncate">{post.author.display_name}</span>
-            {post.author.verified && <FaCircleCheck size={13} className="text-brand-600 shrink-0" aria-label="Compte vérifié" />}
+            {post.author.verified && <PiCheckCircle size={13} className="text-brand-600 shrink-0" aria-label="Compte vérifié" />}
           </Link>
           <p className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-muted mt-0.5">
             {relativeTimeFr(post.created_at)}
@@ -148,11 +147,11 @@ export default function PostCard({ post: initial, linkCard = true }: { post: Pos
                 : 'bg-white text-neutral-600 ring-1 ring-neutral-200 hover:ring-brand-600/30 hover:text-brand-800'
             }`}
           >
-            {post.liked_by_me ? <FaHeart size={14} aria-hidden /> : <FaRegHeart size={14} aria-hidden />}
+            {post.liked_by_me ? <PiHeartFill size={14} aria-hidden /> : <PiHeart size={14} aria-hidden />}
             {post.like_count > 0 ? post.like_count : ''}
           </button>
           <button onClick={onComment} aria-label="Commenter" className={actionCls}>
-            <FaRegComment size={14} aria-hidden />
+            <PiChatTeardrop size={14} aria-hidden />
             <span className="font-mono text-[11px]">{commentCount}</span>
           </button>
           <button
@@ -160,7 +159,7 @@ export default function PostCard({ post: initial, linkCard = true }: { post: Pos
             aria-label="Copier le lien de la publication"
             className={`${actionCls} ${copied ? 'text-brand-800 ring-brand-600/30 bg-brand-50' : ''}`}
           >
-            {copied ? <FaCheck size={12} aria-hidden /> : <FaShareNodes size={12} aria-hidden />}
+            {copied ? <PiCheck size={12} aria-hidden /> : <PiShareNetwork size={12} aria-hidden />}
             <span className="hidden sm:inline">{copied ? 'Lien copié' : 'Partager'}</span>
           </button>
           <button
@@ -171,7 +170,7 @@ export default function PostCard({ post: initial, linkCard = true }: { post: Pos
               saved ? 'bg-solar-400/20 text-amber-600 ring-solar-400/50' : 'bg-white text-neutral-500 ring-neutral-200 hover:text-brand-800 hover:ring-brand-600/30'
             }`}
           >
-            {saved ? <FaBookmark size={13} aria-hidden /> : <FaRegBookmark size={13} aria-hidden />}
+            {saved ? <PiBookmarkFill size={13} aria-hidden /> : <PiBookmark size={13} aria-hidden />}
           </button>
         </div>
       </div>

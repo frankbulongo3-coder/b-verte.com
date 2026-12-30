@@ -1,24 +1,23 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  FaArrowLeft, FaCamera, FaCircleCheck, FaEarthAfrica, FaFloppyDisk, FaHashtag, FaImage, FaLeaf, FaLocationDot,
-  FaTriangleExclamation, FaUser, FaUserGroup, FaVideo,
-} from 'react-icons/fa6';
+  PiArrowLeft, PiCamera, PiCheckCircle, PiGlobeHemisphereEast, PiFloppyDisk, PiHash, PiImage, PiLeaf, PiMapPin, PiWarning, PiUser, PiUsersThree, PiVideoCamera,
+} from 'react-icons/pi';
 import { useAuth } from '../context/AuthContext';
 import { createPost } from '../lib/api';
 
 const TYPES = [
-  { id: 'texte', label: 'Texte', icon: <FaLeaf size={13} aria-hidden /> },
-  { id: 'image', label: 'Image', icon: <FaImage size={14} aria-hidden /> },
-  { id: 'video', label: 'Vidéo', icon: <FaVideo size={14} aria-hidden /> },
-  { id: 'alerte', label: 'Alerte', icon: <FaTriangleExclamation size={13} aria-hidden /> },
+  { id: 'texte', label: 'Texte', icon: <PiLeaf size={13} aria-hidden /> },
+  { id: 'image', label: 'Image', icon: <PiImage size={14} aria-hidden /> },
+  { id: 'video', label: 'Vidéo', icon: <PiVideoCamera size={14} aria-hidden /> },
+  { id: 'alerte', label: 'Alerte', icon: <PiWarning size={13} aria-hidden /> },
 ] as const;
 
 const TOPICS = ['Climat', 'Énergie', 'Santé', 'Innovation', 'Agriculture', 'Environnement'];
 const AUDIENCES = [
-  { id: 'public', label: 'Public', icon: <FaEarthAfrica size={13} aria-hidden /> },
-  { id: 'community', label: 'Communauté', icon: <FaUserGroup size={13} aria-hidden /> },
-  { id: 'followers', label: 'Abonnés', icon: <FaUser size={12} aria-hidden /> },
+  { id: 'public', label: 'Public', icon: <PiGlobeHemisphereEast size={13} aria-hidden /> },
+  { id: 'community', label: 'Communauté', icon: <PiUsersThree size={13} aria-hidden /> },
+  { id: 'followers', label: 'Abonnés', icon: <PiUser size={12} aria-hidden /> },
 ];
 
 
@@ -97,7 +96,7 @@ export default function NewPostPage() {
   return (
     <main className="max-w-xl lg:max-w-2xl mx-auto px-3 sm:px-4 py-4 pb-28">
       <Link to="/feed" className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-800 hover:underline mb-3">
-        <FaArrowLeft size={13} aria-hidden /> Retour au fil
+        <PiArrowLeft size={13} aria-hidden /> Retour au fil
       </Link>
 
       <section className="bg-white rounded-[1.4rem] ring-1 ring-line shadow-[0_1px_2px_rgba(23,37,29,0.05)] px-5 py-5">
@@ -162,7 +161,7 @@ export default function NewPostPage() {
 
           <div className="grid sm:grid-cols-2 gap-2.5">
             <div className="relative">
-              <FaLocationDot size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted pointer-events-none" aria-hidden />
+              <PiMapPin size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted pointer-events-none" aria-hidden />
               <input
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
@@ -172,7 +171,7 @@ export default function NewPostPage() {
               />
             </div>
             <div className="relative">
-              <FaHashtag size={13} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted pointer-events-none" aria-hidden />
+              <PiHash size={13} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted pointer-events-none" aria-hidden />
               <input
                 value={hashtags}
                 onChange={(e) => setHashtags(e.target.value)}
@@ -185,7 +184,7 @@ export default function NewPostPage() {
 
           <div className="flex flex-wrap items-center gap-2.5">
             <label className="inline-flex cursor-pointer items-center gap-2 bg-brand-50 hover:bg-brand-100 ring-1 ring-brand-600/15 text-brand-800 text-sm font-semibold rounded-full px-4 py-2 transition active:scale-95">
-              <FaCamera size={15} aria-hidden /> {type === 'video' ? 'Ajouter une vidéo' : 'Ajouter un média'}
+              <PiCamera size={15} aria-hidden /> {type === 'video' ? 'Ajouter une vidéo' : 'Ajouter un média'}
               <input type="file" accept={accept} className="sr-only" onChange={(e) => onFile(e.target.files?.[0] ?? null)} />
             </label>
             {file && <span className="text-xs text-muted truncate max-w-[45%]">{file.name}</span>}
@@ -210,7 +209,7 @@ export default function NewPostPage() {
               onClick={saveDraft}
               className="inline-flex items-center gap-2 bg-white text-brand-800 font-display font-bold text-sm rounded-full px-5 py-3 ring-1 ring-brand-600/25 hover:bg-brand-50 transition active:scale-95"
             >
-              {draftSaved ? <FaCircleCheck size={14} aria-hidden /> : <FaFloppyDisk size={14} aria-hidden />}
+              {draftSaved ? <PiCheckCircle size={14} aria-hidden /> : <PiFloppyDisk size={14} aria-hidden />}
               {draftSaved ? 'Brouillon enregistré' : 'Enregistrer'}
             </button>
             <button disabled={busy || !body.trim()} className="flex-1 bg-brand-600 hover:bg-brand-700 disabled:opacity-60 text-white font-display font-bold rounded-full py-3 shadow-lg shadow-brand-700/25 transition active:scale-[0.98]">

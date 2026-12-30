@@ -1,20 +1,20 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FaArrowRight, FaHeartPulse, FaLeaf, FaSolarPanel } from 'react-icons/fa6';
+import { PiArrowRight, PiHeartbeat, PiLeaf, PiSolarPanel } from 'react-icons/pi';
 
 const SLIDES = [
   {
-    icon: <FaLeaf size={26} aria-hidden />,
+    icon: <PiLeaf size={26} aria-hidden />,
     title: 'Agissons pour le climat.',
     text: 'Découvre les initiatives environnementales et connecte-toi avec les activistes du climat.',
   },
   {
-    icon: <FaSolarPanel size={26} aria-hidden />,
+    icon: <PiSolarPanel size={26} aria-hidden />,
     title: "Accélérons l'énergie propre.",
     text: 'Découvre les solutions, projets et innovations en énergie renouvelable près de chez toi.',
   },
   {
-    icon: <FaHeartPulse size={26} aria-hidden />,
+    icon: <PiHeartbeat size={26} aria-hidden />,
     title: 'Construisons des communautés en bonne santé.',
     text: 'Partage tes connaissances et promouvois la santé publique et le bien-être pour tous.',
   },
@@ -75,7 +75,7 @@ export default function WelcomePage() {
             onClick={() => (last ? finish('/feed') : setIdx(idx + 1))}
             className="mt-6 w-full inline-flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 text-white font-display font-bold rounded-full py-3.5 shadow-lg shadow-brand-700/25 transition active:scale-[0.98]"
           >
-            {last ? 'Commencer' : 'Suivant'} <FaArrowRight size={14} aria-hidden />
+            {last ? 'Commencer' : 'Suivant'} <PiArrowRight size={14} aria-hidden />
           </button>
           <button onClick={() => finish('/auth')} className="mt-3 w-full text-center font-semibold text-brand-800 text-sm py-1.5 hover:underline">
             Se connecter

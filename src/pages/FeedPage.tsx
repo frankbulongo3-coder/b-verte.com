@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  FaChartLine, FaChartSimple, FaHashtag, FaHeart, FaImage, FaLeaf, FaNewspaper,
-  FaPlus, FaSolarPanel, FaTriangleExclamation, FaUsers, FaVideo,
-} from 'react-icons/fa6';
+  PiChartLine, PiChartBar, PiHash, PiHeartFill, PiImage, PiLeaf, PiNewspaper, PiPlus, PiSolarPanel, PiWarning, PiUsers, PiVideoCamera,
+} from 'react-icons/pi';
 import PostCard from '../components/PostCard';
 import Avatar from '../components/Avatar';
 import { fetchFeed, fetchProfiles, guestProfile } from '../lib/api';
@@ -51,7 +50,7 @@ function ActivityChart({ months, maxMonth }: { months: { label: string; count: n
     >
       <div className="flex items-start gap-3">
         <span className="w-9 h-9 rounded-xl bg-brand-50 ring-1 ring-brand-600/15 text-brand-700 flex items-center justify-center shrink-0">
-          <FaChartLine size={16} aria-hidden />
+          <PiChartLine size={16} aria-hidden />
         </span>
         <div>
           <h2 className="font-display font-bold tracking-tight text-[15px] leading-tight">Activité du réseau</h2>
@@ -148,7 +147,7 @@ export default function FeedPage() {
         <div className="space-y-4 min-w-0">
           {/* ------- Hero + impact stats ------- */}
           <section className="relative overflow-hidden rounded-[1.6rem] bg-gradient-to-br from-brand-800 via-brand-700 to-brand-600 text-white shadow-[0_20px_45px_-18px_rgba(7,91,54,0.55)]">
-            <FaLeaf aria-hidden className="absolute -right-8 -top-8 text-white/10 rotate-12" size={190} />
+            <PiLeaf aria-hidden className="absolute -right-8 -top-8 text-white/10 rotate-12" size={190} />
             <div aria-hidden className="absolute -left-16 -bottom-24 w-56 h-56 rounded-full bg-white/10 blur-2xl" />
             <div className="relative px-5 sm:px-6 pt-5 pb-4">
               <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.26em] text-brand-100/90">
@@ -161,9 +160,9 @@ export default function FeedPage() {
               </h1>
               <dl className="grid grid-cols-3 divide-x divide-white/15 bg-white/10 backdrop-blur rounded-2xl mt-4 p-3 ring-1 ring-white/15">
                 {[
-                  { icon: <FaNewspaper size={12} aria-hidden />, value: stats.total, label: 'Publications' },
-                  { icon: <FaUsers size={12} aria-hidden />, value: stats.authors, label: 'Contributeur·ice·s' },
-                  { icon: <FaHeart size={12} aria-hidden />, value: stats.likes, label: 'Mentions' },
+                  { icon: <PiNewspaper size={12} aria-hidden />, value: stats.total, label: 'Publications' },
+                  { icon: <PiUsers size={12} aria-hidden />, value: stats.authors, label: 'Contributeur·ice·s' },
+                  { icon: <PiHeartFill size={12} aria-hidden />, value: stats.likes, label: 'Mentions' },
                 ].map((s) => (
                   <div key={s.label} className="px-2 text-center">
                     <dd className="font-display font-extrabold text-lg leading-none flex items-center justify-center gap-1.5">
@@ -181,7 +180,7 @@ export default function FeedPage() {
           <section aria-label="Stories" className="flex gap-3 overflow-x-auto no-scrollbar px-1 pb-1 -mx-1">
             <Link to="/new" className="flex flex-col items-center gap-1.5 shrink-0 w-16 group">
               <span className="w-14 h-14 rounded-full border-2 border-dashed border-brand-600/40 bg-brand-50 flex items-center justify-center text-brand-700 group-hover:bg-brand-100 transition">
-                <FaPlus size={18} aria-hidden />
+                <PiPlus size={18} aria-hidden />
               </span>
               <span className="text-[11px] font-semibold text-neutral-600 text-center leading-tight">Votre story</span>
             </Link>
@@ -210,10 +209,10 @@ export default function FeedPage() {
               </Link>
             </div>
             <div className="flex items-center gap-1 mt-2.5 pt-2.5 border-t border-line text-[13px] font-semibold">
-              <Link to="/new" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-brand-700 hover:bg-brand-50 transition"><FaImage size={14} aria-hidden /> Photo</Link>
-              <Link to="/new" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-brand-700 hover:bg-brand-50 transition"><FaVideo size={15} aria-hidden /> Vidéo</Link>
-              <Link to="/new" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-brand-700 hover:bg-brand-50 transition"><FaChartSimple size={14} aria-hidden /> Sondage</Link>
-              <Link to="/alerts" className="ml-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-amber-600 hover:bg-amber-50 transition"><FaTriangleExclamation size={13} aria-hidden /> Alertes</Link>
+              <Link to="/new" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-brand-700 hover:bg-brand-50 transition"><PiImage size={14} aria-hidden /> Photo</Link>
+              <Link to="/new" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-brand-700 hover:bg-brand-50 transition"><PiVideoCamera size={15} aria-hidden /> Vidéo</Link>
+              <Link to="/new" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-brand-700 hover:bg-brand-50 transition"><PiChartBar size={14} aria-hidden /> Sondage</Link>
+              <Link to="/alerts" className="ml-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-amber-600 hover:bg-amber-50 transition"><PiWarning size={13} aria-hidden /> Alertes</Link>
             </div>
           </section>
 
@@ -271,7 +270,7 @@ export default function FeedPage() {
                       tag === t ? 'bg-brand-700 text-white shadow-sm' : 'bg-white text-neutral-600 ring-1 ring-line hover:text-brand-800'
                     }`}
                   >
-                    <FaHashtag size={10} aria-hidden /> {t.slice(1)}
+                    <PiHash size={10} aria-hidden /> {t.slice(1)}
                     <span className="font-mono text-[10px] opacity-75">{c}</span>
                   </button>
                 ))}
@@ -295,7 +294,7 @@ export default function FeedPage() {
 
           {visible !== null && visible.length === 0 && (
             <div className="bg-white rounded-[1.4rem] ring-1 ring-line px-4 py-10 text-center">
-              <FaLeaf size={38} className="mx-auto mb-3 text-brand-600" aria-hidden />
+              <PiLeaf size={38} className="mx-auto mb-3 text-brand-600" aria-hidden />
               <p className="font-display font-bold tracking-tight">
                 {tag || cat.label !== 'Tout' ? 'Aucune publication ici pour le moment' : 'Aucune publication pour le moment'}
               </p>
@@ -328,7 +327,7 @@ export default function FeedPage() {
 
           <section className="bg-white rounded-[1.4rem] ring-1 ring-line shadow-[0_1px_2px_rgba(23,37,29,0.05)] px-5 py-4">
             <h3 className="font-display font-bold tracking-tight text-[15px] flex items-center gap-2">
-              <FaHashtag size={14} className="text-brand-600" aria-hidden /> Tendances
+              <PiHash size={14} className="text-brand-600" aria-hidden /> Tendances
             </h3>
             <ul className="mt-3 space-y-2.5">
               {topTags.length === 0 && <li className="text-sm text-muted">Aucun hashtag pour le moment.</li>}
@@ -362,7 +361,7 @@ export default function FeedPage() {
 
           <section className="bg-amber-50 rounded-[1.4rem] ring-1 ring-amber-200/70 px-5 py-4">
             <h3 className="font-display font-bold tracking-tight text-[15px] flex items-center gap-2 text-amber-800">
-              <FaTriangleExclamation size={14} aria-hidden /> Alerte vérifiée
+              <PiWarning size={14} aria-hidden /> Alerte vérifiée
             </h3>
             <p className="font-semibold text-[14px] mt-2">{firstAlert.title}</p>
             <p className="text-[13px] text-neutral-600 leading-relaxed mt-1 line-clamp-2">{firstAlert.description}</p>
@@ -372,7 +371,7 @@ export default function FeedPage() {
 
           <section className="bg-white rounded-[1.4rem] ring-1 ring-line px-5 py-4">
             <p className="font-display font-extrabold tracking-tight text-brand-950 flex items-center gap-2">
-              <FaSolarPanel size={15} className="text-brand-600" aria-hidden /> B-VERTE
+              <PiSolarPanel size={15} className="text-brand-600" aria-hidden /> B-VERTE
             </p>
             <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted mt-1.5">Connecter · Vérifier · Alerter · Former · Agir</p>
             <p className="text-[11px] text-muted mt-3">© {new Date().getFullYear()} B-VERTE — RDC</p>

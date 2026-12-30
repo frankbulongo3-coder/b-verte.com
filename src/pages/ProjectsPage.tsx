@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FaCalendarDays, FaLocationDot, FaUsers } from 'react-icons/fa6';
+import { PiCalendar, PiMapPin, PiUsers } from 'react-icons/pi';
 import { events as seedEvents, projects as seedProjects } from '../lib/showcase';
 
 export default function ProjectsPage() {
@@ -50,8 +50,8 @@ export default function ProjectsPage() {
                   <p className="font-mono text-[10px] uppercase tracking-wider text-muted mt-1">{p.org}</p>
                   <p className="text-[14px] leading-relaxed text-neutral-700 mt-2">{p.description}</p>
                   <div className="flex items-center gap-3 mt-2.5 font-mono text-[10px] uppercase tracking-wider text-neutral-500">
-                    <span className="inline-flex items-center gap-1"><FaLocationDot size={10} aria-hidden /> {p.location}</span>
-                    <span className="inline-flex items-center gap-1"><FaUsers size={10} aria-hidden /> {p.participants}</span>
+                    <span className="inline-flex items-center gap-1"><PiMapPin size={10} aria-hidden /> {p.location}</span>
+                    <span className="inline-flex items-center gap-1"><PiUsers size={10} aria-hidden /> {p.participants}</span>
                   </div>
                   <div className="flex items-center gap-2 mt-3">
                     <div className="flex-1 h-2 rounded-full bg-brand-50 overflow-hidden">
@@ -82,12 +82,12 @@ export default function ProjectsPage() {
                 <img src={e.image} alt="" className="h-32 w-full object-cover" loading="lazy" />
                 <div className="px-4 py-3.5">
                   <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-brand-700 bg-brand-50 ring-1 ring-brand-600/15 rounded-full px-2.5 py-1">
-                    <FaCalendarDays size={10} aria-hidden /> {e.date}
+                    <PiCalendar size={10} aria-hidden /> {e.date}
                   </span>
                   <h3 className="font-display font-bold tracking-tight leading-snug mt-2">{e.title}</h3>
                   <div className="flex items-center gap-3 mt-1.5 font-mono text-[10px] uppercase tracking-wider text-neutral-500">
-                    <span className="inline-flex items-center gap-1"><FaLocationDot size={10} aria-hidden /> {e.location}</span>
-                    <span className="inline-flex items-center gap-1"><FaUsers size={10} aria-hidden /> {e.participants} présents</span>
+                    <span className="inline-flex items-center gap-1"><PiMapPin size={10} aria-hidden /> {e.location}</span>
+                    <span className="inline-flex items-center gap-1"><PiUsers size={10} aria-hidden /> {e.participants} présents</span>
                   </div>
                   <button
                     onClick={() => toggle(going, setGoing, e.id)}

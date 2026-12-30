@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FaArrowRight, FaHashtag, FaMagnifyingGlass, FaUsers } from 'react-icons/fa6';
+import { PiArrowRight, PiHash, PiMagnifyingGlass, PiUsers } from 'react-icons/pi';
 import Avatar from '../components/Avatar';
 import PostCard from '../components/PostCard';
 import { fetchFeed, fetchProfiles } from '../lib/api';
@@ -60,7 +60,7 @@ export default function ExplorePage() {
       </div>
 
       <label className="flex items-center gap-2.5 bg-white ring-1 ring-line rounded-full px-4 py-3 shadow-[0_1px_2px_rgba(23,37,29,0.05)] focus-within:ring-brand-600/40">
-        <FaMagnifyingGlass size={15} className="text-muted shrink-0" aria-hidden />
+        <PiMagnifyingGlass size={15} className="text-muted shrink-0" aria-hidden />
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -91,7 +91,7 @@ export default function ExplorePage() {
       {!loading && showTags && topTags.length > 0 && (
         <section>
           <h2 className="font-display font-bold tracking-tight text-[15px] flex items-center gap-2 px-1">
-            <FaHashtag size={13} className="text-brand-600" aria-hidden /> Tendances
+            <PiHash size={13} className="text-brand-600" aria-hidden /> Tendances
           </h2>
           <div className="flex flex-wrap gap-2 mt-3">
             {topTags.filter(([t]) => match(t)).map(([t, c]) => (
@@ -100,7 +100,7 @@ export default function ExplorePage() {
                 onClick={() => setQuery(t)}
                 className="inline-flex items-center gap-1.5 bg-white ring-1 ring-line rounded-full px-3.5 py-1.5 text-[13px] font-semibold hover:ring-brand-600/30 hover:text-brand-800 transition active:scale-95"
               >
-                <FaHashtag size={10} className="text-brand-600" aria-hidden />
+                <PiHash size={10} className="text-brand-600" aria-hidden />
                 {t.slice(1)}
                 <span className="font-mono text-[10px] text-muted">{c}</span>
               </button>
@@ -124,7 +124,7 @@ export default function ExplorePage() {
                     <span className="block font-display font-bold text-[15px] truncate">{p.display_name}</span>
                     <span className="block text-[13px] text-muted truncate">{p.bio || 'Membre B-VERTE'}</span>
                   </span>
-                  <FaArrowRight size={12} className="text-muted shrink-0" aria-hidden />
+                  <PiArrowRight size={12} className="text-muted shrink-0" aria-hidden />
                 </Link>
               </li>
             ))}
@@ -136,7 +136,7 @@ export default function ExplorePage() {
         <section>
           <div className="flex items-baseline justify-between px-1">
             <h2 className="font-display font-bold tracking-tight text-[15px] flex items-center gap-2">
-              <FaUsers size={13} className="text-brand-600" aria-hidden /> Communautés en vedette
+              <PiUsers size={13} className="text-brand-600" aria-hidden /> Communautés en vedette
             </h2>
             <Link to="/communities" className="text-[13px] font-bold text-brand-700 hover:underline">Tout voir</Link>
           </div>

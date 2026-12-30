@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
-  FaApple, FaEnvelope, FaFacebook, FaGlobe, FaLeaf, FaLocationDot, FaLock, FaPhone, FaUser,
-} from 'react-icons/fa6';
+  PiAppleLogo, PiEnvelope, PiFacebookLogo, PiGlobe, PiLeaf, PiMapPin, PiLock, PiPhone, PiUser,
+} from 'react-icons/pi';
 import { supabase } from '../lib/supabase';
 
 const TAGLINE_WORDS = ['Connecter', 'Vérifier', 'Alerter', 'Former', 'Agir'];
@@ -167,36 +167,36 @@ export default function AuthPage() {
           <form onSubmit={submit} className="mt-5 space-y-3 text-left">
             {view === 'signup' && (
               <>
-                <Field id="name" icon={<FaUser size={14} aria-hidden />}>
+                <Field id="name" icon={<PiUser size={14} aria-hidden />}>
                   <input id="name" required className={inputCls} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder="Nom complet" />
                 </Field>
-                <Field id="username" icon={<FaUser size={13} aria-hidden />}>
+                <Field id="username" icon={<PiUser size={13} aria-hidden />}>
                   <input id="username" className={inputCls} value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" placeholder="Nom d’utilisateur (optionnel)" />
                 </Field>
                 <div className="grid grid-cols-2 gap-2.5">
-                  <Field id="phone" icon={<FaPhone size={13} aria-hidden />}>
+                  <Field id="phone" icon={<PiPhone size={13} aria-hidden />}>
                     <input id="phone" type="tel" className={inputCls} value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" placeholder="Téléphone" />
                   </Field>
-                  <Field id="country" icon={<FaGlobe size={14} aria-hidden />}>
+                  <Field id="country" icon={<PiGlobe size={14} aria-hidden />}>
                     <input id="country" className={inputCls} value={country} onChange={(e) => setCountry(e.target.value)} autoComplete="country-name" placeholder="Pays" />
                   </Field>
                 </div>
-                <Field id="city" icon={<FaLocationDot size={14} aria-hidden />}>
+                <Field id="city" icon={<PiMapPin size={14} aria-hidden />}>
                   <input id="city" className={inputCls} value={city} onChange={(e) => setCity(e.target.value)} autoComplete="address-level2" placeholder="Ville" />
                 </Field>
               </>
             )}
-            <Field id="email" icon={<FaEnvelope size={14} aria-hidden />}>
+            <Field id="email" icon={<PiEnvelope size={14} aria-hidden />}>
               <input id="email" type="email" required className={inputCls} value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="Adresse e-mail" />
             </Field>
 
             {view !== 'forgot' && (
               <>
-                <Field id="password" icon={<FaLock size={14} aria-hidden />}>
+                <Field id="password" icon={<PiLock size={14} aria-hidden />}>
                   <input id="password" type="password" required minLength={6} className={inputCls} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={view === 'login' ? 'current-password' : 'new-password'} placeholder="Mot de passe" />
                 </Field>
                 {view === 'signup' && (
-                  <Field id="confirm" icon={<FaLock size={13} aria-hidden />}>
+                  <Field id="confirm" icon={<PiLock size={13} aria-hidden />}>
                     <input id="confirm" type="password" required minLength={6} className={inputCls} value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="new-password" placeholder="Confirmer le mot de passe" />
                   </Field>
                 )}
@@ -230,7 +230,7 @@ export default function AuthPage() {
                           interests.includes(i) ? 'bg-brand-700 text-white shadow-sm' : 'bg-brand-50 text-brand-800 ring-1 ring-brand-600/15 hover:ring-brand-600/30'
                         }`}
                       >
-                        <FaLeaf size={10} aria-hidden /> {i}
+                        <PiLeaf size={10} aria-hidden /> {i}
                       </button>
                     ))}
                   </div>
@@ -267,10 +267,10 @@ export default function AuthPage() {
                   <span className="font-display font-extrabold text-[16px]"><span className="text-[#4285F4]">G</span></span> Google
                 </button>
                 <button onClick={() => social('facebook')} className="inline-flex items-center justify-center gap-2 ring-1 ring-line rounded-full py-2.5 font-semibold text-sm hover:ring-brand-600/30 transition active:scale-95 text-[#1877F2]" aria-label="Continuer avec Facebook">
-                  <FaFacebook size={16} aria-hidden /> <span className="text-neutral-700">Facebook</span>
+                  <PiFacebookLogo size={16} aria-hidden /> <span className="text-neutral-700">Facebook</span>
                 </button>
                 <button onClick={() => social('apple')} className="inline-flex items-center justify-center gap-2 ring-1 ring-line rounded-full py-2.5 font-semibold text-sm hover:ring-brand-600/30 transition active:scale-95" aria-label="Continuer avec Apple">
-                  <FaApple size={17} aria-hidden /> Apple
+                  <PiAppleLogo size={17} aria-hidden /> Apple
                 </button>
               </div>
               <p className="text-[13px] text-muted mt-4">

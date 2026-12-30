@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { FaArrowLeft, FaMagnifyingGlass, FaPaperclip, FaPaperPlane, FaPenToSquare } from 'react-icons/fa6';
+import { PiArrowLeft, PiMagnifyingGlass, PiPaperclip, PiPaperPlaneTilt, PiNotePencil } from 'react-icons/pi';
 import Avatar from '../components/Avatar';
 import { conversations, type Conversation } from '../lib/showcase';
 import type { Profile } from '../lib/types';
@@ -23,12 +23,12 @@ export default function MessagesPage() {
           </p>
         </div>
         <Link to="/explore" aria-label="Nouveau message" className="w-10 h-10 rounded-full bg-brand-600 text-white flex items-center justify-center shadow-lg shadow-brand-700/25 active:scale-95 transition">
-          <FaPenToSquare size={15} aria-hidden />
+          <PiNotePencil size={15} aria-hidden />
         </Link>
       </div>
 
       <label className="flex items-center gap-2.5 bg-white ring-1 ring-line rounded-full px-4 py-3 mt-4 shadow-[0_1px_2px_rgba(23,37,29,0.05)] focus-within:ring-brand-600/40">
-        <FaMagnifyingGlass size={15} className="text-muted shrink-0" aria-hidden />
+        <PiMagnifyingGlass size={15} className="text-muted shrink-0" aria-hidden />
         <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Rechercher une conversation…" className="flex-1 bg-transparent outline-none text-[15px] placeholder:text-muted min-w-0" aria-label="Rechercher une conversation" />
       </label>
 
@@ -102,7 +102,7 @@ export function ConversationPage() {
     <main className="max-w-xl lg:max-w-2xl mx-auto px-3 sm:px-4 py-4 pb-40 flex flex-col min-h-[calc(100dvh-64px)]">
       <div className="flex items-center gap-3 bg-white rounded-[1.3rem] ring-1 ring-line px-4 py-3 shadow-[0_1px_2px_rgba(23,37,29,0.05)]">
         <Link to="/messages" aria-label="Retour aux messages" className="text-brand-800 active:scale-95 transition">
-          <FaArrowLeft size={16} aria-hidden />
+          <PiArrowLeft size={16} aria-hidden />
         </Link>
         <span className="relative shrink-0">
           <Avatar profile={toProfile(conv.name)} size={42} />
@@ -138,7 +138,7 @@ export function ConversationPage() {
         <div className="max-w-xl lg:max-w-2xl mx-auto px-3 sm:px-4">
           <div className="pointer-events-auto flex items-center gap-2 bg-white/85 backdrop-blur-xl ring-1 ring-line rounded-full p-1.5 shadow-[0_10px_35px_-10px_rgba(7,91,54,0.35)]">
             <button type="button" aria-label="Joindre un fichier" className="w-10 h-10 rounded-full text-brand-700 hover:bg-brand-50 flex items-center justify-center shrink-0 transition active:scale-95">
-              <FaPaperclip size={16} aria-hidden />
+              <PiPaperclip size={16} aria-hidden />
             </button>
             <input
               value={text}
@@ -148,7 +148,7 @@ export function ConversationPage() {
               className="flex-1 min-w-0 bg-transparent outline-none text-[15px] px-1 placeholder:text-muted"
             />
             <button type="submit" aria-label="Envoyer" disabled={!text.trim()} className="w-10 h-10 rounded-full bg-brand-600 hover:bg-brand-700 disabled:opacity-40 text-white flex items-center justify-center shrink-0 shadow shadow-brand-700/25 transition active:scale-95">
-              <FaPaperPlane size={15} aria-hidden />
+              <PiPaperPlaneTilt size={15} aria-hidden />
             </button>
           </div>
         </div>
