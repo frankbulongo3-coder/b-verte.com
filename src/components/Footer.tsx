@@ -17,7 +17,7 @@ const LINKS = [
  */
 export default function Footer() {
   return (
-    <footer className="border-t border-line bg-white">
+    <footer className="border-t border-line bg-white font-futura">
       <div className="max-w-xl lg:max-w-6xl mx-auto px-4 py-4 flex flex-col items-center gap-2 text-center">
         <nav aria-label="Pied de page" className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
           {LINKS.map((l, i) => (
@@ -31,7 +31,7 @@ export default function Footer() {
         </nav>
 
         <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1.5">
-          <span className="font-mono text-[9px] font-semibold uppercase tracking-[0.18em] text-muted">
+          <span className="font-medium text-[11px] uppercase tracking-[0.22em] text-muted">
             Partenaire
           </span>
           <Link
@@ -46,7 +46,7 @@ export default function Footer() {
           <span className="text-[11px] text-muted">Beni, Nord-Kivu · RDC</span>
         </div>
 
-        <p className="flex items-center gap-1.5 font-mono text-[10px] tracking-wide text-muted">
+        <p className="flex items-center gap-1.5 font-medium text-[11px] uppercase tracking-[0.18em] text-muted">
           <img src="/logo.svg" alt="" className="w-3.5 h-3.5 rounded-[4px]" aria-hidden />
           © {new Date().getFullYear()} B-VERTE
         </p>

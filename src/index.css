@@ -21,6 +21,8 @@
   --color-line: #e5ede6;
   --color-appbg: #f7f9f7;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* Futura for footers (real Futura where licensed/installed, otherwise Jost — its free Futura-inspired twin) */
+  --font-futura: "Futura", "Jost", "Century Gothic", ui-sans-system, sans-serif;
 }
 
 html {
