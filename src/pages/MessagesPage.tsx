@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { PiArrowLeft, PiChecks, PiMagnifyingGlass, PiPaperclip, PiPaperPlaneTilt, PiNotePencil, PiSmiley } from 'react-icons/pi';
+import { PiArrowLeft, PiChecks, PiMagnifyingGlass, PiPaperclip, PiPaperPlaneTilt, PiNotePencil } from 'react-icons/pi';
 import Avatar from '../components/Avatar';
 import { conversations, type Conversation } from '../lib/showcase';
 import type { Profile } from '../lib/types';
@@ -114,7 +114,7 @@ export function ConversationPage() {
     setTyping(true);
     setTimeout(() => {
       setTyping(false);
-      setMsgs((m) => [...m, { from: 'them', text: 'Merci pour ton message ! On continue l’action ensemble. 🌱', time }]);
+      setMsgs((m) => [...m, { from: 'them', text: 'Merci pour ton message ! On continue l’action ensemble.', time }]);
     }, 1300);
   };
 
@@ -197,9 +197,6 @@ export function ConversationPage() {
       <form onSubmit={send} className="fixed bottom-[92px] inset-x-0 z-30 pointer-events-none">
         <div className="max-w-xl lg:max-w-2xl mx-auto px-3 sm:px-4">
           <div className="pointer-events-auto flex items-center gap-2 bg-white/85 backdrop-blur-xl ring-1 ring-line rounded-full p-1.5 shadow-[0_10px_35px_-10px_rgba(7,91,54,0.35)]">
-            <button type="button" onClick={() => setText((t) => `${t} 🌱`)} aria-label="Ajouter un emoji" className="w-10 h-10 rounded-full text-brand-700 hover:bg-brand-50 flex items-center justify-center shrink-0 transition active:scale-95">
-              <PiSmiley size={18} aria-hidden />
-            </button>
             <button type="button" aria-label="Joindre un fichier" className="w-10 h-10 rounded-full text-brand-700 hover:bg-brand-50 flex items-center justify-center shrink-0 transition active:scale-95">
               <PiPaperclip size={16} aria-hidden />
             </button>

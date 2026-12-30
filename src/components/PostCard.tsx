@@ -31,7 +31,7 @@ interface CardComment { name: string; text: string; time: string }
 
 const SEED_COMMENTS: CardComment[] = [
   { name: 'Marie Ndala', text: 'Belle initiative, merci pour le partage !', time: 'il y a 2 h' },
-  { name: 'Club RFI Beni', text: 'Ensemble pour un environnement plus propre. 💚', time: 'il y a 5 h' },
+  { name: 'Club RFI Beni', text: 'Ensemble pour un environnement plus propre.', time: 'il y a 5 h' },
 ];
 
 const SEED_LIKES = [4, 2];

@@ -103,7 +103,7 @@ export default function NewPostPage() {
         <h1 className="font-display font-extrabold tracking-tight text-xl text-brand-950">Créer une publication</h1>
         {!user && (
           <p className="text-xs bg-brand-50 border border-brand-600/15 text-brand-800 rounded-xl px-3 py-2 mt-3">
-            👤 Mode invité : aucun compte requis. Ta publication s’affiche dans le fil (elle reste sur cet appareil).
+            Mode invité : aucun compte requis. Ta publication s’affiche dans le fil (elle reste sur cet appareil).
           </p>
         )}
         {draftRestored && (
