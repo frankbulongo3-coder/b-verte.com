@@ -14,7 +14,7 @@ Club RFI Beni/Bukavu/Kinshasa, Fondation Save Life, anti-plastic campaigns.
 - Backend: Supabase (Postgres + Auth + Storage) — project `b-verte`
   (`vcjhcotikzercjfntiur`, eu-west-1)
 - PWA: `public/manifest.webmanifest` + install prompt
-- Typography: Outfit (display) + Manrope (body), JetBrains Mono (tiny stats labels), Montserrat (footers)
+- Typography: Apple system font (SF Pro) for display & body via system stack, Outfit/Manrope fallbacks, JetBrains Mono (tiny stats labels), Montserrat (footers)
 
 ## Routes
 
