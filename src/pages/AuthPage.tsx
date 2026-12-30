@@ -1,6 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
+
+const TAGLINE_WORDS = ['Connecter', 'Vérifier', 'Alerter', 'Former', 'Agir'];
+const BRAND_LETTERS = ['B', '-', 'V', 'E', 'R', 'T', 'E'];
 
 export default function AuthPage() {
   const [mode, setMode] = useState<'login' | 'signup'>('login');
@@ -13,6 +16,14 @@ export default function AuthPage() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const from = params.get('from') || '/feed';
+  const [activeWord, setActiveWord] = useState(0);
+
+  // Cycle the tagline spotlight: Connecter -> Vérifier -> Alerter -> Former -> Agir
+  useEffect(() => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const id = setInterval(() => setActiveWord((i) => (i + 1) % TAGLINE_WORDS.length), 1400);
+    return () => clearInterval(id);
+  }, []);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -54,9 +65,35 @@ export default function AuthPage() {
   return (
     <main className="max-w-xl mx-auto px-4 py-10 pb-24">
       <div className="bg-white rounded-3xl border border-green-100 shadow-sm px-6 py-8 text-center">
-        <img src="/logo.svg" alt="B-Verte" className="w-16 h-16 mx-auto rounded-2xl" />
-        <h1 className="text-2xl font-bold text-green-900 mt-3">B-Verte</h1>
-        <p className="text-sm text-neutral-500 mt-1">Connecter, Vérifier, Alerter, Former, Agir</p>
+        <img src="/logo.svg" alt="B-Verte" className="w-16 h-16 mx-auto rounded-2xl bv-pop" />
+        <h1 className="text-3xl font-extrabold tracking-tight text-green-900 mt-3" aria-label="B-VERTE">
+          {BRAND_LETTERS.map((ch, i) => (
+            <span
+              key={i}
+              aria-hidden
+              className={`inline-block bv-pop ${ch === '-' ? 'text-green-500' : ''}`}
+              style={{ animationDelay: `${i * 80}ms` }}
+            >
+              {ch}
+            </span>
+          ))}
+        </h1>
+        <p className="text-[15px] mt-2" aria-label="Connecter, Vérifier, Alerter, Former, Agir">
+          {TAGLINE_WORDS.map((word, i) => (
+            <span key={word} aria-hidden>
+              <span
+                className={`inline-block transition-all duration-500 ${
+                  i === activeWord
+                    ? 'text-green-700 font-bold scale-110 -translate-y-0.5'
+                    : 'text-neutral-400 font-medium scale-100'
+                }`}
+              >
+                {word}
+              </span>
+              {i < TAGLINE_WORDS.length - 1 && <span className="text-neutral-300 mx-1.5">·</span>}
+            </span>
+          ))}
+        </p>
 
         <div className="flex bg-green-50 rounded-full p-1 mt-6" role="tablist" aria-label="Connexion ou inscription">
           {(['login', 'signup'] as const).map((m) => (
