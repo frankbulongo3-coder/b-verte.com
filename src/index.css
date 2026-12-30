@@ -3,8 +3,8 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans: "Inter", ui-sans-system, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-display: "Plus Jakarta Sans", "Inter", ui-sans-system, system-ui, sans-serif;
+  --font-sans: "Manrope", ui-sans-system, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Outfit", "Manrope", ui-sans-system, system-ui, sans-serif;
 
   /* B-VERTE brand palette */
   --color-brand-50: #eaf7ed;
@@ -31,7 +31,7 @@ html {
 
 body {
   @apply bg-appbg text-ink antialiased;
-  font-feature-settings: "cv11", "ss01";
+  letter-spacing: -0.011em;
   text-rendering: optimizeLegibility;
   transition: background-color 0.35s ease, color 0.35s ease;
 }
