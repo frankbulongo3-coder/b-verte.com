@@ -250,3 +250,76 @@ export async function createPost(params: {
   saveGuestPosts([post, ...getGuestPosts()]);
   return post;
 }
+
+/* ------------------------------------------------------------------ */
+/* Admin / moderation                                                  */
+/* ------------------------------------------------------------------ */
+
+export interface AdminData {
+  posts: Post[];
+  profiles: Profile[];
+  /** True when the backend is configured but the admin migration is missing. */
+  migrationRequired: boolean;
+}
+
+export async function fetchAdminData(): Promise<AdminData> {
+  if (!supabaseConfigured || !supabase) {
+    return {
+      posts: sortDesc([...getGuestPosts(), ...demoPosts]),
+      profiles: [...Object.values(demoProfiles), guestProfile],
+      migrationRequired: false,
+    };
+  }
+
+  const [postsRes, profilesRes] = await Promise.all([
+    supabase
+      .from('posts')
+      .select('id, author_id, body, media_path, category, created_at, hidden, profiles:author_id(id, display_name, avatar_path, bio, created_at, verified, is_admin), likes(count)')
+      .order('created_at', { ascending: false })
+      .limit(200),
+    supabase.from('profiles').select('*').order('display_name').limit(200),
+  ]);
+
+  if (postsRes.error) throw postsRes.error;
+  if (profilesRes.error) throw profilesRes.error;
+
+  const posts = ((postsRes.data ?? []) as any[]).map((row) => {
+    const likes: any[] = row.likes ?? [];
+    return {
+      id: row.id,
+      author_id: row.author_id,
+      body: row.body,
+      media_path: row.media_path,
+      category: row.category,
+      created_at: row.created_at,
+      hidden: row.hidden ?? false,
+      author: row.profiles as Profile,
+      like_count: likes.length,
+      liked_by_me: false,
+    } as Post;
+  });
+
+  return {
+    posts,
+    profiles: (profilesRes.data ?? []) as Profile[],
+    migrationRequired: false,
+  };
+}
+
+export async function adminDeletePost(id: string): Promise<void> {
+  if (!supabaseConfigured || !supabase) return;
+  const { error } = await supabase.from('posts').delete().eq('id', id);
+  if (error) throw error;
+}
+
+export async function adminSetPostHidden(id: string, hidden: boolean): Promise<void> {
+  if (!supabaseConfigured || !supabase) return;
+  const { error } = await supabase.from('posts').update({ hidden }).eq('id', id);
+  if (error) throw error;
+}
+
+export async function adminSetProfileFlag(id: string, field: 'verified' | 'is_admin', value: boolean): Promise<void> {
+  if (!supabaseConfigured || !supabase) return;
+  const { error } = await supabase.from('profiles').update({ [field]: value }).eq('id', id);
+  if (error) throw error;
+}

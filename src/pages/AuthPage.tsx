@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Capacitor } from '@capacitor/core';
+import { App } from '@capacitor/app';
+import { Browser } from '@capacitor/browser';
 import {
-  PiAppleLogo, PiEnvelope, PiFacebookLogo, PiGlobe, PiLeaf, PiMapPin, PiLock, PiPhone, PiUser,
+  PiEnvelope, PiGlobe, PiGoogleLogo, PiLeaf, PiMapPin, PiLock, PiPhone, PiUser,
 } from 'react-icons/pi';
 import { supabase } from '../lib/supabase';
 import { useLang } from '../lib/i18n';
@@ -14,7 +17,8 @@ export default function AuthPage() {
   const { t } = useLang();
   const TAGLINE_WORDS = t.auth.taglineWords;
   const INTERESTS = t.auth.interestsList;
-  const [view, setView] = useState<View>('login');
+  const [params] = useSearchParams();
+  const [view, setView] = useState<View>(() => (params.get('mode') === 'signup' ? 'signup' : 'login'));
   const [name, setName] = useState('');
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
@@ -29,7 +33,6 @@ export default function AuthPage() {
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [params] = useSearchParams();
   const navigate = useNavigate();
   const from = params.get('from') || '/feed';
   const [activeWord, setActiveWord] = useState(0);
@@ -39,6 +42,76 @@ export default function AuthPage() {
     const id = setInterval(() => setActiveWord((i) => (i + 1) % TAGLINE_WORDS.length), 1400);
     return () => clearInterval(id);
   }, []);
+
+  // Surface OAuth errors that Supabase appends to the redirect URL.
+  useEffect(() => {
+    const hash = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+    const message = hash.get('error_description') || params.get('error_description');
+    if (message) setError(message.replace(/\+/g, ' '));
+  }, []);
+
+  // Android: the Google sign-in tab redirects to bverte://login, which the
+  // Capacitor App plugin delivers here. Exchange the PKCE code for a session.
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+    let alive = true;
+    let browserHandle: { remove: () => Promise<void> } | undefined;
+    let urlHandle: { remove: () => Promise<void> } | undefined;
+
+    const onUrlOpen = async ({ url }: { url: string }) => {
+      if (!url.startsWith('bverte://login')) return;
+      try {
+        const parsed = new URL(url);
+        const hash = new URLSearchParams(parsed.hash.replace(/^#/, ''));
+        const oauthError = parsed.searchParams.get('error_description') || hash.get('error_description');
+        if (oauthError) throw new Error(oauthError.replace(/\+/g, ' '));
+        if (!supabase) throw new Error(t.auth.googleUnavailable);
+        const code = parsed.searchParams.get('code');
+        if (code) {
+          const { error } = await supabase.auth.exchangeCodeForSession(code);
+          if (error) throw error;
+        } else {
+          const accessToken = hash.get('access_token');
+          const refreshToken = hash.get('refresh_token');
+          if (!accessToken || !refreshToken) throw new Error(t.auth.authFailed);
+          const { error } = await supabase.auth.setSession({
+            access_token: accessToken,
+            refresh_token: refreshToken,
+          });
+          if (error) throw error;
+        }
+        await Browser.close().catch(() => undefined);
+        navigate(from.startsWith('/') ? from : '/feed', { replace: true });
+      } catch (err: any) {
+        await Browser.close().catch(() => undefined);
+        setError(err?.message || t.auth.authFailed);
+      } finally {
+        setBusy(false);
+      }
+    };
+
+    const setup = async () => {
+      const browserListener = await Browser.addListener('browserFinished', () => setBusy(false));
+      if (!alive) {
+        await browserListener.remove();
+        return;
+      }
+      browserHandle = browserListener;
+      const urlListener = await App.addListener('appUrlOpen', onUrlOpen);
+      if (!alive) {
+        await urlListener.remove();
+        return;
+      }
+      urlHandle = urlListener;
+    };
+    void setup();
+
+    return () => {
+      alive = false;
+      if (browserHandle) void browserHandle.remove();
+      if (urlHandle) void urlHandle.remove();
+    };
+  }, [from]);
 
   const toggleInterest = (i: string) =>
     setInterests((prev) => (prev.includes(i) ? prev.filter((x) => x !== i) : [...prev, i]));
@@ -95,19 +168,35 @@ export default function AuthPage() {
     }
   };
 
-  const social = async (provider: 'google' | 'facebook' | 'apple') => {
+  const googleAuth = async () => {
     setError(null);
     setInfo(null);
-    if (provider !== 'google') {
-      setInfo(t.auth.socialSoon);
-      return;
-    }
     if (!supabase) {
       setError(t.auth.googleUnavailable);
       return;
     }
-    const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${location.origin}/feed` } });
-    if (error) setError(error.message);
+    setBusy(true);
+    try {
+      const native = Capacitor.isNativePlatform();
+      const redirectTo = native
+        ? 'bverte://login'
+        : `${location.origin}${from.startsWith('/') ? from : '/feed'}`;
+      const { data, error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo,
+          skipBrowserRedirect: native,
+          queryParams: { prompt: 'select_account' },
+        },
+      });
+      if (error) throw error;
+      if (native && data?.url) {
+        await Browser.open({ url: data.url, presentationStyle: 'fullscreen', toolbarColor: '#075b36' });
+      }
+    } catch (err: any) {
+      setError(err?.message || t.auth.authFailed);
+      setBusy(false);
+    }
   };
 
   const inputCls =
@@ -163,6 +252,34 @@ export default function AuthPage() {
                   {label}
                 </button>
               ))}
+            </div>
+          )}
+
+          {view !== 'forgot' && (
+            <div className="mt-5">
+              <button
+                type="button"
+                onClick={googleAuth}
+                disabled={busy}
+                className="w-full inline-flex items-center justify-center gap-2.5 rounded-full bg-white ring-1 ring-line py-3 font-semibold text-[14px] text-neutral-700 hover:ring-brand-600/40 hover:bg-brand-50/40 transition active:scale-[0.98] disabled:opacity-60"
+                aria-label={view === 'signup' ? t.auth.googleSignup : t.auth.googleLogin}
+              >
+                <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-white shadow-sm ring-1 ring-line">
+                  <PiGoogleLogo size={17} className="text-[#4285F4]" aria-hidden />
+                </span>
+                {view === 'signup' ? t.auth.googleSignup : t.auth.googleLogin}
+              </button>
+              <p className="text-[11px] leading-relaxed text-muted mt-2">
+                {view === 'signup' ? t.auth.googleSignupTerms : t.auth.googleHint}
+              </p>
+            </div>
+          )}
+
+          {view !== 'forgot' && (
+            <div className="flex items-center gap-3 my-4" aria-hidden>
+              <span className="flex-1 h-px bg-line" />
+              <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">{t.auth.or}</span>
+              <span className="flex-1 h-px bg-line" />
             </div>
           )}
 
@@ -259,22 +376,6 @@ export default function AuthPage() {
 
           {view !== 'forgot' && (
             <>
-              <div className="flex items-center gap-3 my-5" aria-hidden>
-                <span className="flex-1 h-px bg-line" />
-                <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">{t.auth.or}</span>
-                <span className="flex-1 h-px bg-line" />
-              </div>
-              <div className="grid grid-cols-3 gap-2.5">
-                <button onClick={() => social('google')} className="inline-flex items-center justify-center gap-2 ring-1 ring-line rounded-full py-2.5 font-semibold text-sm hover:ring-brand-600/30 transition active:scale-95" aria-label={t.auth.continueGoogle}>
-                  <span className="font-display font-extrabold text-[16px]"><span className="text-[#4285F4]">G</span></span> Google
-                </button>
-                <button onClick={() => social('facebook')} className="inline-flex items-center justify-center gap-2 ring-1 ring-line rounded-full py-2.5 font-semibold text-sm hover:ring-brand-600/30 transition active:scale-95 text-[#1877F2]" aria-label={t.auth.continueFacebook}>
-                  <PiFacebookLogo size={16} aria-hidden /> <span className="text-neutral-700">Facebook</span>
-                </button>
-                <button onClick={() => social('apple')} className="inline-flex items-center justify-center gap-2 ring-1 ring-line rounded-full py-2.5 font-semibold text-sm hover:ring-brand-600/30 transition active:scale-95" aria-label={t.auth.continueApple}>
-                  <PiAppleLogo size={17} aria-hidden /> Apple
-                </button>
-              </div>
               <p className="text-[13px] text-muted mt-4">
                 {view === 'login' ? t.auth.noAccount : t.auth.hasAccount}
                 <button onClick={() => setView(view === 'login' ? 'signup' : 'login')} className="font-bold text-brand-700 hover:underline">

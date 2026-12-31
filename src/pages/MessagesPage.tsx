@@ -77,7 +77,7 @@ export default function MessagesPage() {
       </ul>
 
       {/* Fixed just on top of the bottom bar */}
-      <div className="fixed inset-x-0 bottom-[96px] z-30 pointer-events-none px-3">
+      <div className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+96px)] z-30 pointer-events-none px-3">
         <MessagesFooterNote />
       </div>
     </main>
@@ -198,7 +198,7 @@ export function ConversationPage() {
         <div ref={bottomRef} />
       </div>
 
-      <form onSubmit={send} className="fixed bottom-[92px] inset-x-0 z-30 pointer-events-none">
+      <form onSubmit={send} className="fixed bottom-[calc(env(safe-area-inset-bottom)+92px)] inset-x-0 z-30 pointer-events-none">
         <div className="max-w-xl lg:max-w-2xl mx-auto px-3 sm:px-4">
           <div className="pointer-events-auto flex items-center gap-2 bg-white/85 backdrop-blur-xl ring-1 ring-line rounded-full p-1.5 shadow-[0_10px_35px_-10px_rgba(7,91,54,0.35)]">
             <button type="button" aria-label={t.messages.attachFile} className="w-10 h-10 rounded-full text-brand-700 hover:bg-brand-50 flex items-center justify-center shrink-0 transition active:scale-95">

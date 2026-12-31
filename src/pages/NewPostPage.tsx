@@ -6,6 +6,8 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { createPost } from '../lib/api';
 import { useLang, catLabel } from '../lib/i18n';
+import DrcMap from '../components/DrcMap';
+import { DRC_CITIES } from '../lib/drc';
 
 const TYPES = [
   { id: 'texte', label: 'Texte', icon: <PiLeaf size={13} aria-hidden /> },
@@ -40,6 +42,8 @@ export default function NewPostPage() {
   const [error, setError] = useState<string | null>(null);
   const [draftSaved, setDraftSaved] = useState(false);
   const [draftRestored, setDraftRestored] = useState(false);
+  const [showMap, setShowMap] = useState(false);
+  const selectedCity = DRC_CITIES.find((city) => location.trim().toLowerCase().startsWith(city.name.toLowerCase()));
 
   useEffect(() => {
     try {
@@ -184,6 +188,55 @@ export default function NewPostPage() {
                 className="w-full rounded-full bg-appbg ring-1 ring-line pl-10 pr-3 py-2.5 text-[14px] outline-none focus:ring-brand-600/40 placeholder:text-muted"
               />
             </div>
+          </div>
+
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setShowMap((open) => !open)}
+                aria-expanded={showMap}
+                className="inline-flex items-center gap-2 rounded-full bg-brand-50 ring-1 ring-brand-600/15 px-4 py-2 text-[13px] font-semibold text-brand-800 transition hover:bg-brand-100 active:scale-95"
+              >
+                <PiMapPin size={13} aria-hidden /> {showMap ? t.newPost.mapHide : t.newPost.mapChoose}
+              </button>
+              {selectedCity && (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-700 px-3 py-1.5 text-[12px] font-semibold text-white">
+                  <PiMapPin size={11} aria-hidden /> {selectedCity.name}, {selectedCity.province}
+                </span>
+              )}
+            </div>
+            {showMap && (
+              <div className="space-y-2.5">
+                <DrcMap
+                  selected={selectedCity?.name}
+                  onSelect={(city) => setLocation(`${city.name}, ${city.province}`)}
+                  height={300}
+                  ariaLabel={t.newPost.mapAria}
+                />
+                <div className="flex flex-wrap gap-1.5">
+                  {DRC_CITIES.map((city) => {
+                    const active = selectedCity?.name === city.name;
+                    return (
+                      <button
+                        key={city.name}
+                        type="button"
+                        onClick={() => setLocation(`${city.name}, ${city.province}`)}
+                        aria-pressed={active}
+                        className={`rounded-full px-3 py-1.5 text-[12px] font-semibold transition active:scale-95 ${
+                          active
+                            ? 'bg-brand-700 text-white shadow-sm'
+                            : 'bg-white text-neutral-600 ring-1 ring-line hover:text-brand-800'
+                        }`}
+                      >
+                        {city.name}
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className="text-[11px] text-muted">{t.newPost.mapHint}</p>
+              </div>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">

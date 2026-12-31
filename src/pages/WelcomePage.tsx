@@ -1,21 +1,21 @@
-import { useState } from 'react';
-import { useLang } from '../lib/i18n';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PiArrowRight, PiHeartbeat, PiLeaf, PiSolarPanel } from 'react-icons/pi';
+import { useLang } from '../lib/i18n';
 
 const SLIDES = [
   {
-    icon: <PiLeaf size={26} aria-hidden />,
+    icon: <PiLeaf size={30} aria-hidden />,
     title: 'Agissons pour le climat.',
     text: 'Découvre les initiatives environnementales et connecte toi avec les activistes du climat.',
   },
   {
-    icon: <PiSolarPanel size={26} aria-hidden />,
+    icon: <PiSolarPanel size={30} aria-hidden />,
     title: "Accélérons l'énergie propre.",
     text: 'Découvre les solutions, projets et innovations en énergie renouvelable près de chez toi.',
   },
   {
-    icon: <PiHeartbeat size={26} aria-hidden />,
+    icon: <PiHeartbeat size={30} aria-hidden />,
     title: 'Construisons des communautés en bonne santé.',
     text: 'Partage tes connaissances et promouvois la santé publique et le bien être pour tous.',
   },
@@ -23,79 +23,131 @@ const SLIDES = [
 
 export default function WelcomePage() {
   const { t } = useLang();
-  const slides = SLIDES.map((s, i) => ({ icon: s.icon, title: t.welcome.slides[i].title, text: t.welcome.slides[i].text }));
-  const [idx, setIdx] = useState(0);
   const navigate = useNavigate();
-  const last = idx === slides.length - 1;
+  const [idx, setIdx] = useState(0);
+  const [leaving, setLeaving] = useState(false);
+  const slides = SLIDES.map((s, i) => ({ icon: s.icon, title: t.welcome.slides[i].title, text: t.welcome.slides[i].text }));
+  const taglineWords = t.common.tagline.split(/\s*·\s*/).filter(Boolean);
+
+  useEffect(() => {
+    if (slides.length < 2 || leaving) return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const timer = window.setTimeout(() => setIdx((i) => (i + 1) % slides.length), 4500);
+    return () => window.clearTimeout(timer);
+  }, [idx, slides.length, leaving]);
 
   const finish = (to: string) => {
+    if (leaving) return;
     try { localStorage.setItem('bv-onboarded', '1'); } catch { /* ignore */ }
-    navigate(to, { replace: true });
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      navigate(to, { replace: true });
+      return;
+    }
+    setLeaving(true);
+    window.setTimeout(() => navigate(to, { replace: true }), 260);
   };
 
   return (
-    <main className="min-h-screen bg-brand-800 flex flex-col">
-      <div className="relative max-w-xl w-full mx-auto flex-1 flex flex-col">
-        <img src="/demo/earth-hands.jpg" alt="" className="bv-rise absolute inset-x-0 top-0 h-[46%] w-full object-cover" />
-        <div aria-hidden className="absolute inset-x-0 top-0 h-[46%] bg-gradient-to-b from-brand-950/30 via-transparent to-brand-800" />
-        <button
-          onClick={() => finish('/feed')}
-          className="bv-rise absolute top-4 right-4 z-10 bg-white/20 backdrop-blur text-white font-mono text-[11px] font-semibold uppercase tracking-[0.16em] rounded-full px-3.5 py-1.5 ring-1 ring-white/30 active:scale-95 transition"
-          style={{ animationDelay: '1050ms' }}
-        >
-          {t.welcome.skip}
-        </button>
-        <div className="relative flex flex-col items-center pt-14 px-6 text-center">
-          <img src="/logo.svg" alt="BVERTE" className="bv-rise w-16 h-16 rounded-2xl shadow-xl shadow-brand-950/30" style={{ animationDelay: '100ms' }} />
-          <p className="font-display font-extrabold tracking-tight text-white text-2xl mt-3 drop-shadow" aria-label="BVERTE">
+    <main className={`bv-welcome relative min-h-screen overflow-hidden${leaving ? ' is-leaving' : ''}`}>
+      <div aria-hidden className="pointer-events-none absolute inset-0">
+        <span className="bv-welcome-blob -left-16 -top-12 h-60 w-60 bg-brand-400/20" />
+        <span className="bv-welcome-blob -right-20 top-24 h-64 w-64 bg-solar-400/25" style={{ animationDelay: '-5s' }} />
+        <span className="bv-welcome-blob -bottom-24 left-1/3 h-72 w-72 bg-brand-400/15" style={{ animationDelay: '-9s' }} />
+        <PiLeaf className="bv-welcome-leaf left-[5%] text-brand-400/35" size={30} style={{ animationDelay: '-2s', animationDuration: '17s' }} />
+        <PiLeaf className="bv-welcome-leaf left-[22%] text-solar-400/40" size={22} style={{ animationDelay: '-10s', animationDuration: '21s' }} />
+        <PiLeaf className="bv-welcome-leaf left-[48%] text-brand-400/25" size={26} style={{ animationDelay: '-6s', animationDuration: '19s' }} />
+        <PiLeaf className="bv-welcome-leaf left-[72%] text-brand-400/30" size={20} style={{ animationDelay: '-14s', animationDuration: '23s' }} />
+        <PiLeaf className="bv-welcome-leaf left-[88%] text-solar-400/35" size={24} style={{ animationDelay: '-8s', animationDuration: '18s' }} />
+      </div>
+
+      <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-md flex-col px-6 pb-[calc(env(safe-area-inset-bottom)+20px)] pt-5">
+        <section className="flex flex-1 flex-col items-center justify-center py-3 text-center">
+          <div className="relative">
+            <span aria-hidden className="bv-welcome-halo absolute -inset-2 rounded-[2rem] bg-brand-400/30" style={{ animationDelay: '300ms' }} />
+            <div className="bv-welcome-float relative">
+              <img
+                src="/logo.svg"
+                alt="BVERTE"
+                className="bv-welcome-logo h-20 w-20 rounded-[1.4rem] shadow-xl shadow-brand-700/25"
+                style={{ animationDelay: '60ms' }}
+              />
+            </div>
+          </div>
+
+          <h1 className="bv-welcome-title mt-5 font-display text-[2.6rem] font-extrabold leading-none tracking-tight" aria-label="BVERTE">
             {'BVERTE'.split('').map((ch, i) => (
-              <span key={i} aria-hidden className="bv-word" style={{ animationDelay: `${250 + i * 70}ms` }}>{ch}</span>
+              <span key={i} aria-hidden className="bv-welcome-letter" style={{ animationDelay: `${240 + i * 55}ms` }}>{ch}</span>
             ))}
-          </p>
-          <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-brand-50/90 mt-1.5 drop-shadow" aria-label={t.common.tagline}>
-            {t.common.tagline.split(/\s+/).map((word, i, arr) => (
-              <span key={i} aria-hidden className="bv-word" style={{ animationDelay: `${720 + i * 70}ms` }}>
-                {word}
-                {i < arr.length - 1 ? ' ' : ''}
+          </h1>
+          <span aria-hidden className="bv-welcome-rule" style={{ animationDelay: '620ms' }} />
+
+          <p
+            className="bv-welcome-accent mt-3 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 font-mono text-[10px] font-semibold uppercase tracking-[0.2em]"
+            aria-label={t.common.tagline}
+          >
+            {taglineWords.map((word, i) => (
+              <span key={word + i} aria-hidden className="inline-flex items-center gap-x-1.5">
+                <span className="bv-welcome-tagline-word" style={{ animationDelay: `${760 + i * 110}ms` }}>{word}</span>
+                {i < taglineWords.length - 1 && (
+                  <span className="bv-welcome-tagline-dot text-brand-400" style={{ animationDelay: `${820 + i * 110}ms` }}>·</span>
+                )}
               </span>
             ))}
           </p>
-        </div>
 
-        <div className="relative flex-1" />
+          <p
+            className="bv-welcome-muted bv-welcome-up mt-3 max-w-[30ch] text-[15px] leading-relaxed"
+            style={{ animationDelay: '1500ms' }}
+          >
+            {t.welcome.slogan}
+          </p>
 
-        <section className="bv-rise relative bg-white rounded-t-[2rem] px-6 pt-7 pb-[calc(env(safe-area-inset-bottom)+24px)] shadow-[0_-18px_45px_rgba(6,63,39,0.35)]" style={{ animationDelay: '400ms' }}>
-          <div key={idx} className="bv-rise text-center">
-            <span className="mx-auto w-14 h-14 rounded-2xl bg-brand-700 text-white flex items-center justify-center shadow-lg shadow-brand-700/30">
-              {slides[idx].icon}
+          <div className="bv-welcome-up mt-6 flex w-full max-w-xs flex-col gap-2.5" style={{ animationDelay: '1700ms' }}>
+            <button
+              onClick={() => finish('/feed')}
+              disabled={leaving}
+              className="bv-welcome-cta group inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand-600 py-3.5 font-display text-[15px] font-bold text-white shadow-lg shadow-brand-600/25 transition duration-200 hover:-translate-y-0.5 hover:bg-brand-700 active:scale-[0.98] disabled:opacity-70"
+            >
+              {t.welcome.start} <PiArrowRight size={15} aria-hidden className="transition-transform duration-300 group-hover:translate-x-0.5" />
+            </button>
+            <button
+              onClick={() => finish('/auth?mode=signup')}
+              disabled={leaving}
+              className="bv-welcome-ghost inline-flex w-full items-center justify-center rounded-full py-3.5 font-display text-[15px] font-bold transition duration-200 hover:-translate-y-0.5 active:scale-[0.98] disabled:opacity-70"
+            >
+              {t.welcome.signup}
+            </button>
+          </div>
+        </section>
+
+        <section
+          className="bv-welcome-card bv-welcome-up relative rounded-[1.75rem] p-4"
+          style={{ animationDelay: '1900ms' }}
+          aria-live="polite"
+        >
+          <span key={`progress-${idx}`} aria-hidden className="bv-welcome-progress" />
+          <div key={`slide-${idx}`} className="bv-welcome-card-in flex items-start gap-4 text-left">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center text-brand-700">
+              <span className="bv-welcome-eco-icon">{slides[idx].icon}</span>
             </span>
-            <h1 className="font-display font-extrabold tracking-tight text-[1.55rem] leading-tight text-brand-950 mt-4 text-balance">
-              {slides[idx].title}
-            </h1>
-            <p className="text-[15px] leading-relaxed text-muted mt-2 max-w-[38ch] mx-auto">{slides[idx].text}</p>
+            <div>
+              <h2 className="font-display text-[15px] font-extrabold leading-snug tracking-tight">{slides[idx].title}</h2>
+              <p className="bv-welcome-muted mt-1 text-[13px] leading-relaxed">{slides[idx].text}</p>
+            </div>
           </div>
 
-          <div className="flex items-center justify-center gap-1.5 mt-6" aria-hidden>
+          <div className="mt-4 flex items-center justify-center gap-1.5">
             {slides.map((_, i) => (
-              <span
+              <button
                 key={i}
-                className={`h-2 rounded-full transition-all duration-500 ${i === idx ? 'w-7 bg-brand-600' : 'w-2 bg-neutral-300'}`}
+                type="button"
+                onClick={() => setIdx(i)}
+                aria-label={`${i + 1} / ${slides.length}`}
+                aria-current={i === idx ? 'true' : undefined}
+                className={`bv-welcome-dot ${i === idx ? 'is-active' : ''}`}
               />
             ))}
           </div>
-
-          <button
-            onClick={() => (last ? finish('/feed') : setIdx(idx + 1))}
-            className="mt-6 w-full inline-flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 text-white font-display font-bold rounded-full py-3.5 shadow-lg shadow-brand-700/25 transition active:scale-[0.98]"
-          >
-            {last ? t.welcome.start : t.welcome.next} <PiArrowRight size={14} aria-hidden />
-          </button>
-          <button onClick={() => finish('/auth')} className="mt-3 w-full text-center font-semibold text-brand-800 text-sm py-1.5 hover:underline">
-            {t.welcome.login}
-          </button>
-          <p className="bv-rise text-center font-mono text-[10px] uppercase tracking-[0.18em] text-muted mt-2" style={{ animationDelay: '1000ms' }}>
-            {t.welcome.slogan}
-          </p>
         </section>
       </div>
     </main>

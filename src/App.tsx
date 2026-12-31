@@ -18,6 +18,7 @@ import MessagesPage, { ConversationPage } from './pages/MessagesPage';
 import NotificationsPage from './pages/NotificationsPage';
 import ProjectsPage from './pages/ProjectsPage';
 import SettingsPage from './pages/SettingsPage';
+import AdminPage from './pages/AdminPage';
 
 function RootGate() {
   let seen = false;
@@ -35,9 +36,9 @@ export default function App() {
   const hideFooter = pathname.startsWith('/messages') || pathname === '/new';
 
   return (
-    <div className="min-h-dvh flex flex-col">
+    <div className="min-h-dvh flex flex-col" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
       {!bare && <Header />}
-      {bare && <ThemeToggle className="fixed top-3 right-3 z-50 shadow-[0_8px_24px_rgba(7,91,54,0.25)]" />}
+      {bare && <ThemeToggle className="fixed top-[calc(env(safe-area-inset-top)+12px)] right-3 z-50 shadow-[0_8px_24px_rgba(7,91,54,0.25)]" />}
       <div className="flex-1">
         <Routes>
           <Route path="/" element={<RootGate />} />
@@ -57,6 +58,7 @@ export default function App() {
           <Route path="/notifications" element={<NotificationsPage />} />
           <Route path="/projects" element={<ProjectsPage />} />
           <Route path="/settings" element={<SettingsPage />} />
+          <Route path="/admin" element={<AdminPage />} />
           <Route path="*" element={<Navigate to="/feed" replace />} />
         </Routes>
       </div>

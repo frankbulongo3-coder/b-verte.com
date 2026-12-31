@@ -19,7 +19,7 @@ export default function ThemeToggle({ className = '' }: { className?: string }) 
       aria-pressed={isDark}
       aria-label={label}
       title={label}
-      className={`relative w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-full bg-brand-50 ring-1 ring-brand-600/15 text-brand-800 flex items-center justify-center hover:bg-brand-100 transition active:scale-90 ${className}`}
+      className={`w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-full bg-brand-50 ring-1 ring-brand-600/15 text-brand-800 flex items-center justify-center hover:bg-brand-100 transition active:scale-90 ${className}`}
     >
       <span key={isDark ? 'sun' : 'moon'} className="bv-pop flex items-center justify-center" aria-hidden>
         {isDark ? (

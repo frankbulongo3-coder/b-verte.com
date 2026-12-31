@@ -4,6 +4,7 @@ import {
   PiArrowLeft, PiBell, PiCaretRight, PiInfo, PiGear, PiGlobe, PiLock, PiMoon, PiPalette, PiSignOut, PiShieldCheck, PiSun, PiUser, PiUserMinus, PiQuestion,
 } from 'react-icons/pi';
 import Avatar from '../components/Avatar';
+import FlaticonIcon from '../components/FlaticonIcon';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../lib/theme';
 import { guestProfile } from '../lib/api';
@@ -26,7 +27,7 @@ const TOGGLES: ToggleRow[] = [
 
 export default function SettingsPage() {
   const { t, lang, setLang } = useLang();
-  const { user, signOut } = useAuth();
+  const { user, isAdmin, signOut } = useAuth();
   const { isDark, toggle: toggleTheme } = useTheme();
   const navigate = useNavigate();
   const [state, setState] = useState<Record<string, boolean>>(() =>
@@ -83,7 +84,7 @@ export default function SettingsPage() {
       {/* Même animation que le profil : en glissant, la photo se déplace en haut à droite */}
       <div
         aria-hidden
-        className="fixed top-[76px] z-40 pointer-events-none transition-opacity duration-150"
+        className="fixed top-[calc(env(safe-area-inset-top)+76px)] z-40 pointer-events-none transition-opacity duration-150"
         style={{
           right: 'max(0.75rem, calc((100vw - 42rem) / 2 + 0.75rem))',
           opacity: progress,
@@ -123,6 +124,22 @@ export default function SettingsPage() {
           </Link>
         )}
       </section>
+
+      {isAdmin && (
+        <Link
+          to="/admin"
+          className="bg-white rounded-[1.3rem] ring-1 ring-line px-4 py-3.5 flex items-center gap-3 hover:ring-brand-600/30 transition"
+        >
+          <span className="w-9 h-9 rounded-xl bg-brand-50 ring-1 ring-brand-600/10 text-brand-700 flex items-center justify-center shrink-0">
+            <FlaticonIcon name="shield" size={18} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold text-[14px] leading-tight">{t.admin.title}</span>
+            <span className="block text-[12px] text-muted mt-0.5 leading-snug">{t.admin.openDesc}</span>
+          </span>
+          <PiCaretRight size={11} className="text-neutral-300 shrink-0" aria-hidden />
+        </Link>
+      )}
 
       <section className="bg-white rounded-[1.3rem] ring-1 ring-line divide-y divide-line overflow-hidden">
         <Row icon={<PiUser size={15} aria-hidden />} label={t.settings.personal} desc={t.settings.personalDesc} />

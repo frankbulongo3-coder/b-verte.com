@@ -21,7 +21,7 @@ export default function Header() {
     : guestProfile;
 
   return (
-    <header className="sticky top-0 z-40 bg-white/85 backdrop-blur-xl border-b border-line">
+    <header className="sticky top-[env(safe-area-inset-top)] z-40 bg-white/85 backdrop-blur-xl border-b border-line">
       <div className="max-w-xl lg:max-w-6xl mx-auto px-4 h-16 flex items-center gap-2">
         <Link to="/feed" aria-label={`BVERTE, ${t.nav.home}`} className="flex items-center mr-auto lg:mr-2 active:scale-95 transition">
           <img src="/logo.svg" alt="BVERTE" className="w-10 h-10 rounded-xl shadow-sm shadow-brand-700/20" />
@@ -50,6 +50,10 @@ export default function Header() {
           <Link to="/notifications" aria-label={t.common.notifications} className="relative w-10 h-10 rounded-full bg-brand-50 ring-1 ring-brand-600/10 text-brand-800 flex items-center justify-center hover:bg-brand-100 transition active:scale-95">
             <PiBell size={16} aria-hidden />
             <span className="absolute top-1.5 right-2 w-2.5 h-2.5 rounded-full bg-red-500 ring-2 ring-white" aria-hidden />
+          </Link>
+          <Link to="/messages" aria-label={t.nav.messages} className="relative w-10 h-10 rounded-full bg-brand-50 ring-1 ring-brand-600/10 text-brand-800 flex items-center justify-center hover:bg-brand-100 transition active:scale-95">
+            <PiChats size={16} aria-hidden />
+            <span className="absolute top-0.5 right-1.5 min-w-[16px] h-4 px-0.5 rounded-full bg-red-500 text-white text-[9px] font-bold flex items-center justify-center ring-2 ring-white/80" aria-hidden>2</span>
           </Link>
           <Link to={profileTo} aria-label={t.common.myProfile} className="rounded-full ring-2 ring-brand-600/15 shrink-0 active:scale-95 transition">
             <Avatar profile={me} size={38} />

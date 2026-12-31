@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  PiChartLine, PiChartBar, PiHash, PiHeartFill, PiImage, PiLeaf, PiNewspaper, PiPlus, PiWarning, PiUsers, PiVideoCamera,
+  PiChartBar, PiHash, PiHeartFill, PiImage, PiLeaf, PiNewspaper, PiPlus, PiWarning, PiUsers, PiVideoCamera,
 } from 'react-icons/pi';
 import PostCard from '../components/PostCard';
 import Avatar from '../components/Avatar';
@@ -43,41 +43,6 @@ function AnimatedNumber({ value, locale, delay = 0 }: { value: number; locale: s
     };
   }, [value, delay]);
   return <>{n.toLocaleString(locale)}</>;
-}
-
-function monthKey(d: Date) {
-  return `${d.getFullYear()}-${d.getMonth()}`;
-}
-
-function ActivityChart({ months, maxMonth, title, subtitle, aria }: { months: { label: string; count: number }[]; maxMonth: number; title: string; subtitle: string; aria: string }) {
-  return (
-    <section
-      className="bg-white rounded-[1.4rem] ring-1 ring-line shadow-[0_1px_2px_rgba(23,37,29,0.05)] px-5 py-4"
-      aria-label={aria}
-    >
-      <div className="flex items-start gap-3">
-        <span className="w-9 h-9 rounded-xl bg-brand-50 ring-1 ring-brand-600/15 text-brand-700 flex items-center justify-center shrink-0">
-          <PiChartLine size={16} aria-hidden />
-        </span>
-        <div>
-          <h2 className="font-display font-bold tracking-tight text-[15px] leading-tight">{title}</h2>
-          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted mt-0.5">{subtitle}</p>
-        </div>
-      </div>
-      <div className="flex items-end gap-2.5 h-28 mt-4 px-1" role="img" aria-label={months.map((m) => `${m.label} : ${m.count}`).join(', ')}>
-        {months.map((m) => (
-          <div key={m.label} className="flex-1 flex flex-col items-center justify-end gap-1.5 h-full">
-            <span className="font-mono text-[10px] font-semibold text-neutral-500">{m.count || ''}</span>
-            <div
-              className="w-full max-w-[30px] rounded-t-lg bg-gradient-to-t from-brand-800 to-brand-400 transition-all duration-700"
-              style={{ height: `${Math.max(6, (m.count / maxMonth) * 100)}%` }}
-            />
-            <span className="font-mono text-[10px] uppercase tracking-wider text-muted">{m.label}</span>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
 }
 
 export default function FeedPage() {
@@ -123,20 +88,6 @@ export default function FeedPage() {
     }
     return [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6);
   }, [posts]);
-
-  const months = useMemo(() => {
-    const list = posts ?? [];
-    const now = new Date();
-    return Array.from({ length: 6 }, (_, i) => {
-      const d = new Date(now.getFullYear(), now.getMonth() - (5 - i), 1);
-      const key = monthKey(d);
-      return {
-        label: d.toLocaleDateString(locale, { month: 'short' }).replace('.', ''),
-        count: list.filter((p) => monthKey(new Date(p.created_at)) === key).length,
-      };
-    });
-  }, [posts, locale]);
-  const maxMonth = Math.max(1, ...months.map((m) => m.count));
 
   const visible = useMemo(() => {
     if (!posts) return null;
@@ -260,13 +211,6 @@ export default function FeedPage() {
             ))}
           </div>
 
-          {/* Activity chart (mobile/tablet placement) */}
-          {posts && posts.length > 0 && (
-            <div className="lg:hidden">
-              <ActivityChart months={months} maxMonth={maxMonth} title={t.feed.activityTitle} subtitle={t.feed.activitySub} aria={t.feed.activityAria} />
-            </div>
-          )}
-
           {/* ------- Feed heading + hashtag filter ------- */}
           <div id="fil" className="scroll-mt-24 pt-1">
             <div className="flex items-baseline justify-between px-1">
@@ -348,8 +292,6 @@ export default function FeedPage() {
 
         {/* ------- Desktop right sidebar ------- */}
         <aside className="hidden lg:block space-y-4 sticky top-24">
-          {posts && posts.length > 0 && <ActivityChart months={months} maxMonth={maxMonth} title={t.feed.activityTitle} subtitle={t.feed.activitySub} aria={t.feed.activityAria} />}
-
           <section className="bg-white rounded-[1.4rem] ring-1 ring-line shadow-[0_1px_2px_rgba(23,37,29,0.05)] px-5 py-4">
             <h3 className="font-display font-bold tracking-tight text-[15px] flex items-center gap-2">
               <PiHash size={14} className="text-brand-600" aria-hidden /> {t.feed.trends}

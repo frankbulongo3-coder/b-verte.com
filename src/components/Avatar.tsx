@@ -4,7 +4,15 @@ import { mediaUrl } from '../lib/supabase';
 import type { Profile } from '../lib/types';
 import { useLang } from '../lib/i18n';
 
-export default function Avatar({ profile, size = 40 }: { profile: Profile; size?: number }) {
+export default function Avatar({
+  profile,
+  size = 40,
+  showVerified = true,
+}: {
+  profile: Profile;
+  size?: number;
+  showVerified?: boolean;
+}) {
   const { t } = useLang();
   const [broken, setBroken] = useState(false);
   const src = mediaUrl(profile.avatar_path);
@@ -31,7 +39,7 @@ export default function Avatar({ profile, size = 40 }: { profile: Profile; size?
           {initial}
         </span>
       )}
-      {profile.verified && (
+      {showVerified && profile.verified && (
         <PiCheckCircle
           size={Math.max(12, Math.round(size * 0.36))}
           className="absolute -bottom-0.5 -right-0.5 text-brand-600 bg-white rounded-full"

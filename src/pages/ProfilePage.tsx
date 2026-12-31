@@ -112,7 +112,7 @@ export default function ProfilePage() {
       {/* Scroll-linked mini profile picture, animates in at the top-right as you scroll */}
       <div
         aria-hidden
-        className="fixed top-[76px] z-40 pointer-events-none transition-opacity duration-150"
+        className="fixed top-[calc(env(safe-area-inset-top)+76px)] z-40 pointer-events-none transition-opacity duration-150"
         style={{
           right: 'max(1rem, calc((100vw - 48rem) / 2 + 1rem))',
           opacity: progress,

@@ -19,10 +19,16 @@ export default function InstallPrompt() {
       e.preventDefault();
       setDeferred(e as BeforeInstallPromptEvent);
     };
+    const installed = () => {
+      try { localStorage.setItem('bv-install-dismissed', '1'); } catch { /* ignore */ }
+      setDismissed(true);
+    };
     window.addEventListener('beforeinstallprompt', handler);
+    window.addEventListener('appinstalled', installed);
     const t = setTimeout(() => setShowFallback(true), 4000);
     return () => {
       window.removeEventListener('beforeinstallprompt', handler);
+      window.removeEventListener('appinstalled', installed);
       clearTimeout(t);
     };
   }, []);
@@ -46,8 +52,8 @@ export default function InstallPrompt() {
   };
 
   return (
-    <div className="fixed bottom-24 inset-x-4 z-50 max-w-xl mx-auto">
-      <div className="bg-green-800 text-white rounded-2xl shadow-lg px-4 py-3 flex items-center gap-3">
+    <div className="bv-drop fixed inset-x-0 top-0 z-[60] flex justify-center px-3 pt-[calc(env(safe-area-inset-top)+10px)] pointer-events-none" style={{ animationDelay: '600ms' }}>
+      <div className="pointer-events-auto w-full max-w-xl bg-green-800 text-white rounded-2xl shadow-[0_16px_40px_-12px_rgba(6,63,39,0.55)] px-4 py-3 flex items-center gap-3">
         <img src="/logo.svg" alt="" className="w-10 h-10 rounded-xl shrink-0" />
         <div className="flex-1 min-w-0">
           <p className="font-semibold text-sm">{t.install.title}</p>

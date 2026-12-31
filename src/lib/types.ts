@@ -6,6 +6,7 @@ export interface Profile {
   created_at: string;
   username?: string;
   verified?: boolean;
+  is_admin?: boolean;
   location?: string;
   organization?: string;
   occupation?: string;
@@ -22,6 +23,7 @@ export interface Post {
   author: Profile;
   like_count: number;
   liked_by_me: boolean;
+  hidden?: boolean;
 }
 
 /** French relative time, mirroring the live feed ("il y a 3 mois"). */

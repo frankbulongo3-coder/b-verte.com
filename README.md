@@ -29,7 +29,7 @@ Club RFI Beni/Bukavu/Kinshasa, Fondation Save Life, anti-plastic campaigns.
 
 ## Complete app experience
 
-Mobile-first social app (5-tab floating glass bottom nav: Accueil · Communautés · ＋ · Messages · Profil):
+Mobile-first social app (4-tab floating glass bottom nav: Accueil · Communautés · ＋ · Profil; Messages lives in the top header):
 
 | Route | Screen |
 |---|---|
@@ -46,7 +46,7 @@ Mobile-first social app (5-tab floating glass bottom nav: Accueil · Communauté
 | `/notifications` | Notification center (grouped, mark-all-read) |
 | `/projects` | Projects & events |
 | `/settings` | Settings & privacy (toggles persisted locally) |
-| `/auth` | Login / register (interests) / forgot password + social buttons |
+| `/auth` | Manual login / register (interests) / forgot password + Gmail login/signup |
 
 Day/night mode: sun/moon switch icon in the header (also on splash/auth and in Paramètres → Mode nuit), persisted in `bv-theme`, defaults to the OS preference.
 
@@ -77,6 +77,76 @@ the generated images in `public/demo/`; see `supabase/seed.sql`).
 Auth note: email autoconfirm is **on** for this clone project so signup works
 without SMTP — turn it off and configure SMTP before any production use.
 
+## Google / Gmail login
+
+The auth screen offers **Se connecter avec Gmail** on the login tab and
+**S’inscrire avec Gmail** on the signup tab (OAuth via Supabase,
+`signInWithOAuth({ provider: 'google' })`, with the Google account chooser
+forced). To enable it:
+
+1. Google Cloud Console → APIs & Services → Credentials → OAuth client ID
+   (Web application). Add the authorized redirect URI
+   `https://vcjhcotikzercjfntiur.supabase.co/auth/v1/callback`.
+2. Supabase dashboard → Authentication → Providers → Google: enable it and
+   paste the Client ID and Client Secret.
+3. Supabase dashboard → Authentication → URL Configuration: set the Site URL
+   and add Redirect URLs for `https://b-verte.com/**` and
+   `http://localhost:5173/**` (or your other deployment origins).
+
+After a successful Google sign-in the user is sent back to `/feed` (or the
+original `?from=` destination) and a profile is created automatically by the
+existing signup trigger.
+
+### Google login inside the Android app
+
+The native shell opens Google sign-in in Chrome Custom Tabs via
+`@capacitor/browser` and returns to the app through the deep link
+`bverte://login`. In the Supabase dashboard → Authentication → URL
+Configuration, add `bverte://login` to the Redirect URLs. No extra Google
+Cloud redirect URI is needed: Supabase still receives the Google callback and
+then redirects to the app.
+
+## DRC map
+
+The publisher (`/new`) has a **Choisir sur la carte** button that opens a
+Leaflet map centred on the Democratic Republic of the Congo, with major cities
+and provincial capitals (Beni, Bukavu, Goma, Kinshasa, Lubumbashi, …). Tapping
+a city fills the location field as `Ville, Province`.
+
+Map tiles are loaded from OpenStreetMap (attribution appears on the map) and
+therefore need an internet connection; the city markers still appear if tiles
+cannot load. The map data is in `src/lib/drc.ts` and the component is
+`src/components/DrcMap.tsx`.
+
+## Admin / moderation panel
+
+`/admin` (also reachable from the header shield icon and Paramètres when you
+are an admin) lets administrators:
+
+- see overview counts (posts, members, likes, hidden posts);
+- search, hide/show or delete publications;
+- verify/unverify members and grant/revoke the admin role.
+
+Apply `supabase/migrations/0002_admin.sql` in the Supabase SQL editor first.
+It adds `profiles.is_admin`, `profiles.verified` and `posts.hidden`, the admin
+RLS policies, and guards that stop non-admins from changing those flags.
+Then promote the first administrator:
+
+```sql
+update public.profiles
+set is_admin = true
+where id = (select id from auth.users where email = 'you@example.com');
+```
+
+Access is enforced by Supabase RLS; `VITE_ADMIN_EMAILS` (optional,
+comma-separated) only makes the panel visible for those accounts before their
+profile flag is set. Without Supabase env vars the panel runs in local demo
+mode with the built-in demo content.
+
+The admin panel has its own warm editorial look and uses Flaticon icons
+(licensed under the Flaticon Free License). The required credits are in
+[`CREDITS.md`](CREDITS.md) and at `/flaticon-credits.html` in the app.
+
 ## Deviations from the live site (deliberate)
 
 - **Fully open, no account needed**: browsing, liking and publishing all work
@@ -92,3 +162,51 @@ without SMTP — turn it off and configure SMTP before any production use.
 
 `npm run build` → deploy `dist/` anywhere static (Vercel/Netlify/GitHub
 Pages), set `VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY` at build time.
+
+## Android app / APK
+
+The project includes a Capacitor 7 Android shell (`android/`) with the
+official App, Browser (Google login), Splash Screen, Status Bar and Keyboard
+plugins, app icons and splash screens.
+
+Requirements: **JDK 21** and the Android SDK (set `ANDROID_HOME`, or let the
+build script find `%LOCALAPPDATA%\\Android\\Sdk`). Android Studio is optional.
+
+```bash
+npm install
+npx cap sync android
+```
+
+One-command debug APK (Windows, macOS or Linux):
+
+```bash
+npm run android:apk
+```
+
+The script finds JDK 21, builds the web app, syncs Capacitor and runs Gradle.
+The APK is written to:
+
+`android/app/build/outputs/apk/debug/app-debug.apk`
+
+To open the project in Android Studio instead:
+
+```bash
+npm run android:build   # build web + cap sync
+npm run cap:open        # opens Android Studio
+```
+
+Notes:
+
+- **Stop the `npm run dev` server while running `npm run android:apk`** so
+  Vite does not hold Windows file handles in the copied Android assets.
+- Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in `.env.local` before
+  building if the APK should use the real backend and Google login. Without
+  them the APK runs in demo mode.
+- Google login needs `bverte://login` in Supabase redirect URLs (see above).
+- The generated APK is a **debug** build, installable on a phone with
+  "Install unknown apps" enabled. For a Play Store/release build, create a
+  keystore and configure `android/app/build.gradle` signing.
+- The app icon and splash screen sources are in `assets/`
+  (`icon-only.png`, `icon-foreground.png`, `icon-background.png`, `splash.png`,
+  `splash-dark.png`). After changing them, run `npm run android:assets`, then
+  rebuild the APK.
