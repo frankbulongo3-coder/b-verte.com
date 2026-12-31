@@ -212,42 +212,6 @@ export default function FeedPage() {
             ))}
           </div>
 
-          {/* ------- Feed heading + hashtag filter ------- */}
-          <div id="fil" className="scroll-mt-24 pt-1">
-            <div className="flex items-baseline justify-between px-1">
-              <h2 className="font-display font-extrabold tracking-tight text-xl text-brand-950">{t.feed.feedTitle}</h2>
-              <span className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-muted">
-                {visible ? (visible.length > 1 ? t.feed.postsMany.replace('{n}', String(visible.length)) : t.feed.postsOne.replace('{n}', String(visible.length))) : ''}
-              </span>
-            </div>
-            {topTags.length > 0 && (
-              <div className="flex gap-2 overflow-x-auto no-scrollbar px-1 pt-3 pb-1 -mx-1" aria-label={t.feed.hashtagFilterAria}>
-                <button
-                  onClick={() => setTag(null)}
-                  aria-pressed={tag === null}
-                  className={`shrink-0 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition active:scale-95 ${
-                    tag === null ? 'bg-brand-700 text-white shadow-sm' : 'bg-white text-neutral-600 ring-1 ring-line hover:text-brand-800'
-                  }`}
-                >
-                  {t.feed.allTags} <span className="font-mono text-[10px] opacity-75">{posts?.length ?? 0}</span>
-                </button>
-                {topTags.map(([tagName, cnt]) => (
-                  <button
-                    key={tagName}
-                    onClick={() => setTag(tag === tagName ? null : tagName)}
-                    aria-pressed={tag === tagName}
-                    className={`shrink-0 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition active:scale-95 ${
-                      tag === tagName ? 'bg-brand-700 text-white shadow-sm' : 'bg-white text-neutral-600 ring-1 ring-line hover:text-brand-800'
-                    }`}
-                  >
-                    <PiHash size={10} aria-hidden /> {tagName.slice(1)}
-                    <span className="font-mono text-[10px] opacity-75">{cnt}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-
           {error && (
             <p className="bg-red-50 border border-red-200 text-red-700 rounded-2xl px-4 py-3 text-sm">
               {t.feed.loadError} ({error})
