@@ -373,9 +373,9 @@ export default function FeedPage() {
               {communities.slice(0, 3).map((c) => (
                 <li key={c.id} className="flex items-center gap-3">
                   <span className="w-10 h-10 rounded-2xl bg-brand-700 text-white font-display font-extrabold flex items-center justify-center shrink-0">{c.name[0]}</span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-semibold text-[14px] truncate">{c.name}</span>
-                    <span className="block font-mono text-[10px] uppercase tracking-wider text-muted">{c.members} {t.feed.members}</span>
+                  <span className="min-w-0 flex-1 truncate text-[14px] leading-snug">
+                    <strong className="font-display font-bold tracking-tight">{c.name}</strong>{' '}
+                    <span className="font-mono text-[10px] uppercase tracking-wider text-muted">· {c.members} {t.feed.members}</span>
                   </span>
                   <Link to={`/community/${c.id}`} className="text-[12px] font-bold text-brand-700 hover:underline shrink-0">{t.feed.view}</Link>
                 </li>

@@ -107,29 +107,20 @@ export default function CommunitiesPage() {
           {t.communities.empty}
         </p>
       ) : (
-        <div className="grid sm:grid-cols-2 gap-4">
+        <div className="space-y-2">
           {list.map((c) => (
-            <article key={c.id} className="bg-white rounded-[1.4rem] ring-1 ring-line overflow-hidden shadow-[0_1px_2px_rgba(23,37,29,0.05)] hover:ring-brand-600/25 transition">
-              <Link to={`/community/${c.id}`} className="block relative">
-                <img src={c.cover} alt="" className="h-28 w-full object-cover" loading="lazy" />
-                <span className="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1 bg-white/90 backdrop-blur rounded-full px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-brand-800">
-                  <PiUsers size={10} aria-hidden /> {c.members} {t.communities.members}
+            <article key={c.id} className="bg-white rounded-2xl ring-1 ring-line px-3.5 py-2.5 shadow-[0_1px_2px_rgba(23,37,29,0.05)] flex items-center gap-3 hover:ring-brand-600/25 transition">
+              <Link to={`/community/${c.id}`} className="shrink-0">
+                <img src={c.cover} alt="" className="w-12 h-12 rounded-xl object-cover bg-brand-50" loading="lazy" />
+              </Link>
+              <Link to={`/community/${c.id}`} className="min-w-0 flex-1 group">
+                <span className="block truncate text-[14px] leading-snug">
+                  <strong className="font-display font-bold tracking-tight group-hover:text-brand-800">{c.name}</strong>
+                  {c.verified && <PiCheckCircle size={13} className="text-brand-600 align-[-2px] ml-1" aria-label={t.common.verifiedCommunity} />}{' '}
+                  <span className="text-muted text-[12px]">· {c.members} {t.communities.members} · {catLabel(c.category, lang)}</span>
                 </span>
               </Link>
-              <div className="px-4 py-3.5">
-                <div className="flex items-start gap-2">
-                  <span className="w-10 h-10 rounded-2xl bg-brand-700 text-white font-display font-extrabold flex items-center justify-center shrink-0">{c.name[0]}</span>
-                  <div className="min-w-0 flex-1">
-                    <Link to={`/community/${c.id}`} className="font-display font-bold tracking-tight flex items-center gap-1.5 hover:text-brand-800">
-                      <span className="truncate">{c.name}</span>
-                      {c.verified && <PiCheckCircle size={13} className="text-brand-600 shrink-0" aria-label={t.common.verifiedCommunity} />}
-                    </Link>
-                    <p className="text-[13px] text-muted truncate">{c.description}</p>
-                    <p className="font-mono text-[10px] uppercase tracking-wider text-brand-700 mt-1">{catLabel(c.category, lang)}</p>
-                  </div>
-                  <JoinButton community={c} joined={joined} toggle={toggle} />
-                </div>
-              </div>
+              <JoinButton community={c} joined={joined} toggle={toggle} />
             </article>
           ))}
         </div>

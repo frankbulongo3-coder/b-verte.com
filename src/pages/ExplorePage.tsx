@@ -143,14 +143,15 @@ export default function ExplorePage() {
             </h2>
             <Link to="/communities" className="text-[13px] font-bold text-brand-700 hover:underline">{t.explore.seeAll}</Link>
           </div>
-          <div className="grid sm:grid-cols-2 gap-3 mt-3">
+          <div className="mt-3 space-y-2">
             {foundCommunities.slice(0, 4).map((c) => (
-              <Link key={c.id} to={`/community/${c.id}`} className="bg-white rounded-[1.2rem] ring-1 ring-line overflow-hidden hover:ring-brand-600/25 transition group">
-                <img src={c.cover} alt="" className="h-24 w-full object-cover" loading="lazy" />
-                <div className="px-4 py-3">
-                  <p className="font-display font-bold tracking-tight truncate group-hover:text-brand-800">{c.name}</p>
-                  <p className="font-mono text-[10px] uppercase tracking-wider text-muted mt-0.5">{c.members} {t.feed.members} · {catLabel(c.category, lang)}</p>
-                </div>
+              <Link key={c.id} to={`/community/${c.id}`} className="flex items-center gap-3 bg-white rounded-2xl ring-1 ring-line px-3.5 py-2.5 hover:ring-brand-600/25 transition group">
+                <img src={c.cover} alt="" className="w-12 h-12 rounded-xl object-cover bg-brand-50 shrink-0" loading="lazy" />
+                <span className="min-w-0 flex-1 truncate text-[14px] leading-snug">
+                  <strong className="font-display font-bold tracking-tight group-hover:text-brand-800">{c.name}</strong>{' '}
+                  <span className="font-mono text-[10px] uppercase tracking-wider text-muted">· {c.members} {t.feed.members} · {catLabel(c.category, lang)}</span>
+                </span>
+                <PiArrowRight size={12} className="text-muted shrink-0" aria-hidden />
               </Link>
             ))}
           </div>
