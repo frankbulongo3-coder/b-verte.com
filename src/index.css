@@ -346,6 +346,24 @@ body {
 }
 .bv-welcome.is-leaving { animation: bv-welcome-leave 0.28s cubic-bezier(0.4, 0, 0.2, 1) both; pointer-events: none; }
 
+/* Looping "Votre story" ring */
+@keyframes bv-story-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes bv-story-plus {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.12); }
+}
+.bv-story-ring {
+  transform-origin: center;
+  animation: bv-story-spin 9s linear infinite;
+  will-change: transform;
+}
+.bv-story-plus {
+  animation: bv-story-plus 3.6s ease-in-out infinite;
+  will-change: transform;
+}
+
 /* PWA install suggestion drops down from the top edge */
 @keyframes bv-drop {
   from { opacity: 0; transform: translateY(-115%); }
@@ -568,6 +586,7 @@ body {
   .bv-welcome-progress { display: none; }
   .bv-welcome-leaf { display: none; }
   .bv-welcome-wind { display: none; }
+  .bv-story-ring, .bv-story-plus { animation: none; }
   .bv-drop { animation: none; }
   html { scroll-behavior: auto; }
 }

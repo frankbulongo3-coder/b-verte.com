@@ -155,8 +155,9 @@ export default function FeedPage() {
           {/* ------- Stories ------- */}
           <section aria-label="Stories" className="flex gap-3 overflow-x-auto no-scrollbar px-1 pb-1 -mx-1">
             <Link to="/new" className="flex flex-col items-center gap-1.5 shrink-0 w-16 group">
-              <span className="w-14 h-14 rounded-full border-2 border-dashed border-brand-600/40 bg-brand-50 flex items-center justify-center text-brand-700 group-hover:bg-brand-100 transition">
-                <PiPlus size={18} aria-hidden />
+              <span className="relative w-14 h-14 rounded-full bg-brand-50 flex items-center justify-center text-brand-700 group-hover:bg-brand-100 transition">
+                <span aria-hidden className="bv-story-ring absolute inset-0 rounded-full border-2 border-dashed border-brand-600/40" />
+                <PiPlus size={18} aria-hidden className="bv-story-plus relative" />
               </span>
               <span className="text-[11px] font-semibold text-neutral-600 text-center leading-tight">{t.feed.yourStory}</span>
             </Link>
