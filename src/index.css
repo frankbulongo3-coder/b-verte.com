@@ -145,10 +145,27 @@ body {
 }
 @keyframes bv-welcome-fall {
   0% { transform: translate3d(0, -12vh, 0) rotate(-18deg); opacity: 0; }
-  10% { opacity: 0.45; }
-  50% { transform: translate3d(18px, 52vh, 0) rotate(12deg); opacity: 0.4; }
-  90% { opacity: 0.35; }
+  10% { opacity: 0.65; }
+  50% { transform: translate3d(18px, 52vh, 0) rotate(12deg); opacity: 0.6; }
+  90% { opacity: 0.5; }
   100% { transform: translate3d(-8px, 112vh, 0) rotate(28deg); opacity: 0; }
+}
+@keyframes bv-welcome-fall-b {
+  0% { transform: translate3d(0, -12vh, 0) rotate(22deg); opacity: 0; }
+  10% { opacity: 0.6; }
+  50% { transform: translate3d(-26px, 50vh, 0) rotate(-14deg); opacity: 0.58; }
+  90% { opacity: 0.48; }
+  100% { transform: translate3d(14px, 112vh, 0) rotate(-30deg); opacity: 0; }
+}
+@keyframes bv-welcome-sky {
+  0% { transform: translate3d(-4%, -2%, 0) scale(1.06); }
+  50% { transform: translate3d(4%, 2%, 0) scale(1.12); }
+  100% { transform: translate3d(-4%, -2%, 0) scale(1.06); }
+}
+@keyframes bv-welcome-wind {
+  0% { transform: translate3d(-40vw, 0, 0) rotate(-4deg); }
+  50% { transform: translate3d(50vw, -2vh, 0) rotate(3deg); }
+  100% { transform: translate3d(140vw, 1vh, 0) rotate(-2deg); }
 }
 @keyframes bv-welcome-drift {
   0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.5; }
@@ -250,6 +267,53 @@ body {
   will-change: transform, opacity;
 }
 .bv-welcome-leaf { position: absolute; top: 0; animation: bv-welcome-fall 16s linear infinite; will-change: transform, opacity; }
+.bv-welcome-leaf-b { animation-name: bv-welcome-fall-b; }
+.bv-welcome-sky {
+  position: absolute;
+  inset: -18%;
+  background:
+    radial-gradient(50% 42% at 20% 22%, rgba(190, 231, 202, 0.6), transparent 68%),
+    radial-gradient(45% 38% at 82% 12%, rgba(250, 230, 171, 0.55), transparent 68%),
+    radial-gradient(55% 45% at 72% 88%, rgba(200, 231, 208, 0.4), transparent 70%),
+    linear-gradient(130deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0));
+  filter: blur(4px);
+  opacity: 0.75;
+  animation: bv-welcome-sky 24s ease-in-out infinite alternate;
+  will-change: transform;
+}
+.bv-welcome-wind {
+  position: absolute;
+  left: 0;
+  width: 44vw;
+  height: 18vh;
+  border-radius: 9999px;
+  filter: blur(34px);
+  opacity: 0.5;
+  animation: bv-welcome-wind 26s linear infinite;
+  will-change: transform;
+}
+.bv-welcome-wind-a {
+  top: 12%;
+  background: radial-gradient(ellipse at center, rgba(211, 239, 219, 0.8), rgba(211, 239, 219, 0) 70%);
+  animation-duration: 24s;
+  animation-delay: -8s;
+}
+.bv-welcome-wind-b {
+  top: 48%;
+  width: 52vw;
+  height: 14vh;
+  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0) 70%);
+  animation-duration: 30s;
+  animation-delay: -22s;
+}
+.bv-welcome-wind-c {
+  top: 74%;
+  width: 38vw;
+  height: 20vh;
+  background: radial-gradient(ellipse at center, rgba(247, 200, 67, 0.35), rgba(247, 200, 67, 0) 70%);
+  animation-duration: 26s;
+  animation-delay: -14s;
+}
 .bv-welcome-halo { opacity: 0; animation: bv-welcome-halo 3.2s cubic-bezier(0.22, 1, 0.36, 1) infinite; will-change: transform, opacity; }
 .bv-welcome-float { animation: bv-welcome-float 6.5s ease-in-out infinite; }
 .bv-welcome-logo { animation: bv-welcome-logo 1.05s cubic-bezier(0.16, 1, 0.3, 1) both; }
@@ -496,12 +560,14 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .bv-pop, .bv-rise, .bv-word { animation: none; }
   .bv-welcome-blob, .bv-welcome-leaf, .bv-welcome-halo, .bv-welcome-float,
+  .bv-welcome-sky, .bv-welcome-wind,
   .bv-welcome-up, .bv-welcome-letter, .bv-welcome-card-in, .bv-welcome-logo,
   .bv-welcome-tagline-word, .bv-welcome-tagline-dot, .bv-welcome-rule,
   .bv-welcome-cta, .bv-welcome-eco-icon, .bv-welcome.is-leaving { animation: none; }
   .bv-welcome-halo { opacity: 0.18; }
   .bv-welcome-progress { display: none; }
   .bv-welcome-leaf { display: none; }
+  .bv-welcome-wind { display: none; }
   .bv-drop { animation: none; }
   html { scroll-behavior: auto; }
 }

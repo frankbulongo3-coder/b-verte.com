@@ -49,15 +49,22 @@ export default function WelcomePage() {
 
   return (
     <main className={`bv-welcome relative min-h-screen overflow-hidden${leaving ? ' is-leaving' : ''}`}>
-      <div aria-hidden className="pointer-events-none absolute inset-0">
+      <div aria-hidden className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+        <span className="bv-welcome-sky" />
+        <span className="bv-welcome-wind bv-welcome-wind-a" />
+        <span className="bv-welcome-wind bv-welcome-wind-b" />
+        <span className="bv-welcome-wind bv-welcome-wind-c" />
         <span className="bv-welcome-blob -left-16 -top-12 h-60 w-60 bg-brand-400/20" />
         <span className="bv-welcome-blob -right-20 top-24 h-64 w-64 bg-solar-400/25" style={{ animationDelay: '-5s' }} />
         <span className="bv-welcome-blob -bottom-24 left-1/3 h-72 w-72 bg-brand-400/15" style={{ animationDelay: '-9s' }} />
-        <PiLeaf className="bv-welcome-leaf left-[5%] text-brand-400/35" size={30} style={{ animationDelay: '-2s', animationDuration: '17s' }} />
-        <PiLeaf className="bv-welcome-leaf left-[22%] text-solar-400/40" size={22} style={{ animationDelay: '-10s', animationDuration: '21s' }} />
-        <PiLeaf className="bv-welcome-leaf left-[48%] text-brand-400/25" size={26} style={{ animationDelay: '-6s', animationDuration: '19s' }} />
-        <PiLeaf className="bv-welcome-leaf left-[72%] text-brand-400/30" size={20} style={{ animationDelay: '-14s', animationDuration: '23s' }} />
-        <PiLeaf className="bv-welcome-leaf left-[88%] text-solar-400/35" size={24} style={{ animationDelay: '-8s', animationDuration: '18s' }} />
+        <PiLeaf className="bv-welcome-leaf left-[6%] text-brand-400/50" size={28} style={{ animationDelay: '-2s', animationDuration: '12s' }} />
+        <PiLeaf className="bv-welcome-leaf bv-welcome-leaf-b left-[19%] text-solar-400/55" size={20} style={{ animationDelay: '-9s', animationDuration: '15s' }} />
+        <PiLeaf className="bv-welcome-leaf bv-welcome-leaf-b left-[31%] text-brand-400/40" size={24} style={{ animationDelay: '-5s', animationDuration: '13s' }} />
+        <PiLeaf className="bv-welcome-leaf left-[45%] text-brand-400/50" size={18} style={{ animationDelay: '-13s', animationDuration: '16s' }} />
+        <PiLeaf className="bv-welcome-leaf left-[58%] text-solar-400/50" size={26} style={{ animationDelay: '-7s', animationDuration: '12s' }} />
+        <PiLeaf className="bv-welcome-leaf bv-welcome-leaf-b left-[71%] text-brand-400/45" size={22} style={{ animationDelay: '-15s', animationDuration: '17s' }} />
+        <PiLeaf className="bv-welcome-leaf left-[84%] text-brand-400/50" size={30} style={{ animationDelay: '-4s', animationDuration: '14s' }} />
+        <PiLeaf className="bv-welcome-leaf bv-welcome-leaf-b left-[94%] text-solar-400/50" size={20} style={{ animationDelay: '-11s', animationDuration: '16s' }} />
       </div>
 
       <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-md flex-col px-6 pb-[calc(env(safe-area-inset-bottom)+20px)] pt-5">
