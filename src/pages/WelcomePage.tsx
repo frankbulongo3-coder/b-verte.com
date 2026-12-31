@@ -81,22 +81,15 @@ export default function WelcomePage() {
             </div>
           </div>
 
-          <p className="bv-welcome-wordmark mt-4 font-display text-[1.15rem] font-extrabold tracking-[0.28em]" aria-label="BVERTE">
+          <h1 className="bv-welcome-title mt-5 font-display text-[2.6rem] font-extrabold leading-none tracking-tight" aria-label="BVERTE">
             {'BVERTE'.split('').map((ch, i) => (
-              <span key={i} aria-hidden className="bv-welcome-letter" style={{ animationDelay: `${200 + i * 50}ms` }}>{ch}</span>
+              <span key={i} aria-hidden className="bv-welcome-letter" style={{ animationDelay: `${240 + i * 55}ms` }}>{ch}</span>
             ))}
-          </p>
-          <span aria-hidden className="bv-welcome-rule" style={{ animationDelay: '500ms' }} />
-
-          <h1
-            className="bv-welcome-headline bv-welcome-up mt-5 max-w-[22rem] font-display text-[1.85rem] font-extrabold leading-[1.08] tracking-tight text-balance"
-            style={{ animationDelay: '650ms' }}
-          >
-            {t.welcome.slogan}
           </h1>
+          <span aria-hidden className="bv-welcome-rule" style={{ animationDelay: '620ms' }} />
 
           <p
-            className="bv-welcome-accent mt-4 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 font-mono text-[10px] font-semibold uppercase tracking-[0.2em]"
+            className="bv-welcome-accent mt-3 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 font-mono text-[10px] font-semibold uppercase tracking-[0.2em]"
             aria-label={t.common.tagline}
           >
             {taglineWords.map((word, i) => (
