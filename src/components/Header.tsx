@@ -1,5 +1,5 @@
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { PiBell, PiGraduationCap, PiHouse, PiMagnifyingGlass, PiChats, PiPlus, PiWarning, PiUsers } from 'react-icons/pi';
+import { PiGraduationCap, PiHouse, PiMagnifyingGlass, PiChats, PiPlus, PiWarning, PiUsers } from 'react-icons/pi';
 import { useAuth } from '../context/AuthContext';
 import { GUEST_ID, guestProfile } from '../lib/api';
 import Avatar from './Avatar';
@@ -46,10 +46,6 @@ export default function Header() {
           <ThemeToggle />
           <Link to="/explore" aria-label={t.common.search} className="w-10 h-10 rounded-full bg-brand-50 ring-1 ring-brand-600/10 text-brand-800 flex items-center justify-center hover:bg-brand-100 transition active:scale-95">
             <PiMagnifyingGlass size={16} aria-hidden />
-          </Link>
-          <Link to="/notifications" aria-label={t.common.notifications} className="relative w-10 h-10 rounded-full bg-brand-50 ring-1 ring-brand-600/10 text-brand-800 flex items-center justify-center hover:bg-brand-100 transition active:scale-95">
-            <PiBell size={16} aria-hidden />
-            <span className="absolute top-1.5 right-2 w-2.5 h-2.5 rounded-full bg-red-500 ring-2 ring-white" aria-hidden />
           </Link>
           <Link to="/messages" aria-label={t.nav.messages} className="relative w-10 h-10 rounded-full bg-brand-50 ring-1 ring-brand-600/10 text-brand-800 flex items-center justify-center hover:bg-brand-100 transition active:scale-95">
             <PiChats size={16} aria-hidden />
