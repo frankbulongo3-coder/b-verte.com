@@ -1,7 +1,11 @@
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import {
+  PiArrowLeft, PiArrowSquareOut, PiBellRinging, PiCheckCircle, PiCrown, PiEye, PiEyeSlash,
+  PiHeart, PiLeaf, PiMagnifyingGlass, PiNewspaper, PiProhibit, PiShieldCheck, PiSignOut,
+  PiSquaresFour, PiTrash, PiUserCheck, PiUserMinus, PiUsers, PiWarning,
+} from 'react-icons/pi';
 import Avatar from '../components/Avatar';
-import FlaticonIcon from '../components/FlaticonIcon';
 import { useAuth } from '../context/AuthContext';
 import { localeOf, useLang } from '../lib/i18n';
 import {
@@ -12,34 +16,19 @@ import { supabase } from '../lib/supabase';
 import type { AuditEntry, Post, Profile, Report } from '../lib/types';
 import type { AlertItem } from '../lib/showcase';
 
-type Tab = 'posts' | 'members' | 'reports' | 'alerts' | 'security';
-
-function CreditLine() {
-  const { t } = useLang();
-  return (
-    <p className="bv-admin-credit">
-      {t.admin.iconsPrefix}
-      <a href="/flaticon-credits.html" target="_blank" rel="noreferrer">Flaticon</a>
-      {' · '}Freepik · Pixel perfect · KP Arts · RIkas Dzihab · Smartline · Royyan Wijaya · Corner Pixel · gajah mada
-    </p>
-  );
-}
+type Tab = 'overview' | 'posts' | 'members' | 'reports' | 'alerts' | 'security';
 
 function Gate({ title, text, children }: { title: string; text: string; children?: ReactNode }) {
   return (
-    <main className="bv-admin min-h-screen">
-      <div className="mx-auto max-w-xl px-4 py-16">
-        <div className="bv-admin-hero px-6 py-10 text-center">
-          <span className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-[44%_56%_50%_50%_/_52%_44%_56%_48%] bg-[#e4ecd9]">
-            <FlaticonIcon name="shield" size={50} className="rotate-2" />
-          </span>
-          <h1 className="bv-admin-title text-[2rem]">{title}</h1>
-          <p className="bv-admin-italic mt-3 text-[15px] leading-relaxed">{text}</p>
-          {children}
-          <div className="mt-6">
-            <CreditLine />
-          </div>
-        </div>
+    <main className="flex min-h-screen items-center justify-center bg-neutral-100 px-4 text-neutral-950">
+      <div className="w-full max-w-md rounded-2xl border border-neutral-200 bg-white p-8 text-center shadow-sm">
+        <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-neutral-950 text-white">
+          <PiShieldCheck size={24} aria-hidden />
+        </span>
+        <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.18em] text-neutral-400">BVERTE Admin</p>
+        <h1 className="mt-1 text-2xl font-bold tracking-tight">{title}</h1>
+        <p className="mt-2 text-sm leading-relaxed text-neutral-500">{text}</p>
+        {children}
       </div>
     </main>
   );
@@ -55,7 +44,7 @@ export default function AdminPage() {
   const [loadingData, setLoadingData] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [migration, setMigration] = useState(false);
-  const [tab, setTab] = useState<Tab>('posts');
+  const [tab, setTab] = useState<Tab>('overview');
   const [query, setQuery] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -425,7 +414,7 @@ export default function AdminPage() {
       <Gate title={t.admin.signInTitle} text={t.admin.signInText}>
         <Link
           to="/auth?from=/admin"
-          className="mt-5 inline-flex items-center justify-center rounded-[14px_18px_16px_20px] bg-[#1f5e3d] px-6 py-2.5 font-display text-sm font-bold text-white shadow-[4px_5px_0_rgba(31,94,61,0.18)] transition hover:-translate-y-0.5 hover:bg-[#174a30] active:translate-y-0"
+          className="mt-5 inline-flex items-center justify-center rounded-lg bg-neutral-950 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-neutral-800 active:scale-[0.99]"
         >
           {t.admin.signInAction}
         </Link>
@@ -435,739 +424,894 @@ export default function AdminPage() {
   if (configured && !adminReady) return <Gate title={t.admin.title} text="…" />;
   if (configured && !isAdmin) return <Gate title={t.admin.deniedTitle} text={t.admin.deniedText} />;
 
+  const showSearch = tab === 'posts' || tab === 'members' || tab === 'reports';
   const searchPlaceholder =
     tab === 'posts' ? t.admin.searchPosts : tab === 'members' ? t.admin.searchMembers : t.admin.searchReports;
+  const sectionTitle =
+    tab === 'overview'
+      ? t.admin.overview
+      : tab === 'posts'
+        ? t.admin.tabPosts
+        : tab === 'members'
+          ? t.admin.tabMembers
+          : tab === 'reports'
+            ? t.admin.tabReports
+            : tab === 'alerts'
+              ? t.admin.tabAlerts
+              : t.admin.tabSecurity;
+  const sectionSubtitle =
+    tab === 'overview'
+      ? t.admin.overviewSubtitle
+      : tab === 'posts'
+        ? t.admin.postsSubtitle
+        : tab === 'members'
+          ? t.admin.membersSubtitle
+          : tab === 'reports'
+            ? t.admin.reportsSubtitle
+            : tab === 'alerts'
+              ? t.admin.alertsSubtitle
+              : t.admin.securitySubtitle;
+  const openReports = (data?.reports ?? []).filter((report) => report.status === 'open');
 
-  const StatCard = ({
-    tone,
-    icon,
-    label,
-    value,
-    tint,
-  }: {
-    tone: string;
-    icon: string;
-    label: string;
-    value: number;
-    tint?: string;
-  }) => (
-    <div className={`bv-admin-stat flex items-center gap-3.5 px-4 py-3.5 ${tone}`}>
-      <span className="bv-admin-stat-icon">
-        <FlaticonIcon name={icon} size={30} tint={tint} />
-      </span>
-      <span className="min-w-0">
-        <span className="bv-admin-stat-label block truncate">{label}</span>
-        <span className="bv-admin-stat-value block">{value.toLocaleString(locale)}</span>
-      </span>
+  const navItems: { id: Tab; label: string; icon: ReactNode; count?: number }[] = [
+    { id: 'overview', label: t.admin.overview, icon: <PiSquaresFour size={17} aria-hidden /> },
+    { id: 'posts', label: t.admin.tabPosts, icon: <PiNewspaper size={17} aria-hidden />, count: stats.posts },
+    { id: 'members', label: t.admin.tabMembers, icon: <PiUsers size={17} aria-hidden />, count: stats.members },
+    { id: 'reports', label: t.admin.tabReports, icon: <PiWarning size={17} aria-hidden />, count: stats.openReports },
+    { id: 'alerts', label: t.admin.tabAlerts, icon: <PiBellRinging size={17} aria-hidden />, count: stats.alerts },
+    { id: 'security', label: t.admin.tabSecurity, icon: <PiShieldCheck size={17} aria-hidden /> },
+  ];
+
+  const buttonBase =
+    'inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-xs font-semibold text-neutral-700 transition hover:border-neutral-900 hover:text-neutral-950 disabled:cursor-not-allowed disabled:opacity-40';
+  const buttonPrimary =
+    'inline-flex items-center gap-1.5 rounded-lg bg-neutral-950 px-4 py-2 text-xs font-semibold text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-40';
+  const fieldClass =
+    'mt-1 w-full rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-900 outline-none transition placeholder:text-neutral-400 focus:border-neutral-900';
+  const labelClass = 'block text-[11px] font-semibold uppercase tracking-[0.12em] text-neutral-500';
+  const badgeClass =
+    'inline-flex items-center gap-1 rounded-full border border-neutral-200 bg-white px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-neutral-600';
+  const dateLabel = (value?: string | null) =>
+    value
+      ? new Date(value).toLocaleDateString(locale, { day: '2-digit', month: 'short', year: 'numeric' })
+      : '';
+  const auditActionLabel = (entry: AuditEntry) =>
+    (t.admin.actions as Record<string, string>)[entry.action] || t.admin.actions.unknown;
+  const auditActor = (id: string | null) =>
+    data?.profiles.find((profile) => profile.id === id)?.display_name
+    || (id === 'demo-admin' ? t.admin.adminBadge : '—');
+  const auditTarget = (type: string) =>
+    type === 'post'
+      ? t.admin.targetPost
+      : type === 'profile'
+        ? t.admin.targetProfile
+        : type === 'report'
+          ? t.admin.targetReport
+          : type === 'alert'
+            ? t.admin.targetAlert
+            : type;
+
+  const EmptyState = ({ children }: { children: ReactNode }) => (
+    <p className="rounded-xl border border-dashed border-neutral-300 bg-white px-4 py-10 text-center text-sm text-neutral-500">
+      {children}
+    </p>
+  );
+
+  const Badge = ({ children }: { children: ReactNode }) => (
+    <span className={badgeClass}>{children}</span>
+  );
+
+  const AdminAvatar = ({ profile, size = 40 }: { profile: Profile; size?: number }) => (
+    <span className="inline-flex shrink-0 grayscale">
+      <Avatar profile={profile} size={size} showVerified={false} />
+    </span>
+  );
+
+  const StatCard = ({ label, value, icon }: { label: string; value: number; icon: ReactNode }) => (
+    <div className="rounded-xl border border-neutral-200 bg-white p-4 shadow-sm">
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-neutral-500">{label}</p>
+        <span className="text-neutral-400">{icon}</span>
+      </div>
+      <p className="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-neutral-950">
+        {value.toLocaleString(locale)}
+      </p>
     </div>
   );
 
   return (
-    <main className="bv-admin min-h-screen pb-28">
-      <div className="mx-auto max-w-xl space-y-5 px-4 pt-5 sm:px-6 lg:max-w-5xl">
-        <header className="flex items-center justify-between">
-          <Link
-            to="/feed"
-            className="bv-admin-kicker inline-flex items-center gap-2 transition hover:text-[#1f5e3d]"
-          >
-            <span className="bv-admin-serif text-[18px] leading-none">←</span> {t.common.back}
-          </Link>
-          <span className="bv-admin-kicker">BVERTE · RDC</span>
-        </header>
-
-        <section className="bv-admin-hero relative overflow-hidden px-5 py-7 sm:px-8 sm:py-9">
-          <div aria-hidden className="pointer-events-none absolute -right-12 -top-16 h-56 w-56 rounded-[45%_55%_42%_58%_/_52%_46%_54%_48%] bg-[#dbe8d1]/70 blur-2xl" />
-          <div aria-hidden className="pointer-events-none absolute -left-10 bottom-[-4rem] h-40 w-40 rounded-[55%_45%_50%_50%_/_48%_55%_45%_52%] bg-[#f0d58f]/50 blur-2xl" />
-          <div className="relative max-w-[34rem]">
-            <p className="bv-admin-kicker flex items-center gap-2">
-              <FlaticonIcon name="shield" size={18} /> {t.admin.kicker}
-            </p>
-            <h1 className="bv-admin-title mt-2.5">{t.admin.title}</h1>
-            <svg aria-hidden viewBox="0 0 220 12" className="mt-1.5 h-3 w-44 text-[#d79a3f]" fill="none">
-              <path d="M2 8c18-7 34 6 52 0s36-7 54 0 36 6 54 0 30-6 56 1" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-            </svg>
-            <p className="bv-admin-italic mt-4 max-w-[27rem] text-[16px] leading-relaxed">{t.admin.subtitle}</p>
+    <main className="min-h-screen bg-neutral-100 text-neutral-950">
+      <div className="flex min-h-screen">
+        <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-neutral-200 bg-white md:flex">
+          <div className="flex h-16 items-center gap-3 border-b border-neutral-200 px-5">
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-neutral-950 text-white">
+              <PiLeaf size={18} aria-hidden />
+            </span>
+            <div className="min-w-0">
+              <p className="text-sm font-bold tracking-tight">BVERTE</p>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-400">
+                {t.admin.title}
+              </p>
+            </div>
           </div>
-          <div aria-hidden className="pointer-events-none absolute right-6 top-1/2 hidden -translate-y-1/2 sm:block">
-            <span className="bv-admin-hero-blob absolute -inset-5 bg-[#e4ecd9]" />
-            <FlaticonIcon name="shield" size={96} className="relative rotate-3 drop-shadow-[0_10px_10px_rgba(47,60,28,0.18)]" />
-          </div>
-        </section>
-
-        {!configured && (
-          <div className="bv-admin-note flex items-start gap-3 px-4 py-3">
-            <FlaticonIcon name="warning" size={22} className="mt-0.5 shrink-0" />
-            <p className="bv-admin-serif text-[14px] leading-snug">{t.admin.demoNotice}</p>
-          </div>
-        )}
-        {migration && (
-          <div className="bv-admin-note flex items-start gap-3 px-4 py-3">
-            <FlaticonIcon name="warning" size={22} className="mt-0.5 shrink-0" />
-            <p className="bv-admin-serif text-[14px] leading-snug">{t.admin.migrationNotice}</p>
-          </div>
-        )}
-
-        {error && (
-          <div className="bv-admin-note bv-admin-note-error flex items-start gap-3 px-4 py-3">
-            <FlaticonIcon name="warning" size={22} className="mt-0.5 shrink-0" />
-            <p className="min-w-0 flex-1 text-[13px] leading-snug">{error}</p>
-            <button
-              type="button"
-              onClick={() => setReload((n) => n + 1)}
-              className="bv-admin-action shrink-0 text-[12px]"
-            >
-              <FlaticonIcon name="retry" size={14} tint="currentColor" /> {t.admin.retry}
-            </button>
-          </div>
-        )}
-
-        {loadingData && !data && !error && !migration && (
-          <div className="space-y-3" aria-busy="true">
-            {[0, 1, 2].map((i) => (
-              <div key={i} className="bv-admin-paper h-28 animate-pulse" />
+          <nav className="flex-1 space-y-1 px-3 py-4" aria-label={t.admin.title}>
+            {navItems.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  setTab(item.id);
+                  setQuery('');
+                }}
+                aria-current={tab === item.id ? 'page' : undefined}
+                className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium transition ${
+                  tab === item.id
+                    ? 'bg-neutral-950 text-white'
+                    : 'text-neutral-600 hover:bg-neutral-100 hover:text-neutral-950'
+                }`}
+              >
+                {item.icon}
+                <span className="flex-1 truncate">{item.label}</span>
+                {typeof item.count === 'number' && (
+                  <span className="text-[11px] tabular-nums text-neutral-400">{item.count}</span>
+                )}
+              </button>
             ))}
+          </nav>
+          <div className="border-t border-neutral-200 px-5 py-4">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-400">
+              BVERTE · RDC
+            </p>
           </div>
-        )}
+        </aside>
 
-        {data && (
-          <>
-            <div className="flex items-baseline justify-between gap-3">
-              <h2 className="bv-admin-serif text-[1.25rem] font-bold tracking-tight text-[#2c3b29]">{t.admin.overview}</h2>
-              <span className="bv-admin-kicker">BVERTE</span>
+        <div className="flex min-w-0 flex-1 flex-col">
+          <header className="flex h-16 shrink-0 items-center justify-between gap-4 border-b border-neutral-200 bg-white px-5 sm:px-8">
+            <div className="flex min-w-0 items-center gap-2 text-sm text-neutral-500">
+              <PiShieldCheck size={16} aria-hidden />
+              <span className="truncate">{t.admin.consoleLabel}</span>
             </div>
-
-            <section className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
-              <StatCard tone="bv-admin-tone-a" icon="posts" label={t.admin.statPosts} value={stats.posts} tint="#2f5133" />
-              <StatCard tone="bv-admin-tone-b" icon="members" label={t.admin.statMembers} value={stats.members} tint="#2f5133" />
-              <StatCard tone="bv-admin-tone-c" icon="heart" label={t.admin.statLikes} value={stats.likes} />
-              <StatCard tone="bv-admin-tone-d" icon="hidden" label={t.admin.statHidden} value={stats.hidden} tint="#8b4d2d" />
-              <StatCard tone="bv-admin-tone-e" icon="warning" label={t.admin.statReports} value={stats.openReports} />
-              <StatCard tone="bv-admin-tone-f" icon="shield" label={t.admin.statBanned} value={stats.banned} />
-            </section>
-
-            <div className="flex flex-col gap-4 pt-1 sm:flex-row sm:items-end">
-              <div className="flex flex-wrap items-end gap-x-6 gap-y-2" role="tablist" aria-label={t.admin.title}>
-                {(['posts', 'members', 'reports', 'alerts', 'security'] as Tab[]).map((value) => {
-                  const label = value === 'posts'
-                    ? t.admin.tabPosts
-                    : value === 'members'
-                      ? t.admin.tabMembers
-                      : value === 'reports'
-                        ? t.admin.tabReports
-                        : value === 'alerts'
-                          ? t.admin.tabAlerts
-                          : t.admin.tabSecurity;
-                  const count = value === 'posts'
-                    ? stats.posts
-                    : value === 'members'
-                      ? stats.members
-                      : value === 'reports'
-                        ? stats.openReports
-                        : value === 'alerts'
-                          ? stats.alerts
-                          : stats.admins;
-                  return (
-                    <button
-                      key={value}
-                      role="tab"
-                      aria-selected={tab === value}
-                      onClick={() => { setTab(value); setQuery(''); }}
-                      className={`bv-admin-tab ${tab === value ? 'is-active' : ''}`}
-                    >
-                      {label}
-                      <sup>{count}</sup>
-                    </button>
-                  );
-                })}
-              </div>
-              {tab !== 'security' && tab !== 'alerts' && (
-                <label className="relative w-full sm:ml-auto sm:w-64">
-                  <FlaticonIcon
-                    name="search"
-                    size={15}
-                    tint="#8a7a5e"
-                    className="absolute left-0 top-1/2 -translate-y-1/2"
-                  />
-                  <input
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                    placeholder={searchPlaceholder}
-                    aria-label={searchPlaceholder}
-                    className="bv-admin-search"
-                  />
-                </label>
+            <div className="flex items-center gap-3">
+              {configured && user?.email && (
+                <span className="hidden max-w-[220px] truncate text-xs text-neutral-500 sm:block">
+                  {user.email}
+                </span>
               )}
+              {!configured && (
+                <span className="hidden rounded-full border border-neutral-200 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-neutral-500 sm:inline-flex">
+                  {t.admin.demoMode}
+                </span>
+              )}
+              <Link
+                to="/feed"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 px-3 py-1.5 text-xs font-semibold text-neutral-700 transition hover:border-neutral-900 hover:text-neutral-950"
+              >
+                <PiArrowLeft size={14} aria-hidden />
+                {t.admin.backToSite}
+              </Link>
             </div>
+          </header>
 
-            {actionError && (
-              <p className="bv-admin-note bv-admin-note-error px-4 py-2.5 text-[13px]">{actionError}</p>
-            )}
+          <div className="flex-1 px-5 py-6 sm:px-8">
+            <div className="mx-auto max-w-6xl space-y-6">
+              {!configured && (
+                <div className="flex items-start gap-3 rounded-xl border border-neutral-200 bg-white px-4 py-3 text-sm text-neutral-700 shadow-sm">
+                  <PiWarning size={18} className="mt-0.5 shrink-0 text-neutral-400" aria-hidden />
+                  <p>{t.admin.demoNotice}</p>
+                </div>
+              )}
 
-            {tab === 'posts' && (
-              <div className="space-y-3.5">
-                {filteredPosts.length === 0 && (
-                  <p className="bv-admin-paper bv-admin-serif px-4 py-8 text-center text-[15px] text-[#7c6a52]">
-                    {t.admin.noPosts}
-                  </p>
-                )}
-                {filteredPosts.map((post) => (
-                  <article key={post.id} className="bv-admin-paper">
-                    <div className="flex items-start gap-3">
-                      <Avatar profile={post.author} size={40} showVerified={false} />
-                      <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                          <h3 className="bv-admin-serif text-[1.05rem] font-bold leading-tight text-[#2c2418]">
-                            {post.author?.display_name}
-                          </h3>
-                          {post.author?.verified && (
-                            <span className="bv-admin-stamp text-[#1f5e3d]">
-                              <FlaticonIcon name="verify" size={13} /> {t.admin.verifiedBadge}
-                            </span>
-                          )}
-                          {post.hidden && (
-                            <span className="bv-admin-stamp text-[#b4532a]">
-                              <FlaticonIcon name="hidden" size={12} tint="currentColor" /> {t.admin.hidden}
-                            </span>
-                          )}
-                        </div>
-                        <p className="bv-admin-kicker mt-1 flex items-center gap-2 text-[9px] tracking-[0.12em]">
-                          {new Date(post.created_at).toLocaleDateString(locale, {
-                            day: '2-digit',
-                            month: 'short',
-                            year: 'numeric',
-                          })}
-                          <FlaticonIcon name="heart" size={12} />
-                          {post.like_count}
-                        </p>
-                        <p className="bv-admin-post-body">{post.body}</p>
+              {migration && (
+                <div className="flex items-start gap-3 rounded-xl border border-neutral-200 bg-white px-4 py-3 text-sm text-neutral-700 shadow-sm">
+                  <PiWarning size={18} className="mt-0.5 shrink-0 text-neutral-400" aria-hidden />
+                  <p>{t.admin.migrationNotice}</p>
+                </div>
+              )}
+
+              {error && (
+                <div className="flex items-start gap-3 rounded-xl border border-neutral-300 bg-white px-4 py-3 text-sm text-neutral-700 shadow-sm">
+                  <PiWarning size={18} className="mt-0.5 shrink-0 text-neutral-400" aria-hidden />
+                  <p className="min-w-0 flex-1">{error}</p>
+                  <button
+                    type="button"
+                    onClick={() => setReload((n) => n + 1)}
+                    className={buttonBase}
+                  >
+                    {t.admin.retry}
+                  </button>
+                </div>
+              )}
+
+              {loadingData && !data && !error && !migration && (
+                <div className="space-y-3" aria-busy="true">
+                  {[0, 1, 2].map((i) => (
+                    <div key={i} className="h-28 animate-pulse rounded-xl border border-neutral-200 bg-white" />
+                  ))}
+                </div>
+              )}
+
+              {data && (
+                <>
+                  <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                    <div>
+                      <h1 className="text-2xl font-bold tracking-tight text-neutral-950">{sectionTitle}</h1>
+                      <p className="mt-1 max-w-2xl text-sm text-neutral-500">{sectionSubtitle}</p>
+                    </div>
+                    {showSearch && (
+                      <label className="relative w-full sm:w-72">
+                        <PiMagnifyingGlass
+                          size={15}
+                          className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400"
+                          aria-hidden
+                        />
+                        <input
+                          value={query}
+                          onChange={(e) => setQuery(e.target.value)}
+                          placeholder={searchPlaceholder}
+                          aria-label={searchPlaceholder}
+                          className="h-10 w-full rounded-lg border border-neutral-200 bg-white pl-9 pr-3 text-sm text-neutral-900 outline-none transition placeholder:text-neutral-400 focus:border-neutral-900"
+                        />
+                      </label>
+                    )}
+                  </div>
+
+                  {actionError && (
+                    <div className="flex items-start gap-2 rounded-lg border border-neutral-300 bg-white px-4 py-3 text-sm text-neutral-700">
+                      <PiWarning size={16} className="mt-0.5 shrink-0 text-neutral-400" aria-hidden />
+                      <p>{actionError}</p>
+                    </div>
+                  )}
+
+                  {tab === 'overview' && (
+                    <div className="space-y-6">
+                      <section className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+                        <StatCard label={t.admin.statPosts} value={stats.posts} icon={<PiNewspaper size={18} aria-hidden />} />
+                        <StatCard label={t.admin.statMembers} value={stats.members} icon={<PiUsers size={18} aria-hidden />} />
+                        <StatCard label={t.admin.statLikes} value={stats.likes} icon={<PiHeart size={18} aria-hidden />} />
+                        <StatCard label={t.admin.statHidden} value={stats.hidden} icon={<PiEyeSlash size={18} aria-hidden />} />
+                        <StatCard label={t.admin.statReports} value={stats.openReports} icon={<PiWarning size={18} aria-hidden />} />
+                        <StatCard label={t.admin.statBanned} value={stats.banned} icon={<PiProhibit size={18} aria-hidden />} />
+                      </section>
+
+                      <div className="grid gap-4 lg:grid-cols-2">
+                        <section className="rounded-xl border border-neutral-200 bg-white shadow-sm">
+                          <div className="flex items-center justify-between border-b border-neutral-200 px-5 py-4">
+                            <h2 className="text-sm font-semibold text-neutral-950">{t.admin.recentReports}</h2>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setTab('reports');
+                                setQuery('');
+                              }}
+                              className="text-xs font-semibold text-neutral-500 transition hover:text-neutral-950"
+                            >
+                              {t.admin.viewAll}
+                            </button>
+                          </div>
+                          <div className="space-y-4 p-5">
+                            {openReports.length === 0 ? (
+                              <p className="text-sm text-neutral-500">{t.admin.noReports}</p>
+                            ) : (
+                              openReports.slice(0, 4).map((report) => {
+                                const post = data.posts.find((item) => item.id === report.post_id);
+                                const reporter = data.profiles.find((item) => item.id === report.reporter_id);
+                                return (
+                                  <div key={report.id} className="border-b border-neutral-100 pb-4 last:border-0 last:pb-0">
+                                    <div className="flex flex-wrap items-center gap-2">
+                                      <Badge>
+                                        <PiWarning size={11} aria-hidden /> {t.admin.open}
+                                      </Badge>
+                                      <span className="text-[11px] text-neutral-400">
+                                        {dateLabel(report.created_at)}
+                                      </span>
+                                      <span className="text-[11px] text-neutral-400">
+                                        {reporter?.display_name || t.common.guestName}
+                                      </span>
+                                    </div>
+                                    <p className="mt-1.5 text-sm font-medium text-neutral-800">
+                                      {report.reason || '—'}
+                                    </p>
+                                    {post && (
+                                      <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-neutral-500">
+                                        {post.body}
+                                      </p>
+                                    )}
+                                  </div>
+                                );
+                              })
+                            )}
+                          </div>
+                        </section>
+
+                        <section className="rounded-xl border border-neutral-200 bg-white shadow-sm">
+                          <div className="flex items-center justify-between border-b border-neutral-200 px-5 py-4">
+                            <h2 className="text-sm font-semibold text-neutral-950">{t.admin.recentActivity}</h2>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setTab('security');
+                                setQuery('');
+                              }}
+                              className="text-xs font-semibold text-neutral-500 transition hover:text-neutral-950"
+                            >
+                              {t.admin.viewAll}
+                            </button>
+                          </div>
+                          <div className="space-y-4 p-5">
+                            {data.audit.length === 0 ? (
+                              <p className="text-sm text-neutral-500">{t.admin.noAudit}</p>
+                            ) : (
+                              data.audit.slice(0, 5).map((entry) => (
+                                <div key={entry.id} className="flex items-start gap-3 border-b border-neutral-100 pb-4 last:border-0 last:pb-0">
+                                  <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-neutral-100 text-neutral-500">
+                                    <PiShieldCheck size={14} aria-hidden />
+                                  </span>
+                                  <div className="min-w-0">
+                                    <p className="text-sm font-medium text-neutral-800">{auditActionLabel(entry)}</p>
+                                    <p className="mt-0.5 truncate text-[11px] text-neutral-400">
+                                      {auditActor(entry.actor_id)} · {auditTarget(entry.target_type)} · {dateLabel(entry.created_at)}
+                                    </p>
+                                  </div>
+                                </div>
+                              ))
+                            )}
+                          </div>
+                        </section>
                       </div>
                     </div>
-                    <div className="mt-3 flex items-center gap-5 border-t border-dashed border-[#decfb4] pt-3">
-                      <button
-                        type="button"
-                        onClick={() => toggleHidden(post)}
-                        disabled={busy !== null}
-                        className="bv-admin-action disabled:opacity-40"
-                      >
-                        <FlaticonIcon name="hidden" size={15} tint="currentColor" />
-                        {post.hidden ? t.admin.unhide : t.admin.hide}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => removePost(post)}
-                        disabled={busy !== null}
-                        className="bv-admin-action is-danger disabled:opacity-40"
-                      >
-                        <FlaticonIcon name="trash" size={15} tint="currentColor" />
-                        {t.admin.delete}
-                      </button>
-                    </div>
-                  </article>
-                ))}
-              </div>
-            )}
+                  )}
 
-            {tab === 'members' && (
-              <div className="space-y-3.5">
-                {filteredProfiles.length === 0 && (
-                  <p className="bv-admin-paper bv-admin-serif px-4 py-8 text-center text-[15px] text-[#7c6a52]">
-                    {t.admin.noMembers}
-                  </p>
-                )}
-                {filteredProfiles.map((profile) => (
-                  <article key={profile.id} className="bv-admin-paper flex flex-col gap-4 sm:flex-row sm:items-center">
-                    <div className="flex min-w-0 flex-1 items-center gap-3">
-                      <Avatar profile={profile} size={46} showVerified={false} />
-                      <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                          <h3 className="bv-admin-serif truncate text-[1.1rem] font-bold leading-tight">
-                            {profile.display_name}
-                          </h3>
-                          {profile.verified && (
-                            <span className="bv-admin-stamp text-[#1f5e3d]">
-                              <FlaticonIcon name="verify" size={13} /> {t.admin.verifiedBadge}
-                            </span>
-                          )}
-                          {profile.is_admin && (
-                            <span className="bv-admin-stamp text-[#8a5a1f]">
-                              <FlaticonIcon name="crown" size={13} /> {t.admin.adminBadge}
-                            </span>
-                          )}
-                          {profile.banned && (
-                            <span className="bv-admin-stamp text-[#b4532a]">
-                              <FlaticonIcon name="hidden" size={12} tint="currentColor" /> {t.admin.bannedBadge}
-                            </span>
-                          )}
-                        </div>
-                        <p className="bv-admin-italic mt-0.5 truncate text-[12.5px]">
-                          {profile.username ? `@${profile.username}` : profile.id.slice(0, 8)}
-                          {' · '}
-                          {t.admin.memberSince}{' '}
-                          {new Date(profile.created_at).toLocaleDateString(locale, { month: 'short', year: 'numeric' })}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-x-5 gap-y-2 sm:justify-end">
-                      <button
-                        type="button"
-                        onClick={() => toggleVerified(profile)}
-                        disabled={busy !== null}
-                        className="bv-admin-action disabled:opacity-40"
-                      >
-                        <FlaticonIcon name="verify" size={15} />
-                        {profile.verified ? t.admin.unverify : t.admin.verify}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => toggleAdmin(profile)}
-                        disabled={busy !== null || profile.id === user?.id}
-                        className={`bv-admin-action disabled:opacity-40 ${profile.is_admin ? 'is-danger' : ''}`}
-                      >
-                        <FlaticonIcon name="crown" size={15} />
-                        {profile.is_admin ? t.admin.removeAdmin : t.admin.makeAdmin}
-                      </button>
-                      {profile.banned ? (
-                        <button
-                          type="button"
-                          onClick={() => unbanMember(profile)}
-                          disabled={busy !== null}
-                          className="bv-admin-action disabled:opacity-40"
-                        >
-                          <FlaticonIcon name="shield" size={15} />
-                          {t.admin.unban}
-                        </button>
-                      ) : profile.id !== user?.id && !profile.is_admin ? (
-                        <button
-                          type="button"
-                          onClick={() => openBan(profile)}
-                          disabled={busy !== null}
-                          className="bv-admin-action is-danger disabled:opacity-40"
-                        >
-                          <FlaticonIcon name="warning" size={15} />
-                          {t.admin.ban}
-                        </button>
-                      ) : null}
-                    </div>
-                  </article>
-                ))}
-              </div>
-            )}
-
-            {tab === 'reports' && (
-              <div className="space-y-3.5">
-                {filteredReports.length === 0 && (
-                  <p className="bv-admin-paper bv-admin-serif px-4 py-8 text-center text-[15px] text-[#7c6a52]">
-                    {t.admin.noReports}
-                  </p>
-                )}
-                {filteredReports.map((report) => {
-                  const post = postForReport(report);
-                  const reporter = reportReporter(report);
-                  const statusLabel = report.status === 'open'
-                    ? t.admin.open
-                    : report.status === 'resolved'
-                      ? t.admin.resolved
-                      : t.admin.dismissed;
-                  const statusColor = report.status === 'open'
-                    ? 'text-[#8a5a1f]'
-                    : report.status === 'resolved'
-                      ? 'text-[#1f5e3d]'
-                      : 'text-[#7c6a52]';
-                  return (
-                    <article key={report.id} className="bv-admin-paper">
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                        <span className={`bv-admin-stamp ${statusColor}`}>
-                          <FlaticonIcon
-                            name={report.status === 'open' ? 'warning' : report.status === 'resolved' ? 'verify' : 'hidden'}
-                            size={13}
-                            tint={report.status === 'dismissed' ? 'currentColor' : undefined}
-                          />
-                          {statusLabel}
-                        </span>
-                        <span className="bv-admin-kicker">
-                          {t.admin.reportedOn}{' '}
-                          {new Date(report.created_at).toLocaleDateString(locale, { day: '2-digit', month: 'short', year: 'numeric' })}
-                        </span>
-                        <span className="bv-admin-kicker">
-                          {t.admin.reportedBy} {reporter?.display_name || t.common.guestName}
-                        </span>
-                      </div>
-                      <p className="mt-3 bv-admin-serif text-[14px] font-semibold text-[#2c2418]">
-                        {t.admin.reportReason} : {report.reason || '—'}
-                      </p>
-                      {post && (
-                        <div className="mt-3 border-t border-dashed border-[#decfb4] pt-3">
-                          <p className="bv-admin-kicker">{t.admin.reportOnPost}</p>
-                          <div className="mt-1 flex items-start gap-2">
-                            <Avatar profile={post.author} size={32} showVerified={false} />
-                            <div className="min-w-0">
-                              <p className="bv-admin-serif text-[14px] font-bold">{post.author?.display_name}</p>
-                              <p className="bv-admin-post-body">{post.body}</p>
+                  {tab === 'posts' && (
+                    <div className="space-y-3">
+                      {filteredPosts.length === 0 && <EmptyState>{t.admin.noPosts}</EmptyState>}
+                      {filteredPosts.map((post) => (
+                        <article key={post.id} className="rounded-xl border border-neutral-200 bg-white p-4 shadow-sm">
+                          <div className="flex items-start gap-3">
+                            <AdminAvatar profile={post.author} size={40} />
+                            <div className="min-w-0 flex-1">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <h3 className="text-sm font-semibold text-neutral-950">
+                                  {post.author?.display_name}
+                                </h3>
+                                {post.author?.verified && (
+                                  <Badge>
+                                    <PiCheckCircle size={11} aria-hidden /> {t.admin.verifiedBadge}
+                                  </Badge>
+                                )}
+                                {post.hidden && (
+                                  <Badge>
+                                    <PiEyeSlash size={11} aria-hidden /> {t.admin.hidden}
+                                  </Badge>
+                                )}
+                              </div>
+                              <p className="mt-1 flex items-center gap-2 text-[11px] text-neutral-400">
+                                {new Date(post.created_at).toLocaleDateString(locale, {
+                                  day: '2-digit',
+                                  month: 'short',
+                                  year: 'numeric',
+                                })}
+                                <span className="inline-flex items-center gap-1">
+                                  <PiHeart size={11} aria-hidden /> {post.like_count}
+                                </span>
+                              </p>
+                              <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-relaxed text-neutral-700">
+                                {post.body}
+                              </p>
                             </div>
                           </div>
-                        </div>
-                      )}
-                      <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-dashed border-[#decfb4] pt-3">
-                        {report.status === 'open' && (
-                          <>
+                          <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-neutral-100 pt-3">
                             <button
                               type="button"
-                              onClick={() => resolveReport(report, 'resolved')}
+                              onClick={() => toggleHidden(post)}
                               disabled={busy !== null}
-                              className="bv-admin-action disabled:opacity-40"
+                              className={buttonBase}
                             >
-                              <FlaticonIcon name="verify" size={15} /> {t.admin.resolve}
+                              {post.hidden ? <PiEye size={14} aria-hidden /> : <PiEyeSlash size={14} aria-hidden />}
+                              {post.hidden ? t.admin.unhide : t.admin.hide}
                             </button>
                             <button
                               type="button"
-                              onClick={() => resolveReport(report, 'dismissed')}
+                              onClick={() => removePost(post)}
                               disabled={busy !== null}
-                              className="bv-admin-action disabled:opacity-40"
+                              className={buttonBase}
                             >
-                              <FlaticonIcon name="hidden" size={15} tint="currentColor" /> {t.admin.dismiss}
+                              <PiTrash size={14} aria-hidden /> {t.admin.delete}
                             </button>
-                          </>
-                        )}
-                        {post && report.status === 'open' && (
-                          <button
-                            type="button"
-                            onClick={() => toggleHidden(post)}
-                            disabled={busy !== null}
-                            className="bv-admin-action disabled:opacity-40"
-                          >
-                            <FlaticonIcon name="hidden" size={15} tint="currentColor" />
-                            {post.hidden ? t.admin.unhide : t.admin.hide}
-                          </button>
-                        )}
-                        {post && (
-                          <button
-                            type="button"
-                            onClick={() => removePost(post)}
-                            disabled={busy !== null}
-                            className="bv-admin-action is-danger disabled:opacity-40"
-                          >
-                            <FlaticonIcon name="trash" size={15} tint="currentColor" /> {t.admin.delete}
-                          </button>
-                        )}
-                        {post && (
-                          <Link to={`/post/${post.id}`} className="bv-admin-action">
-                            <FlaticonIcon name="post" size={15} tint="currentColor" /> {t.admin.viewPost}
-                          </Link>
-                        )}
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
-            )}
+                          </div>
+                        </article>
+                      ))}
+                    </div>
+                  )}
 
-            {tab === 'alerts' && (
-              <div className="space-y-4">
-                <section className="bv-admin-paper">
-                  <h3 className="bv-admin-serif text-[1.25rem] font-bold">{t.admin.alertComposeTitle}</h3>
-                  <p className="bv-admin-italic mt-1 text-[13px] leading-relaxed">{t.admin.alertComposeText}</p>
-                  <form onSubmit={submitAlert} className="mt-4 space-y-3">
-                    <div className="grid gap-3 sm:grid-cols-2">
-                      <label className="block">
-                        <span className="bv-admin-kicker">{t.admin.alertTitle}</span>
-                        <input
-                          value={alertTitle}
-                          onChange={(e) => setAlertTitle(e.target.value)}
-                          required
-                          maxLength={200}
-                          className="bv-admin-field"
-                        />
-                      </label>
-                      <label className="block">
-                        <span className="bv-admin-kicker">{t.admin.alertCategory}</span>
-                        <select
-                          value={alertCategory}
-                          onChange={(e) => setAlertCategory(e.target.value)}
-                          className="bv-admin-field"
-                        >
-                          {['Climat', 'Santé', 'Énergie', 'Environnement'].map((value) => (
-                            <option key={value}>{value}</option>
-                          ))}
-                        </select>
-                      </label>
-                    </div>
-                    <label className="block">
-                      <span className="bv-admin-kicker">{t.admin.alertDescription}</span>
-                      <textarea
-                        value={alertDescription}
-                        onChange={(e) => setAlertDescription(e.target.value)}
-                        required
-                        rows={3}
-                        maxLength={4000}
-                        className="bv-admin-field"
-                      />
-                    </label>
-                    <div className="grid gap-3 sm:grid-cols-2">
-                      <label className="block">
-                        <span className="bv-admin-kicker">{t.admin.alertPriority}</span>
-                        <select
-                          value={alertPriority}
-                          onChange={(e) => setAlertPriority(e.target.value as AlertInput['priority'])}
-                          className="bv-admin-field"
-                        >
-                          <option value="Info">Info</option>
-                          <option value="Moyenne">Moyenne</option>
-                          <option value="Haute">Haute</option>
-                        </select>
-                      </label>
-                      <label className="block">
-                        <span className="bv-admin-kicker">{t.admin.alertLocation}</span>
-                        <input
-                          value={alertLocation}
-                          onChange={(e) => setAlertLocation(e.target.value)}
-                          maxLength={120}
-                          className="bv-admin-field"
-                        />
-                      </label>
-                    </div>
-                    <label className="block">
-                      <span className="bv-admin-kicker">{t.admin.alertAction}</span>
-                      <input
-                        value={alertAction}
-                        onChange={(e) => setAlertAction(e.target.value)}
-                        maxLength={1000}
-                        className="bv-admin-field"
-                      />
-                    </label>
-                    <div className="grid gap-3 sm:grid-cols-2">
-                      <label className="block">
-                        <span className="bv-admin-kicker">{t.admin.alertSource}</span>
-                        <input
-                          value={alertSource}
-                          onChange={(e) => setAlertSource(e.target.value)}
-                          maxLength={160}
-                          className="bv-admin-field"
-                        />
-                      </label>
-                      <label className="flex items-center gap-2 self-end pb-2 text-[13px] text-[#2c2418]">
-                        <input
-                          type="checkbox"
-                          checked={alertVerified}
-                          onChange={(e) => setAlertVerified(e.target.checked)}
-                          className="h-4 w-4 accent-[#1f5e3d]"
-                        />
-                        {t.admin.alertVerified}
-                      </label>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-4">
-                      <button
-                        type="submit"
-                        disabled={busy !== null}
-                        className="rounded-full bg-[#1f5e3d] px-5 py-2 font-display text-[13px] font-bold text-white shadow-sm transition hover:bg-[#174a30] disabled:opacity-50"
-                      >
-                        {busy === 'alert' ? '…' : t.admin.alertPublish}
-                      </button>
-                      {alertMessage && <span className="text-[13px] text-[#1f5e3d]">{alertMessage}</span>}
-                    </div>
-                  </form>
-                </section>
-
-                <section className="space-y-3">
-                  <h3 className="bv-admin-serif text-[1.15rem] font-bold">{t.admin.alertHistory}</h3>
-                  {data.alerts.length === 0 ? (
-                    <p className="bv-admin-paper bv-admin-serif px-4 py-8 text-center text-[15px] text-[#7c6a52]">
-                      {t.admin.noAlerts}
-                    </p>
-                  ) : (
-                    data.alerts.map((item) => (
-                      <article key={item.id} className="bv-admin-paper">
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="min-w-0">
-                            <h4 className="bv-admin-serif text-[1.05rem] font-bold">{item.title}</h4>
-                            <p className="bv-admin-kicker mt-1 flex flex-wrap items-center gap-2">
-                              <span className={`bv-admin-stamp ${
-                                item.priority === 'Haute'
-                                  ? 'text-[#b4532a]'
-                                  : item.priority === 'Moyenne'
-                                    ? 'text-[#8a5a1f]'
-                                    : 'text-[#7c6a52]'
-                              }`}>
-                                <FlaticonIcon name="warning" size={12} /> {item.priority}
-                              </span>
-                              <span>{item.category}</span>
-                              {item.verified && (
-                                <span className="bv-admin-stamp text-[#1f5e3d]">
-                                  <FlaticonIcon name="verify" size={12} /> {t.admin.verifiedBadge}
-                                </span>
-                              )}
-                              {item.created_at && (
-                                <span>
-                                  {new Date(item.created_at).toLocaleDateString(locale, {
-                                    day: '2-digit',
+                  {tab === 'members' && (
+                    <div className="space-y-3">
+                      {filteredProfiles.length === 0 && <EmptyState>{t.admin.noMembers}</EmptyState>}
+                      {filteredProfiles.map((profile) => (
+                        <article key={profile.id} className="rounded-xl border border-neutral-200 bg-white p-4 shadow-sm">
+                          <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+                            <div className="flex min-w-0 flex-1 items-center gap-3">
+                              <AdminAvatar profile={profile} size={42} />
+                              <div className="min-w-0">
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <h3 className="truncate text-sm font-semibold text-neutral-950">
+                                    {profile.display_name}
+                                  </h3>
+                                  {profile.verified && (
+                                    <Badge>
+                                      <PiCheckCircle size={11} aria-hidden /> {t.admin.verifiedBadge}
+                                    </Badge>
+                                  )}
+                                  {profile.is_admin && (
+                                    <Badge>
+                                      <PiCrown size={11} aria-hidden /> {t.admin.adminBadge}
+                                    </Badge>
+                                  )}
+                                  {profile.banned && (
+                                    <Badge>
+                                      <PiProhibit size={11} aria-hidden /> {t.admin.bannedBadge}
+                                    </Badge>
+                                  )}
+                                </div>
+                                <p className="mt-1 truncate text-[11px] text-neutral-400">
+                                  {profile.username ? `@${profile.username}` : profile.id.slice(0, 8)}
+                                  {' · '}
+                                  {t.admin.memberSince}{' '}
+                                  {new Date(profile.created_at).toLocaleDateString(locale, {
                                     month: 'short',
                                     year: 'numeric',
                                   })}
-                                </span>
-                              )}
-                            </p>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => removeAlert(item)}
-                            disabled={busy !== null}
-                            className="bv-admin-action is-danger shrink-0 disabled:opacity-40"
-                          >
-                            <FlaticonIcon name="trash" size={15} tint="currentColor" /> {t.admin.delete}
-                          </button>
-                        </div>
-                        <p className="bv-admin-post-body">{item.description}</p>
-                        <p className="mt-2 text-[12px] text-[#7c6a52]">
-                          {item.location} · {item.source}
-                        </p>
-                      </article>
-                    ))
-                  )}
-                </section>
-              </div>
-            )}
-
-            {tab === 'security' && (
-              <div className="space-y-4">
-                <section className="bv-admin-paper">
-                  <h3 className="bv-admin-serif text-[1.25rem] font-bold">{t.admin.securityTitle}</h3>
-                  <p className="bv-admin-italic mt-1 text-[14px]">{t.admin.securitySubtitle}</p>
-                  <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                    {[
-                      { title: t.admin.secAuth, desc: t.admin.secAuthDesc },
-                      { title: t.admin.secRls, desc: t.admin.secRlsDesc },
-                      { title: t.admin.secRpc, desc: t.admin.secRpcDesc },
-                      { title: t.admin.secAudit, desc: t.admin.secAuditDesc },
-                      { title: t.admin.secBan, desc: t.admin.secBanDesc },
-                      { title: t.admin.secSecret, desc: t.admin.secSecretDesc },
-                      { title: t.admin.secMigration, desc: t.admin.secMigrationDesc },
-                    ].map((item) => (
-                      <div key={item.title} className="flex items-start gap-3">
-                        <FlaticonIcon name="verify" size={20} className="mt-0.5 shrink-0" />
-                        <div>
-                          <p className="bv-admin-serif text-[14px] font-bold">{item.title}</p>
-                          <p className="text-[12px] text-[#7c6a52] leading-snug">{item.desc}</p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </section>
-
-                {configured && user && (
-                  <section className="bv-admin-paper">
-                    <h3 className="bv-admin-serif text-[1.15rem] font-bold">{t.admin.sessionTitle}</h3>
-                    <p className="bv-admin-italic mt-1 text-[13px]">
-                      {t.admin.signedInAs.replace('{email}', user.email || '—')}
-                    </p>
-                    <p className="mt-2 text-[12px] text-[#7c6a52]">{t.admin.signOutAllHelp}</p>
-                    <div className="mt-3 flex flex-wrap items-center gap-3">
-                      <button
-                        type="button"
-                        onClick={() => void signOutEverywhere()}
-                        disabled={busy !== null}
-                        className="bv-admin-action is-danger disabled:opacity-40"
-                      >
-                        <FlaticonIcon name="shield" size={15} /> {t.admin.signOutAll}
-                      </button>
-                      {sessionMessage && <span className="text-[12px] text-[#1f5e3d]">{sessionMessage}</span>}
-                    </div>
-                  </section>
-                )}
-
-                <section className="bv-admin-paper">
-                  <h3 className="bv-admin-serif text-[1.15rem] font-bold">{t.admin.adminAccounts}</h3>
-                  {adminAccounts.length === 0 ? (
-                    <p className="mt-3 text-[13px] text-[#7c6a52]">{t.admin.noAdmins}</p>
-                  ) : (
-                    <div className="mt-3 space-y-3">
-                      {adminAccounts.map((profile) => (
-                        <div key={profile.id} className="flex items-center gap-3">
-                          <Avatar profile={profile} size={36} showVerified={false} />
-                          <div className="min-w-0 flex-1">
-                            <p className="bv-admin-serif truncate text-[14px] font-bold">{profile.display_name}</p>
-                            <p className="truncate text-[11px] text-[#7c6a52]">
-                              {profile.username ? `@${profile.username}` : profile.id.slice(0, 8)}
-                            </p>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => toggleAdmin(profile)}
-                            disabled={busy !== null || profile.id === user?.id}
-                            className="bv-admin-action is-danger text-[12px] disabled:opacity-40"
-                          >
-                            <FlaticonIcon name="crown" size={14} /> {t.admin.removeAdmin}
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </section>
-
-                <section className="bv-admin-paper">
-                  <h3 className="bv-admin-serif text-[1.15rem] font-bold">{t.admin.bannedAccounts}</h3>
-                  {bannedAccounts.length === 0 ? (
-                    <p className="mt-3 text-[13px] text-[#7c6a52]">{t.admin.noBanned}</p>
-                  ) : (
-                    <div className="mt-3 space-y-3">
-                      {bannedAccounts.map((profile) => (
-                        <div key={profile.id} className="flex items-center gap-3">
-                          <Avatar profile={profile} size={36} showVerified={false} />
-                          <div className="min-w-0 flex-1">
-                            <p className="bv-admin-serif truncate text-[14px] font-bold">{profile.display_name}</p>
-                            <p className="truncate text-[11px] text-[#7c6a52]">{profile.banned_reason || '—'}</p>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => unbanMember(profile)}
-                            disabled={busy !== null}
-                            className="bv-admin-action disabled:opacity-40"
-                          >
-                            <FlaticonIcon name="shield" size={14} /> {t.admin.unban}
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </section>
-
-                <section className="bv-admin-paper">
-                  <h3 className="bv-admin-serif text-[1.15rem] font-bold">{t.admin.auditTitle}</h3>
-                  {data.audit.length === 0 ? (
-                    <p className="mt-3 text-[13px] text-[#7c6a52]">{t.admin.noAudit}</p>
-                  ) : (
-                    <ol className="mt-3 space-y-3">
-                      {data.audit.slice(0, 30).map((entry) => {
-                        const actor = data.profiles.find((profile) => profile.id === entry.actor_id)?.display_name
-                          || (entry.actor_id === 'demo-admin' ? t.admin.adminBadge : '—');
-                        const target = entry.target_type === 'post'
-                          ? t.admin.targetPost
-                          : entry.target_type === 'profile'
-                            ? t.admin.targetProfile
-                            : t.admin.targetReport;
-                        const action = (t.admin.actions as Record<string, string>)[entry.action] || t.admin.actions.unknown;
-                        return (
-                          <li key={entry.id} className="flex items-start gap-3">
-                            <FlaticonIcon name="shield" size={16} className="mt-0.5 shrink-0" />
-                            <div className="min-w-0 flex-1">
-                              <p className="text-[13px] font-semibold text-[#2c2418]">{action}</p>
-                              <p className="truncate text-[11px] text-[#7c6a52]">
-                                {target} · {actor} ·{' '}
-                                {new Date(entry.created_at).toLocaleDateString(locale, { day: '2-digit', month: 'short', year: 'numeric' })}
-                              </p>
+                                </p>
+                                {profile.banned && profile.banned_reason && (
+                                  <p className="mt-1 truncate text-[11px] text-neutral-500">{profile.banned_reason}</p>
+                                )}
+                              </div>
                             </div>
-                          </li>
+                            <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+                              <button
+                                type="button"
+                                onClick={() => toggleVerified(profile)}
+                                disabled={busy !== null}
+                                className={buttonBase}
+                              >
+                                <PiCheckCircle size={14} aria-hidden />
+                                {profile.verified ? t.admin.unverify : t.admin.verify}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => toggleAdmin(profile)}
+                                disabled={busy !== null || profile.id === user?.id}
+                                className={buttonBase}
+                              >
+                                <PiCrown size={14} aria-hidden />
+                                {profile.is_admin ? t.admin.removeAdmin : t.admin.makeAdmin}
+                              </button>
+                              {profile.banned ? (
+                                <button
+                                  type="button"
+                                  onClick={() => unbanMember(profile)}
+                                  disabled={busy !== null}
+                                  className={buttonBase}
+                                >
+                                  <PiUserCheck size={14} aria-hidden /> {t.admin.unban}
+                                </button>
+                              ) : profile.id !== user?.id && !profile.is_admin ? (
+                                <button
+                                  type="button"
+                                  onClick={() => openBan(profile)}
+                                  disabled={busy !== null}
+                                  className={buttonBase}
+                                >
+                                  <PiUserMinus size={14} aria-hidden /> {t.admin.ban}
+                                </button>
+                              ) : null}
+                            </div>
+                          </div>
+                        </article>
+                      ))}
+                    </div>
+                  )}
+
+                  {tab === 'reports' && (
+                    <div className="space-y-3">
+                      {filteredReports.length === 0 && <EmptyState>{t.admin.noReports}</EmptyState>}
+                      {filteredReports.map((report) => {
+                        const post = postForReport(report);
+                        const reporter = reportReporter(report);
+                        const statusLabel =
+                          report.status === 'open'
+                            ? t.admin.open
+                            : report.status === 'resolved'
+                              ? t.admin.resolved
+                              : t.admin.dismissed;
+                        return (
+                          <article key={report.id} className="rounded-xl border border-neutral-200 bg-white p-4 shadow-sm">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <Badge>
+                                {report.status === 'open' ? (
+                                  <PiWarning size={11} aria-hidden />
+                                ) : report.status === 'resolved' ? (
+                                  <PiCheckCircle size={11} aria-hidden />
+                                ) : (
+                                  <PiEyeSlash size={11} aria-hidden />
+                                )}
+                                {statusLabel}
+                              </Badge>
+                              <span className="text-[11px] text-neutral-400">
+                                {t.admin.reportedOn} {dateLabel(report.created_at)}
+                              </span>
+                              <span className="text-[11px] text-neutral-400">
+                                {t.admin.reportedBy} {reporter?.display_name || t.common.guestName}
+                              </span>
+                            </div>
+                            <p className="mt-3 text-sm font-medium text-neutral-800">
+                              {t.admin.reportReason} : {report.reason || '—'}
+                            </p>
+                            {post && (
+                              <div className="mt-3 rounded-lg border border-neutral-100 bg-neutral-50 p-3">
+                                <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-neutral-400">
+                                  {t.admin.reportOnPost}
+                                </p>
+                                <div className="mt-2 flex items-start gap-2">
+                                  <AdminAvatar profile={post.author} size={32} />
+                                  <div className="min-w-0">
+                                    <p className="text-sm font-semibold text-neutral-900">{post.author?.display_name}</p>
+                                    <p className="mt-1 whitespace-pre-wrap break-words text-xs leading-relaxed text-neutral-600">
+                                      {post.body}
+                                    </p>
+                                  </div>
+                                </div>
+                              </div>
+                            )}
+                            <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-neutral-100 pt-3">
+                              {report.status === 'open' && (
+                                <>
+                                  <button
+                                    type="button"
+                                    onClick={() => resolveReport(report, 'resolved')}
+                                    disabled={busy !== null}
+                                    className={buttonBase}
+                                  >
+                                    <PiCheckCircle size={14} aria-hidden /> {t.admin.resolve}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => resolveReport(report, 'dismissed')}
+                                    disabled={busy !== null}
+                                    className={buttonBase}
+                                  >
+                                    <PiEyeSlash size={14} aria-hidden /> {t.admin.dismiss}
+                                  </button>
+                                </>
+                              )}
+                              {post && report.status === 'open' && (
+                                <button
+                                  type="button"
+                                  onClick={() => toggleHidden(post)}
+                                  disabled={busy !== null}
+                                  className={buttonBase}
+                                >
+                                  {post.hidden ? <PiEye size={14} aria-hidden /> : <PiEyeSlash size={14} aria-hidden />}
+                                  {post.hidden ? t.admin.unhide : t.admin.hide}
+                                </button>
+                              )}
+                              {post && (
+                                <button
+                                  type="button"
+                                  onClick={() => removePost(post)}
+                                  disabled={busy !== null}
+                                  className={buttonBase}
+                                >
+                                  <PiTrash size={14} aria-hidden /> {t.admin.delete}
+                                </button>
+                              )}
+                              {post && (
+                                <Link to={`/post/${post.id}`} className={buttonBase}>
+                                  <PiArrowSquareOut size={14} aria-hidden /> {t.admin.viewPost}
+                                </Link>
+                              )}
+                            </div>
+                          </article>
                         );
                       })}
-                    </ol>
+                    </div>
                   )}
-                </section>
-              </div>
-            )}
-          </>
-        )}
 
-        <footer className="pt-1 text-center">
-          <CreditLine />
-        </footer>
+                  {tab === 'alerts' && (
+                    <div className="space-y-6">
+                      <section className="rounded-xl border border-neutral-200 bg-white p-5 shadow-sm">
+                        <div className="flex items-start gap-3">
+                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-neutral-100 text-neutral-900">
+                            <PiBellRinging size={17} aria-hidden />
+                          </span>
+                          <div>
+                            <h2 className="text-base font-semibold text-neutral-950">{t.admin.alertComposeTitle}</h2>
+                            <p className="mt-1 text-sm leading-relaxed text-neutral-500">{t.admin.alertComposeText}</p>
+                          </div>
+                        </div>
+                        <form onSubmit={submitAlert} className="mt-5 space-y-4">
+                          <div className="grid gap-4 md:grid-cols-2">
+                            <label className="block">
+                              <span className={labelClass}>{t.admin.alertTitle}</span>
+                              <input
+                                value={alertTitle}
+                                onChange={(e) => setAlertTitle(e.target.value)}
+                                required
+                                maxLength={200}
+                                className={fieldClass}
+                              />
+                            </label>
+                            <label className="block">
+                              <span className={labelClass}>{t.admin.alertCategory}</span>
+                              <select
+                                value={alertCategory}
+                                onChange={(e) => setAlertCategory(e.target.value)}
+                                className={fieldClass}
+                              >
+                                {['Climat', 'Santé', 'Énergie', 'Environnement'].map((value) => (
+                                  <option key={value}>{value}</option>
+                                ))}
+                              </select>
+                            </label>
+                          </div>
+                          <label className="block">
+                            <span className={labelClass}>{t.admin.alertDescription}</span>
+                            <textarea
+                              value={alertDescription}
+                              onChange={(e) => setAlertDescription(e.target.value)}
+                              required
+                              rows={3}
+                              maxLength={4000}
+                              className={fieldClass}
+                            />
+                          </label>
+                          <div className="grid gap-4 md:grid-cols-2">
+                            <label className="block">
+                              <span className={labelClass}>{t.admin.alertPriority}</span>
+                              <select
+                                value={alertPriority}
+                                onChange={(e) => setAlertPriority(e.target.value as AlertInput['priority'])}
+                                className={fieldClass}
+                              >
+                                <option value="Info">Info</option>
+                                <option value="Moyenne">Moyenne</option>
+                                <option value="Haute">Haute</option>
+                              </select>
+                            </label>
+                            <label className="block">
+                              <span className={labelClass}>{t.admin.alertLocation}</span>
+                              <input
+                                value={alertLocation}
+                                onChange={(e) => setAlertLocation(e.target.value)}
+                                maxLength={120}
+                                className={fieldClass}
+                              />
+                            </label>
+                          </div>
+                          <label className="block">
+                            <span className={labelClass}>{t.admin.alertAction}</span>
+                            <input
+                              value={alertAction}
+                              onChange={(e) => setAlertAction(e.target.value)}
+                              maxLength={1000}
+                              className={fieldClass}
+                            />
+                          </label>
+                          <div className="grid gap-4 md:grid-cols-2">
+                            <label className="block">
+                              <span className={labelClass}>{t.admin.alertSource}</span>
+                              <input
+                                value={alertSource}
+                                onChange={(e) => setAlertSource(e.target.value)}
+                                maxLength={160}
+                                className={fieldClass}
+                              />
+                            </label>
+                            <label className="flex items-end gap-2 pb-2 text-xs text-neutral-700">
+                              <input
+                                type="checkbox"
+                                checked={alertVerified}
+                                onChange={(e) => setAlertVerified(e.target.checked)}
+                                className="h-4 w-4 accent-neutral-950"
+                              />
+                              {t.admin.alertVerified}
+                            </label>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-3">
+                            <button
+                              type="submit"
+                              disabled={busy !== null}
+                              className={buttonPrimary}
+                            >
+                              {busy === 'alert' ? '…' : t.admin.alertPublish}
+                            </button>
+                            {alertMessage && (
+                              <span className="inline-flex items-center gap-1.5 text-xs text-neutral-600">
+                                <PiCheckCircle size={14} aria-hidden /> {alertMessage}
+                              </span>
+                            )}
+                          </div>
+                        </form>
+                      </section>
+
+                      <section className="space-y-3">
+                        <h2 className="text-sm font-semibold text-neutral-950">{t.admin.alertHistory}</h2>
+                        {data.alerts.length === 0 ? (
+                          <EmptyState>{t.admin.noAlerts}</EmptyState>
+                        ) : (
+                          data.alerts.map((item) => (
+                            <article key={item.id} className="rounded-xl border border-neutral-200 bg-white p-4 shadow-sm">
+                              <div className="flex items-start justify-between gap-3">
+                                <div className="min-w-0">
+                                  <div className="flex flex-wrap items-center gap-2">
+                                    <h3 className="text-sm font-semibold text-neutral-950">{item.title}</h3>
+                                    <Badge>
+                                      <PiWarning size={11} aria-hidden /> {item.priority}
+                                    </Badge>
+                                    <Badge>{item.category}</Badge>
+                                    {item.verified && (
+                                      <Badge>
+                                        <PiCheckCircle size={11} aria-hidden /> {t.admin.verifiedBadge}
+                                      </Badge>
+                                    )}
+                                  </div>
+                                  {item.created_at && (
+                                    <p className="mt-1 text-[11px] text-neutral-400">{dateLabel(item.created_at)}</p>
+                                  )}
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => removeAlert(item)}
+                                  disabled={busy !== null}
+                                  className={`${buttonBase} shrink-0`}
+                                >
+                                  <PiTrash size={14} aria-hidden /> {t.admin.delete}
+                                </button>
+                              </div>
+                              <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-relaxed text-neutral-700">
+                                {item.description}
+                              </p>
+                              <p className="mt-2 text-[11px] text-neutral-400">
+                                {item.location} · {item.source}
+                              </p>
+                            </article>
+                          ))
+                        )}
+                      </section>
+                    </div>
+                  )}
+
+                  {tab === 'security' && (
+                    <div className="space-y-6">
+                      <section className="rounded-xl border border-neutral-200 bg-white p-5 shadow-sm">
+                        <div className="grid gap-4 md:grid-cols-2">
+                          {[
+                            { title: t.admin.secAuth, desc: t.admin.secAuthDesc },
+                            { title: t.admin.secRls, desc: t.admin.secRlsDesc },
+                            { title: t.admin.secRpc, desc: t.admin.secRpcDesc },
+                            { title: t.admin.secAudit, desc: t.admin.secAuditDesc },
+                            { title: t.admin.secBan, desc: t.admin.secBanDesc },
+                            { title: t.admin.secSecret, desc: t.admin.secSecretDesc },
+                            { title: t.admin.secMigration, desc: t.admin.secMigrationDesc },
+                          ].map((item) => (
+                            <div key={item.title} className="flex items-start gap-3">
+                              <PiCheckCircle size={18} className="mt-0.5 shrink-0 text-neutral-900" aria-hidden />
+                              <div>
+                                <p className="text-sm font-semibold text-neutral-900">{item.title}</p>
+                                <p className="mt-0.5 text-xs leading-relaxed text-neutral-500">{item.desc}</p>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </section>
+
+                      {configured && user && (
+                        <section className="rounded-xl border border-neutral-200 bg-white p-5 shadow-sm">
+                          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                            <div>
+                              <h2 className="text-sm font-semibold text-neutral-950">{t.admin.sessionTitle}</h2>
+                              <p className="mt-1 text-xs text-neutral-500">
+                                {t.admin.signedInAs.replace('{email}', user.email || '—')}
+                              </p>
+                              <p className="mt-1 text-xs text-neutral-400">{t.admin.signOutAllHelp}</p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => void signOutEverywhere()}
+                              disabled={busy !== null}
+                              className={buttonBase}
+                            >
+                              <PiSignOut size={14} aria-hidden /> {t.admin.signOutAll}
+                            </button>
+                          </div>
+                          {sessionMessage && <p className="mt-3 text-xs text-neutral-500">{sessionMessage}</p>}
+                        </section>
+                      )}
+
+                      <section className="rounded-xl border border-neutral-200 bg-white p-5 shadow-sm">
+                        <h2 className="text-sm font-semibold text-neutral-950">{t.admin.adminAccounts}</h2>
+                        {adminAccounts.length === 0 ? (
+                          <p className="mt-3 text-sm text-neutral-500">{t.admin.noAdmins}</p>
+                        ) : (
+                          <div className="mt-4 space-y-3">
+                            {adminAccounts.map((profile) => (
+                              <div key={profile.id} className="flex items-center gap-3">
+                                <AdminAvatar profile={profile} size={36} />
+                                <div className="min-w-0 flex-1">
+                                  <p className="truncate text-sm font-semibold text-neutral-900">{profile.display_name}</p>
+                                  <p className="truncate text-[11px] text-neutral-400">
+                                    {profile.username ? `@${profile.username}` : profile.id.slice(0, 8)}
+                                  </p>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => toggleAdmin(profile)}
+                                  disabled={busy !== null || profile.id === user?.id}
+                                  className={buttonBase}
+                                >
+                                  <PiCrown size={14} aria-hidden /> {t.admin.removeAdmin}
+                                </button>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </section>
+
+                      <section className="rounded-xl border border-neutral-200 bg-white p-5 shadow-sm">
+                        <h2 className="text-sm font-semibold text-neutral-950">{t.admin.bannedAccounts}</h2>
+                        {bannedAccounts.length === 0 ? (
+                          <p className="mt-3 text-sm text-neutral-500">{t.admin.noBanned}</p>
+                        ) : (
+                          <div className="mt-4 space-y-3">
+                            {bannedAccounts.map((profile) => (
+                              <div key={profile.id} className="flex items-center gap-3">
+                                <AdminAvatar profile={profile} size={36} />
+                                <div className="min-w-0 flex-1">
+                                  <p className="truncate text-sm font-semibold text-neutral-900">{profile.display_name}</p>
+                                  <p className="truncate text-[11px] text-neutral-400">{profile.banned_reason || '—'}</p>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => unbanMember(profile)}
+                                  disabled={busy !== null}
+                                  className={buttonBase}
+                                >
+                                  <PiUserCheck size={14} aria-hidden /> {t.admin.unban}
+                                </button>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </section>
+
+                      <section className="rounded-xl border border-neutral-200 bg-white p-5 shadow-sm">
+                        <h2 className="text-sm font-semibold text-neutral-950">{t.admin.auditTitle}</h2>
+                        {data.audit.length === 0 ? (
+                          <p className="mt-3 text-sm text-neutral-500">{t.admin.noAudit}</p>
+                        ) : (
+                          <ol className="mt-4 space-y-4">
+                            {data.audit.slice(0, 30).map((entry) => (
+                              <li key={entry.id} className="flex items-start gap-3 border-b border-neutral-100 pb-4 last:border-0 last:pb-0">
+                                <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-neutral-100 text-neutral-500">
+                                  <PiShieldCheck size={14} aria-hidden />
+                                </span>
+                                <div className="min-w-0 flex-1">
+                                  <p className="text-sm font-medium text-neutral-800">{auditActionLabel(entry)}</p>
+                                  <p className="mt-0.5 truncate text-[11px] text-neutral-400">
+                                    {auditTarget(entry.target_type)} · {auditActor(entry.actor_id)} · {dateLabel(entry.created_at)}
+                                  </p>
+                                </div>
+                              </li>
+                            ))}
+                          </ol>
+                        )}
+                      </section>
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+          </div>
+        </div>
       </div>
 
       {banTarget && (
@@ -1177,13 +1321,20 @@ export default function AdminPage() {
           aria-modal="true"
           aria-labelledby="ban-title"
         >
-          <div className="bv-admin-hero w-full max-w-md p-5 shadow-xl">
-            <h3 id="ban-title" className="bv-admin-serif text-[1.35rem] font-bold">
-              {t.admin.banTitle}
-            </h3>
-            <p className="bv-admin-italic mt-2 text-[14px] leading-relaxed">{t.admin.banText}</p>
-            <p className="mt-2 text-[13px] font-semibold text-[#2c2418]">{banTarget.display_name}</p>
-            <label className="bv-admin-kicker mt-4 block" htmlFor="ban-reason">
+          <div className="w-full max-w-md rounded-2xl border border-neutral-200 bg-white p-6 shadow-xl">
+            <div className="flex items-start gap-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-neutral-100 text-neutral-900">
+                <PiUserMinus size={18} aria-hidden />
+              </span>
+              <div>
+                <h3 id="ban-title" className="text-lg font-bold tracking-tight text-neutral-950">
+                  {t.admin.banTitle}
+                </h3>
+                <p className="mt-1 text-sm leading-relaxed text-neutral-500">{t.admin.banText}</p>
+              </div>
+            </div>
+            <p className="mt-4 text-sm font-semibold text-neutral-900">{banTarget.display_name}</p>
+            <label className={labelClass} htmlFor="ban-reason">
               {t.admin.banReason}
             </label>
             <textarea
@@ -1192,17 +1343,17 @@ export default function AdminPage() {
               onChange={(e) => setBanReason(e.target.value)}
               rows={3}
               placeholder={t.admin.banReasonPlaceholder}
-              className="mt-1 w-full rounded-xl border border-[#dccfb6] bg-white p-3 text-[14px] text-[#2c2418] outline-none focus:border-[#1f5e3d]"
+              className={fieldClass}
             />
-            {actionError && <p className="mt-2 text-[12px] text-[#8a3f25]">{actionError}</p>}
-            <div className="mt-4 flex justify-end gap-3">
+            {actionError && <p className="mt-2 text-xs text-neutral-600">{actionError}</p>}
+            <div className="mt-5 flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => {
                   setBanTarget(null);
                   setBanReason('');
                 }}
-                className="bv-admin-action text-[13px]"
+                className={buttonBase}
               >
                 {t.admin.cancel}
               </button>
@@ -1210,7 +1361,7 @@ export default function AdminPage() {
                 type="button"
                 onClick={confirmBan}
                 disabled={busy !== null}
-                className="inline-flex items-center justify-center rounded-full bg-[#b4532a] px-5 py-2 font-display text-[13px] font-bold text-white transition hover:bg-[#96401e] disabled:opacity-50"
+                className={buttonPrimary}
               >
                 {t.admin.banConfirm}
               </button>

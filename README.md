@@ -218,8 +218,8 @@ closed needs Firebase Cloud Messaging (Android) and/or Web Push with VAPID keys
 and a sender. This repository currently delivers local/foreground notifications
 and catches up on the next open; no Firebase/VAPID credentials are bundled.
 
-The admin panel has its own warm editorial look and uses Flaticon icons
-(licensed under the Flaticon Free License). The required credits are in
+The admin panel now uses a black-and-white monochrome design with Phosphor
+icons (`react-icons/pi`). The previously used Flaticon assets remain credited in
 [`CREDITS.md`](CREDITS.md) and at `/flaticon-credits.html` in the app.
 
 ## Deviations from the live site (deliberate)
