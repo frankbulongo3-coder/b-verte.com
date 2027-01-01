@@ -6,10 +6,12 @@ import { AuthProvider } from './context/AuthContext';
 import { LanguageProvider } from './lib/i18n';
 import { initTheme } from './lib/theme';
 import { initNativeApp } from './lib/native';
+import { initAlertPush } from './lib/pushAlerts';
 import './index.css';
 
 initTheme();
 initNativeApp();
+initAlertPush();
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

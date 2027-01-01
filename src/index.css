@@ -499,6 +499,18 @@ body {
   font-style: italic;
 }
 .bv-admin-search:focus { border-bottom-color: #1f5e3d; }
+.bv-admin-field {
+  margin-top: 0.25rem;
+  width: 100%;
+  border: 1px solid #d9cbb0;
+  border-radius: 0.75rem;
+  background: #ffffff;
+  padding: 0.55rem 0.75rem;
+  font-size: 13px;
+  color: #2c2418;
+  outline: none;
+}
+.bv-admin-field:focus { border-color: #1f5e3d; }
 .bv-admin-paper {
   position: relative;
   background: rgba(255, 252, 245, 0.92);

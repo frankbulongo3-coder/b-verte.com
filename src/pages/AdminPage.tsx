@@ -1,17 +1,18 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Avatar from '../components/Avatar';
 import FlaticonIcon from '../components/FlaticonIcon';
 import { useAuth } from '../context/AuthContext';
 import { localeOf, useLang } from '../lib/i18n';
 import {
-  adminDeletePost, adminSetPostHidden, adminSetProfileBanned, adminSetProfileFlag,
-  adminSetReportStatus, fetchAdminData, type AdminData,
+  adminDeleteAlert, adminDeletePost, adminPushAlert, adminSetPostHidden, adminSetProfileBanned,
+  adminSetProfileFlag, adminSetReportStatus, fetchAdminData, type AdminData, type AlertInput,
 } from '../lib/api';
 import { supabase } from '../lib/supabase';
 import type { AuditEntry, Post, Profile, Report } from '../lib/types';
+import type { AlertItem } from '../lib/showcase';
 
-type Tab = 'posts' | 'members' | 'reports' | 'security';
+type Tab = 'posts' | 'members' | 'reports' | 'alerts' | 'security';
 
 function CreditLine() {
   const { t } = useLang();
@@ -62,6 +63,15 @@ export default function AdminPage() {
   const [banTarget, setBanTarget] = useState<Profile | null>(null);
   const [banReason, setBanReason] = useState('');
   const [sessionMessage, setSessionMessage] = useState<string | null>(null);
+  const [alertTitle, setAlertTitle] = useState('');
+  const [alertDescription, setAlertDescription] = useState('');
+  const [alertCategory, setAlertCategory] = useState('Climat');
+  const [alertPriority, setAlertPriority] = useState<AlertInput['priority']>('Info');
+  const [alertVerified, setAlertVerified] = useState(true);
+  const [alertSource, setAlertSource] = useState('Équipe BVERTE');
+  const [alertLocation, setAlertLocation] = useState('Partout');
+  const [alertAction, setAlertAction] = useState('');
+  const [alertMessage, setAlertMessage] = useState<string | null>(null);
 
   useEffect(() => {
     const meta = document.createElement('meta');
@@ -114,6 +124,7 @@ export default function AdminPage() {
       openReports: reports.filter((r) => r.status === 'open').length,
       banned: data?.profiles.filter((p) => p.banned).length ?? 0,
       admins: data?.profiles.filter((p) => p.is_admin).length ?? 0,
+      alerts: data?.alerts.length ?? 0,
     };
   }, [data]);
 
@@ -359,6 +370,54 @@ export default function AdminPage() {
     }
   };
 
+  const submitAlert = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setActionError(null);
+    setAlertMessage(null);
+    if (!alertTitle.trim() || !alertDescription.trim()) {
+      setActionError(t.admin.alertFormRequired);
+      return;
+    }
+    const payload: AlertInput = {
+      title: alertTitle.trim(),
+      description: alertDescription.trim(),
+      category: alertCategory,
+      priority: alertPriority,
+      verified: alertVerified,
+      source: alertSource.trim() || 'Équipe BVERTE',
+      location: alertLocation.trim() || 'Partout',
+      action: alertAction.trim(),
+    };
+    setBusy('alert');
+    void (async () => {
+      try {
+        const created = await adminPushAlert(payload);
+        setData((d) => (d ? { ...d, alerts: [created, ...d.alerts] } : d));
+        pushAudit('push_alert', 'alert', created.id);
+        setAlertTitle('');
+        setAlertDescription('');
+        setAlertAction('');
+        setAlertMessage(t.admin.alertPublished);
+      } catch (e: any) {
+        setActionError(`${t.admin.actionError}${e?.message || ''}`);
+      } finally {
+        setBusy(null);
+      }
+    })();
+  };
+
+  const removeAlert = (alert: AlertItem) => {
+    if (!window.confirm(t.admin.confirmDeleteAlert)) return;
+    void act(
+      `delete-alert-${alert.id}`,
+      () => adminDeleteAlert(alert.id),
+      () => {
+        setData((d) => (d ? { ...d, alerts: d.alerts.filter((item) => item.id !== alert.id) } : d));
+        pushAudit('delete_alert', 'alert', alert.id);
+      },
+    );
+  };
+
   // ----- access gates -----
   if (configured && loading) return <Gate title={t.admin.title} text="…" />;
   if (configured && !user) {
@@ -488,21 +547,25 @@ export default function AdminPage() {
 
             <div className="flex flex-col gap-4 pt-1 sm:flex-row sm:items-end">
               <div className="flex flex-wrap items-end gap-x-6 gap-y-2" role="tablist" aria-label={t.admin.title}>
-                {(['posts', 'members', 'reports', 'security'] as Tab[]).map((value) => {
+                {(['posts', 'members', 'reports', 'alerts', 'security'] as Tab[]).map((value) => {
                   const label = value === 'posts'
                     ? t.admin.tabPosts
                     : value === 'members'
                       ? t.admin.tabMembers
                       : value === 'reports'
                         ? t.admin.tabReports
-                        : t.admin.tabSecurity;
+                        : value === 'alerts'
+                          ? t.admin.tabAlerts
+                          : t.admin.tabSecurity;
                   const count = value === 'posts'
                     ? stats.posts
                     : value === 'members'
                       ? stats.members
                       : value === 'reports'
                         ? stats.openReports
-                        : stats.admins;
+                        : value === 'alerts'
+                          ? stats.alerts
+                          : stats.admins;
                   return (
                     <button
                       key={value}
@@ -517,7 +580,7 @@ export default function AdminPage() {
                   );
                 })}
               </div>
-              {tab !== 'security' && (
+              {tab !== 'security' && tab !== 'alerts' && (
                 <label className="relative w-full sm:ml-auto sm:w-64">
                   <FlaticonIcon
                     name="search"
@@ -795,6 +858,171 @@ export default function AdminPage() {
                     </article>
                   );
                 })}
+              </div>
+            )}
+
+            {tab === 'alerts' && (
+              <div className="space-y-4">
+                <section className="bv-admin-paper">
+                  <h3 className="bv-admin-serif text-[1.25rem] font-bold">{t.admin.alertComposeTitle}</h3>
+                  <p className="bv-admin-italic mt-1 text-[13px] leading-relaxed">{t.admin.alertComposeText}</p>
+                  <form onSubmit={submitAlert} className="mt-4 space-y-3">
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <label className="block">
+                        <span className="bv-admin-kicker">{t.admin.alertTitle}</span>
+                        <input
+                          value={alertTitle}
+                          onChange={(e) => setAlertTitle(e.target.value)}
+                          required
+                          maxLength={200}
+                          className="bv-admin-field"
+                        />
+                      </label>
+                      <label className="block">
+                        <span className="bv-admin-kicker">{t.admin.alertCategory}</span>
+                        <select
+                          value={alertCategory}
+                          onChange={(e) => setAlertCategory(e.target.value)}
+                          className="bv-admin-field"
+                        >
+                          {['Climat', 'Santé', 'Énergie', 'Environnement'].map((value) => (
+                            <option key={value}>{value}</option>
+                          ))}
+                        </select>
+                      </label>
+                    </div>
+                    <label className="block">
+                      <span className="bv-admin-kicker">{t.admin.alertDescription}</span>
+                      <textarea
+                        value={alertDescription}
+                        onChange={(e) => setAlertDescription(e.target.value)}
+                        required
+                        rows={3}
+                        maxLength={4000}
+                        className="bv-admin-field"
+                      />
+                    </label>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <label className="block">
+                        <span className="bv-admin-kicker">{t.admin.alertPriority}</span>
+                        <select
+                          value={alertPriority}
+                          onChange={(e) => setAlertPriority(e.target.value as AlertInput['priority'])}
+                          className="bv-admin-field"
+                        >
+                          <option value="Info">Info</option>
+                          <option value="Moyenne">Moyenne</option>
+                          <option value="Haute">Haute</option>
+                        </select>
+                      </label>
+                      <label className="block">
+                        <span className="bv-admin-kicker">{t.admin.alertLocation}</span>
+                        <input
+                          value={alertLocation}
+                          onChange={(e) => setAlertLocation(e.target.value)}
+                          maxLength={120}
+                          className="bv-admin-field"
+                        />
+                      </label>
+                    </div>
+                    <label className="block">
+                      <span className="bv-admin-kicker">{t.admin.alertAction}</span>
+                      <input
+                        value={alertAction}
+                        onChange={(e) => setAlertAction(e.target.value)}
+                        maxLength={1000}
+                        className="bv-admin-field"
+                      />
+                    </label>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <label className="block">
+                        <span className="bv-admin-kicker">{t.admin.alertSource}</span>
+                        <input
+                          value={alertSource}
+                          onChange={(e) => setAlertSource(e.target.value)}
+                          maxLength={160}
+                          className="bv-admin-field"
+                        />
+                      </label>
+                      <label className="flex items-center gap-2 self-end pb-2 text-[13px] text-[#2c2418]">
+                        <input
+                          type="checkbox"
+                          checked={alertVerified}
+                          onChange={(e) => setAlertVerified(e.target.checked)}
+                          className="h-4 w-4 accent-[#1f5e3d]"
+                        />
+                        {t.admin.alertVerified}
+                      </label>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-4">
+                      <button
+                        type="submit"
+                        disabled={busy !== null}
+                        className="rounded-full bg-[#1f5e3d] px-5 py-2 font-display text-[13px] font-bold text-white shadow-sm transition hover:bg-[#174a30] disabled:opacity-50"
+                      >
+                        {busy === 'alert' ? '…' : t.admin.alertPublish}
+                      </button>
+                      {alertMessage && <span className="text-[13px] text-[#1f5e3d]">{alertMessage}</span>}
+                    </div>
+                  </form>
+                </section>
+
+                <section className="space-y-3">
+                  <h3 className="bv-admin-serif text-[1.15rem] font-bold">{t.admin.alertHistory}</h3>
+                  {data.alerts.length === 0 ? (
+                    <p className="bv-admin-paper bv-admin-serif px-4 py-8 text-center text-[15px] text-[#7c6a52]">
+                      {t.admin.noAlerts}
+                    </p>
+                  ) : (
+                    data.alerts.map((item) => (
+                      <article key={item.id} className="bv-admin-paper">
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0">
+                            <h4 className="bv-admin-serif text-[1.05rem] font-bold">{item.title}</h4>
+                            <p className="bv-admin-kicker mt-1 flex flex-wrap items-center gap-2">
+                              <span className={`bv-admin-stamp ${
+                                item.priority === 'Haute'
+                                  ? 'text-[#b4532a]'
+                                  : item.priority === 'Moyenne'
+                                    ? 'text-[#8a5a1f]'
+                                    : 'text-[#7c6a52]'
+                              }`}>
+                                <FlaticonIcon name="warning" size={12} /> {item.priority}
+                              </span>
+                              <span>{item.category}</span>
+                              {item.verified && (
+                                <span className="bv-admin-stamp text-[#1f5e3d]">
+                                  <FlaticonIcon name="verify" size={12} /> {t.admin.verifiedBadge}
+                                </span>
+                              )}
+                              {item.created_at && (
+                                <span>
+                                  {new Date(item.created_at).toLocaleDateString(locale, {
+                                    day: '2-digit',
+                                    month: 'short',
+                                    year: 'numeric',
+                                  })}
+                                </span>
+                              )}
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => removeAlert(item)}
+                            disabled={busy !== null}
+                            className="bv-admin-action is-danger shrink-0 disabled:opacity-40"
+                          >
+                            <FlaticonIcon name="trash" size={15} tint="currentColor" /> {t.admin.delete}
+                          </button>
+                        </div>
+                        <p className="bv-admin-post-body">{item.description}</p>
+                        <p className="mt-2 text-[12px] text-[#7c6a52]">
+                          {item.location} · {item.source}
+                        </p>
+                      </article>
+                    ))
+                  )}
+                </section>
               </div>
             )}
 

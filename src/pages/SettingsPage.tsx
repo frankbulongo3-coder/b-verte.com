@@ -29,9 +29,18 @@ export default function SettingsPage() {
   const { user, signOut } = useAuth();
   const { isDark, toggle: toggleTheme } = useTheme();
   const navigate = useNavigate();
-  const [state, setState] = useState<Record<string, boolean>>(() =>
-    Object.fromEntries(TOGGLES.map((t) => [t.key, t.initial])),
-  );
+  const [state, setState] = useState<Record<string, boolean>>(() => {
+    let saved: Record<string, unknown> = {};
+    try {
+      const raw = JSON.parse(localStorage.getItem('bv-settings') || '{}');
+      if (raw && typeof raw === 'object') saved = raw as Record<string, unknown>;
+    } catch {
+      saved = {};
+    }
+    return Object.fromEntries(
+      TOGGLES.map((item) => [item.key, typeof saved[item.key] === 'boolean' ? saved[item.key] : item.initial]),
+    ) as Record<string, boolean>;
+  });
   const me = user
     ? { id: user.id, display_name: (user.user_metadata?.display_name as string) || user.email?.split('@')[0] || t.common.you, avatar_path: null, bio: '', created_at: user.created_at }
     : guestProfile;

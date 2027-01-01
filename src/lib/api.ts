@@ -1,6 +1,7 @@
 import { supabase, supabaseConfigured } from './supabase';
 import { demoPosts, demoProfiles } from './demo';
 import type { AuditEntry, Post, Profile, Report } from './types';
+import type { AlertItem } from './showcase';
 
 /**
  * Guest mode: the app is fully open, browsing, liking and publishing work
@@ -22,6 +23,7 @@ const GUEST_POSTS_KEY = 'bv-guest-posts';
 const GUEST_LIKES_KEY = 'bv-guest-likes';
 const DEMO_LIKES_KEY = 'bv-demo-likes';
 const LOCAL_REPORTS_KEY = 'bv-reports';
+const LOCAL_ALERTS_KEY = 'bv-pushed-alerts';
 
 function readIds(key: string): string[] {
   try {
@@ -55,6 +57,40 @@ function saveLocalReports(reports: Report[]) {
   } catch {
     /* storage unavailable */
   }
+}
+
+function readLocalAlerts(): AlertItem[] {
+  try {
+    const value = JSON.parse(localStorage.getItem(LOCAL_ALERTS_KEY) || '[]');
+    return Array.isArray(value) ? (value as AlertItem[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveLocalAlerts(alerts: AlertItem[]) {
+  try {
+    localStorage.setItem(LOCAL_ALERTS_KEY, JSON.stringify(alerts));
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+function alertFromRow(row: any): AlertItem {
+  return {
+    id: row.id,
+    title: row.title,
+    description: row.description,
+    category: row.category,
+    priority: row.priority,
+    verified: Boolean(row.verified),
+    source: row.source,
+    location: row.location,
+    time: '',
+    action: row.action || '',
+    created_at: row.created_at,
+    created_by: row.created_by ?? null,
+  };
 }
 
 export function getGuestPosts(): Post[] {
@@ -278,6 +314,7 @@ export interface AdminData {
   profiles: Profile[];
   reports: Report[];
   audit: AuditEntry[];
+  alerts: AlertItem[];
   /** True when the backend is configured but the admin migration is missing. */
   migrationRequired: boolean;
 }
@@ -335,11 +372,12 @@ export async function fetchAdminData(): Promise<AdminData> {
       ],
       reports: [...readLocalReports(), ...demoReports],
       audit: demoAudit,
+      alerts: readLocalAlerts(),
       migrationRequired: false,
     };
   }
 
-  const [postsRes, profilesRes, reportsRes, auditRes] = await Promise.all([
+  const [postsRes, profilesRes, reportsRes, auditRes, alertsRes] = await Promise.all([
     supabase
       .from('posts')
       .select('id, author_id, body, media_path, category, created_at, hidden, profiles:author_id(id, display_name, avatar_path, bio, created_at, verified, is_admin, banned), likes(count)')
@@ -348,12 +386,14 @@ export async function fetchAdminData(): Promise<AdminData> {
     supabase.from('profiles').select('*').order('display_name').limit(200),
     supabase.from('reports').select('*').order('created_at', { ascending: false }).limit(200),
     supabase.from('admin_audit_log').select('*').order('created_at', { ascending: false }).limit(200),
+    supabase.from('alerts').select('*').order('created_at', { ascending: false }).limit(100),
   ]);
 
   if (postsRes.error) throw postsRes.error;
   if (profilesRes.error) throw profilesRes.error;
   if (reportsRes.error) throw reportsRes.error;
   if (auditRes.error) throw auditRes.error;
+  if (alertsRes.error) throw alertsRes.error;
 
   const posts = ((postsRes.data ?? []) as any[]).map((row) => {
     const likes: any[] = row.likes ?? [];
@@ -376,6 +416,7 @@ export async function fetchAdminData(): Promise<AdminData> {
     profiles: (profilesRes.data ?? []) as Profile[],
     reports: (reportsRes.data ?? []) as Report[],
     audit: (auditRes.data ?? []) as AuditEntry[],
+    alerts: ((alertsRes.data ?? []) as any[]).map(alertFromRow),
     migrationRequired: false,
   };
 }
@@ -453,4 +494,115 @@ export async function reportPost(postId: string, reason: string, userId: string 
     p_reason: reason.slice(0, 500),
   });
   if (error) throw error;
+}
+
+export interface AlertInput {
+  title: string;
+  description: string;
+  category: string;
+  priority: 'Haute' | 'Moyenne' | 'Info';
+  verified: boolean;
+  source: string;
+  location: string;
+  action: string;
+}
+
+export async function fetchAlerts(): Promise<AlertItem[]> {
+  if (!supabaseConfigured || !supabase) return readLocalAlerts();
+  const { data, error } = await supabase
+    .from('alerts')
+    .select('*')
+    .order('created_at', { ascending: false })
+    .limit(100);
+  if (error) throw error;
+  return ((data ?? []) as any[]).map(alertFromRow);
+}
+
+export async function adminPushAlert(input: AlertInput): Promise<AlertItem> {
+  if (!supabaseConfigured || !supabase) {
+    const alert: AlertItem = {
+      id: `local-alert-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      title: input.title,
+      description: input.description,
+      category: input.category,
+      priority: input.priority,
+      verified: input.verified,
+      source: input.source,
+      location: input.location,
+      time: '',
+      action: input.action,
+      created_at: new Date().toISOString(),
+    };
+    saveLocalAlerts([alert, ...readLocalAlerts()]);
+    window.dispatchEvent(new Event('bv-alerts-updated'));
+    return alert;
+  }
+
+  const { data, error } = await supabase.rpc('admin_push_alert', {
+    p_title: input.title,
+    p_description: input.description,
+    p_category: input.category,
+    p_priority: input.priority,
+    p_verified: input.verified,
+    p_source: input.source,
+    p_location: input.location,
+    p_action: input.action,
+  });
+  if (error) throw error;
+  const { data: row, error: fetchError } = await supabase
+    .from('alerts')
+    .select('*')
+    .eq('id', data)
+    .single();
+  if (fetchError) throw fetchError;
+  return alertFromRow(row);
+}
+
+export async function adminDeleteAlert(id: string): Promise<void> {
+  if (!supabaseConfigured || !supabase) {
+    saveLocalAlerts(readLocalAlerts().filter((alert) => alert.id !== id));
+    window.dispatchEvent(new Event('bv-alerts-updated'));
+    return;
+  }
+  const { error } = await supabase.rpc('admin_delete_alert', { p_alert_id: id });
+  if (error) throw error;
+}
+
+export function subscribeToAlerts(onAlert: (alert: AlertItem) => void): () => void {
+  if (!supabaseConfigured || !supabase) {
+    let known = new Set(readLocalAlerts().map((alert) => alert.id));
+    const emitNew = () => {
+      const list = [...readLocalAlerts()].reverse();
+      for (const alert of list) {
+        if (!known.has(alert.id)) {
+          known.add(alert.id);
+          onAlert(alert);
+        }
+      }
+    };
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === LOCAL_ALERTS_KEY) emitNew();
+    };
+    window.addEventListener('storage', onStorage);
+    window.addEventListener('bv-alerts-updated', emitNew);
+    return () => {
+      window.removeEventListener('storage', onStorage);
+      window.removeEventListener('bv-alerts-updated', emitNew);
+    };
+  }
+
+  const client = supabase;
+  const channel = client
+    .channel('bverte-alerts-realtime')
+    .on(
+      'postgres_changes',
+      { event: 'INSERT', schema: 'public', table: 'alerts' },
+      (payload: any) => {
+        if (payload?.new) onAlert(alertFromRow(payload.new));
+      },
+    )
+    .subscribe();
+  return () => {
+    void client.removeChannel(channel);
+  };
 }

@@ -135,6 +135,8 @@ It is a Facebook-style moderation and security console:
 - **Signalements** — a moderation queue fed by the **Signaler** button on every
   post (Spam, Harassment, False information, Other), with resolve, dismiss,
   hide and delete actions.
+- **Alertes** — compose and push a public alert (priority, category, source,
+  recommended action) with a full push history.
 - **Sécurité** — security checklist, admin accounts, banned accounts, the
   administrator audit log and a “sign out all devices” control.
 
@@ -147,8 +149,10 @@ In the Supabase SQL editor run, in order:
    first admin guard trigger.
 2. `supabase/migrations/0003_admin_services.sql` — adds the reports queue,
    audit log, ban fields, hardened RLS and the audited server-side functions.
+3. `supabase/migrations/0004_alerts.sql` — adds the public alerts table, the
+   alert-push RPCs, audit entries and the Realtime publication entry.
 
-If you already applied `0002_admin.sql`, only run `0003_admin_services.sql`.
+If you already applied earlier migrations, only run the missing ones.
 An admin without the migrations sees a clear migration notice instead of a
 broken panel.
 
@@ -169,7 +173,8 @@ where id = (select id from auth.users where email = 'you@example.com');
 - Admin actions that change content use **`security definer` functions**
   (`admin_set_post_hidden`, `admin_delete_post`, `admin_set_profile_verified`,
   `admin_set_profile_admin`, `admin_set_profile_banned`,
-  `admin_set_report_status`). The direct admin update/delete policies are
+  `admin_set_report_status`, `admin_push_alert`, `admin_delete_alert`). The
+  direct admin update/delete policies are
   intentionally removed, so a browser-side admin cannot quietly edit rows
   without an audit entry.
 - Every admin action writes to `admin_audit_log`, which administrators can
@@ -186,7 +191,32 @@ where id = (select id from auth.users where email = 'you@example.com');
 
 Without Supabase env vars the panel runs in local demo mode with built-in
 content. Reports sent from the demo feed are stored in `localStorage` and appear
-in the demo Signalements tab.
+in the demo Signalements tab. Demo alerts are stored in `localStorage` too.
+
+## Push alerts
+
+The Alertes page has an **Alertes push** card. It asks for notification
+permission (on some browsers the permission prompt must be triggered by tapping
+the card's **Activer** button). Once enabled:
+
+- the app shows a test notification immediately;
+- new admin-pushed alerts are shown while the app is open (Supabase Realtime
+  for signed-in/configured builds, storage events in the local demo);
+- alerts published while the app was away are pulled and notified on the next
+  open;
+- browser/PWA notifications use a service worker (`public/sw.js`), while the
+  Android app uses Capacitor Local Notifications with the `bverte-alerts`
+  channel.
+
+Publishing from **Administration → Alertes** inserts into `public.alerts`
+through `admin_push_alert`; the alert is immediately visible on the Alertes page
+and in the admin history. Public users can read alerts, but only administrators
+can write them, and every push/delete is audited.
+
+**Closed-app push limitation:** real background push while the app is completely
+closed needs Firebase Cloud Messaging (Android) and/or Web Push with VAPID keys
+and a sender. This repository currently delivers local/foreground notifications
+and catches up on the next open; no Firebase/VAPID credentials are bundled.
 
 The admin panel has its own warm editorial look and uses Flaticon icons
 (licensed under the Flaticon Free License). The required credits are in

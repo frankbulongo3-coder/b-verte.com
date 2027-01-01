@@ -62,6 +62,8 @@ export interface AlertItem {
   location: string;
   time: string;
   action: string;
+  created_at?: string;
+  created_by?: string | null;
 }
 
 export const alerts: AlertItem[] = [

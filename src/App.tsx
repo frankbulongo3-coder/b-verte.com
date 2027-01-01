@@ -5,6 +5,7 @@ import BottomNav from './components/BottomNav';
 import InstallPrompt from './components/InstallPrompt';
 import ThemeToggle from './components/ThemeToggle';
 import Footer from './components/Footer';
+import AlertPushBridge from './components/AlertPushBridge';
 import FeedPage from './pages/FeedPage';
 import PostPage from './pages/PostPage';
 import ProfilePage from './pages/ProfilePage';
@@ -67,6 +68,7 @@ export default function App() {
 
   return (
     <div className="min-h-dvh flex flex-col" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
+      {!standaloneAdmin && <AlertPushBridge />}
       {!bare && !standaloneAdmin && <Header />}
       {bare && <ThemeToggle className="fixed top-[calc(env(safe-area-inset-top)+12px)] right-3 z-50 shadow-[0_8px_24px_rgba(7,91,54,0.25)]" />}
       {!standaloneAdmin && isBanned && (
