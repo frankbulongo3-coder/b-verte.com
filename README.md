@@ -120,17 +120,40 @@ cannot load. The map data is in `src/lib/drc.ts` and the component is
 
 ## Admin / moderation panel
 
-`/admin` (also reachable from the header shield icon and Paramètres when you
-are an admin) lets administrators:
+`/admin` is a **standalone desktop-web page** — it has no link anywhere in the
+public app, the mobile site or the Android shell. Admins share the direct URL
+with their team. Mobile/native visitors (and any window under 900 px) are sent
+back to the public feed, and the page is marked `noindex, nofollow`.
 
-- see overview counts (posts, members, likes, hidden posts);
-- search, hide/show or delete publications;
-- verify/unverify members and grant/revoke the admin role.
+It is a Facebook-style moderation and security console:
 
-Apply `supabase/migrations/0002_admin.sql` in the Supabase SQL editor first.
-It adds `profiles.is_admin`, `profiles.verified` and `posts.hidden`, the admin
-RLS policies, and guards that stop non-admins from changing those flags.
-Then promote the first administrator:
+- **Overview** — posts, members, likes, hidden posts, open reports and banned
+  accounts.
+- **Publications** — search, hide/show and delete posts.
+- **Membres** — verify/unverify members, grant/revoke the admin role, and
+  ban/unban with a written reason.
+- **Signalements** — a moderation queue fed by the **Signaler** button on every
+  post (Spam, Harassment, False information, Other), with resolve, dismiss,
+  hide and delete actions.
+- **Sécurité** — security checklist, admin accounts, banned accounts, the
+  administrator audit log and a “sign out all devices” control.
+
+### Apply the migrations
+
+In the Supabase SQL editor run, in order:
+
+1. `supabase/migrations/0002_admin.sql` — adds `profiles.is_admin`,
+   `profiles.verified`, `posts.hidden`, initial RLS policies and the
+   first admin guard trigger.
+2. `supabase/migrations/0003_admin_services.sql` — adds the reports queue,
+   audit log, ban fields, hardened RLS and the audited server-side functions.
+
+If you already applied `0002_admin.sql`, only run `0003_admin_services.sql`.
+An admin without the migrations sees a clear migration notice instead of a
+broken panel.
+
+Then promote the first administrator (and use the same console to promote the
+rest):
 
 ```sql
 update public.profiles
@@ -138,10 +161,32 @@ set is_admin = true
 where id = (select id from auth.users where email = 'you@example.com');
 ```
 
-Access is enforced by Supabase RLS; `VITE_ADMIN_EMAILS` (optional,
-comma-separated) only makes the panel visible for those accounts before their
-profile flag is set. Without Supabase env vars the panel runs in local demo
-mode with the built-in demo content.
+### Security model
+
+- Access is enforced by **Supabase Auth + row-level security**; the panel
+  itself is only a UI. `VITE_ADMIN_EMAILS` (optional, comma-separated) only
+  makes the panel visible for those accounts before their profile flag is set.
+- Admin actions that change content use **`security definer` functions**
+  (`admin_set_post_hidden`, `admin_delete_post`, `admin_set_profile_verified`,
+  `admin_set_profile_admin`, `admin_set_profile_banned`,
+  `admin_set_report_status`). The direct admin update/delete policies are
+  intentionally removed, so a browser-side admin cannot quietly edit rows
+  without an audit entry.
+- Every admin action writes to `admin_audit_log`, which administrators can
+  read but cannot edit or delete from the client.
+- Banned members cannot post, edit posts, like or report. A suspension banner
+  appears in the app; RLS is the actual enforcement.
+- Server-side guards prevent self-banning, banning another admin, removing the
+  last admin and self-demotion.
+- Only the public `anon` key is used by the app. **Never ship the
+  `service_role` key** in `.env.local`, the web build or the Android app.
+- Operational hardening: use a strong admin Google account, enable MFA on the
+  Supabase/GitHub accounts, keep redirect URLs restricted to `bverte://login`
+  and your web origin, and review the audit log regularly.
+
+Without Supabase env vars the panel runs in local demo mode with built-in
+content. Reports sent from the demo feed are stored in `localStorage` and appear
+in the demo Signalements tab.
 
 The admin panel has its own warm editorial look and uses Flaticon icons
 (licensed under the Flaticon Free License). The required credits are in

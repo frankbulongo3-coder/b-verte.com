@@ -1,6 +1,6 @@
 import { supabase, supabaseConfigured } from './supabase';
 import { demoPosts, demoProfiles } from './demo';
-import type { Post, Profile } from './types';
+import type { AuditEntry, Post, Profile, Report } from './types';
 
 /**
  * Guest mode: the app is fully open, browsing, liking and publishing work
@@ -21,6 +21,7 @@ export const guestProfile: Profile = {
 const GUEST_POSTS_KEY = 'bv-guest-posts';
 const GUEST_LIKES_KEY = 'bv-guest-likes';
 const DEMO_LIKES_KEY = 'bv-demo-likes';
+const LOCAL_REPORTS_KEY = 'bv-reports';
 
 function readIds(key: string): string[] {
   try {
@@ -36,6 +37,23 @@ function writeIds(key: string, ids: string[]) {
     localStorage.setItem(key, JSON.stringify(ids));
   } catch {
     /* storage unavailable (private mode), guests still work in-session */
+  }
+}
+
+function readLocalReports(): Report[] {
+  try {
+    const value = JSON.parse(localStorage.getItem(LOCAL_REPORTS_KEY) || '[]');
+    return Array.isArray(value) ? (value as Report[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveLocalReports(reports: Report[]) {
+  try {
+    localStorage.setItem(LOCAL_REPORTS_KEY, JSON.stringify(reports));
+  } catch {
+    /* storage unavailable */
   }
 }
 
@@ -258,30 +276,84 @@ export async function createPost(params: {
 export interface AdminData {
   posts: Post[];
   profiles: Profile[];
+  reports: Report[];
+  audit: AuditEntry[];
   /** True when the backend is configured but the admin migration is missing. */
   migrationRequired: boolean;
 }
 
 export async function fetchAdminData(): Promise<AdminData> {
   if (!supabaseConfigured || !supabase) {
+    const now = Date.now();
+    const demoReports: Report[] = [
+      {
+        id: 'demo-report-1',
+        post_id: 'topic000-0000-4000-8000-000000000001',
+        reporter_id: '22222222-2222-4222-8222-222222222222',
+        reason: 'Contenu trompeur',
+        status: 'open',
+        created_at: new Date(now - 3600000).toISOString(),
+      },
+      {
+        id: 'demo-report-2',
+        post_id: 'topic000-0000-4000-8000-000000000004',
+        reporter_id: '66666666-6666-4666-8666-666666666666',
+        reason: 'Spam',
+        status: 'open',
+        created_at: new Date(now - 86400000).toISOString(),
+      },
+    ];
+    const demoAudit: AuditEntry[] = [
+      {
+        id: 2,
+        actor_id: '11111111-1111-4111-8111-111111111111',
+        action: 'hide_post',
+        target_type: 'post',
+        target_id: 'topic000-0000-4000-8000-000000000005',
+        details: { hidden: true },
+        created_at: new Date(now - 7200000).toISOString(),
+      },
+      {
+        id: 1,
+        actor_id: '11111111-1111-4111-8111-111111111111',
+        action: 'verify_user',
+        target_type: 'profile',
+        target_id: '55555555-5555-4555-8555-555555555555',
+        details: { verified: true },
+        created_at: new Date(now - 10800000).toISOString(),
+      },
+    ];
     return {
       posts: sortDesc([...getGuestPosts(), ...demoPosts]),
-      profiles: [...Object.values(demoProfiles), guestProfile],
+      profiles: [
+        ...Object.values(demoProfiles).map((profile, index) => ({
+          ...profile,
+          is_admin: index === 0 ? true : profile.is_admin,
+          verified: index === 0 ? true : profile.verified,
+        })),
+        guestProfile,
+      ],
+      reports: [...readLocalReports(), ...demoReports],
+      audit: demoAudit,
       migrationRequired: false,
     };
   }
 
-  const [postsRes, profilesRes] = await Promise.all([
+  const [postsRes, profilesRes, reportsRes, auditRes] = await Promise.all([
     supabase
       .from('posts')
-      .select('id, author_id, body, media_path, category, created_at, hidden, profiles:author_id(id, display_name, avatar_path, bio, created_at, verified, is_admin), likes(count)')
+      .select('id, author_id, body, media_path, category, created_at, hidden, profiles:author_id(id, display_name, avatar_path, bio, created_at, verified, is_admin, banned), likes(count)')
       .order('created_at', { ascending: false })
       .limit(200),
     supabase.from('profiles').select('*').order('display_name').limit(200),
+    supabase.from('reports').select('*').order('created_at', { ascending: false }).limit(200),
+    supabase.from('admin_audit_log').select('*').order('created_at', { ascending: false }).limit(200),
   ]);
 
   if (postsRes.error) throw postsRes.error;
   if (profilesRes.error) throw profilesRes.error;
+  if (reportsRes.error) throw reportsRes.error;
+  if (auditRes.error) throw auditRes.error;
 
   const posts = ((postsRes.data ?? []) as any[]).map((row) => {
     const likes: any[] = row.likes ?? [];
@@ -302,24 +374,83 @@ export async function fetchAdminData(): Promise<AdminData> {
   return {
     posts,
     profiles: (profilesRes.data ?? []) as Profile[],
+    reports: (reportsRes.data ?? []) as Report[],
+    audit: (auditRes.data ?? []) as AuditEntry[],
     migrationRequired: false,
   };
 }
 
 export async function adminDeletePost(id: string): Promise<void> {
   if (!supabaseConfigured || !supabase) return;
-  const { error } = await supabase.from('posts').delete().eq('id', id);
+  const { error } = await supabase.rpc('admin_delete_post', { p_post_id: id });
   if (error) throw error;
 }
 
 export async function adminSetPostHidden(id: string, hidden: boolean): Promise<void> {
   if (!supabaseConfigured || !supabase) return;
-  const { error } = await supabase.from('posts').update({ hidden }).eq('id', id);
+  const { error } = await supabase.rpc('admin_set_post_hidden', { p_post_id: id, p_hidden: hidden });
   if (error) throw error;
 }
 
 export async function adminSetProfileFlag(id: string, field: 'verified' | 'is_admin', value: boolean): Promise<void> {
   if (!supabaseConfigured || !supabase) return;
-  const { error } = await supabase.from('profiles').update({ [field]: value }).eq('id', id);
+  const { error } = field === 'verified'
+    ? await supabase.rpc('admin_set_profile_verified', { p_profile_id: id, p_verified: value })
+    : await supabase.rpc('admin_set_profile_admin', { p_profile_id: id, p_is_admin: value });
+  if (error) throw error;
+}
+
+export async function adminSetProfileBanned(id: string, banned: boolean, reason: string): Promise<void> {
+  if (!supabaseConfigured || !supabase) return;
+  const { error } = await supabase.rpc('admin_set_profile_banned', {
+    p_profile_id: id,
+    p_banned: banned,
+    p_reason: reason,
+  });
+  if (error) throw error;
+}
+
+export async function adminSetReportStatus(id: string, status: 'resolved' | 'dismissed'): Promise<void> {
+  if (!supabaseConfigured || !supabase) {
+    const reports = readLocalReports();
+    const report = reports.find((item) => item.id === id);
+    if (report) {
+      report.status = status;
+      report.resolved_at = new Date().toISOString();
+      saveLocalReports(reports);
+    }
+    return;
+  }
+  const { error } = await supabase.rpc('admin_set_report_status', { p_report_id: id, p_status: status });
+  if (error) throw error;
+}
+
+export async function reportPost(postId: string, reason: string, userId: string | null): Promise<void> {
+  if (!supabaseConfigured || !supabase) {
+    const reports = readLocalReports();
+    const existing = reports.find(
+      (item) => item.post_id === postId && item.reporter_id === (userId ?? 'guest') && item.status === 'open',
+    );
+    if (existing) {
+      existing.reason = reason;
+      existing.created_at = new Date().toISOString();
+    } else {
+      reports.unshift({
+        id: `local-report-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        post_id: postId,
+        reporter_id: userId ?? 'guest',
+        reason,
+        status: 'open',
+        created_at: new Date().toISOString(),
+      });
+    }
+    saveLocalReports(reports);
+    return;
+  }
+  if (!userId) throw new Error('auth_required');
+  const { error } = await supabase.rpc('report_post', {
+    p_post_id: postId,
+    p_reason: reason.slice(0, 500),
+  });
   if (error) throw error;
 }

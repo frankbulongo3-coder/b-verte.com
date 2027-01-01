@@ -7,6 +7,8 @@ export interface Profile {
   username?: string;
   verified?: boolean;
   is_admin?: boolean;
+  banned?: boolean;
+  banned_reason?: string;
   location?: string;
   organization?: string;
   occupation?: string;
@@ -24,6 +26,27 @@ export interface Post {
   like_count: number;
   liked_by_me: boolean;
   hidden?: boolean;
+}
+
+export interface Report {
+  id: string;
+  post_id: string;
+  reporter_id: string | null;
+  reason: string;
+  status: 'open' | 'resolved' | 'dismissed';
+  created_at: string;
+  resolved_at?: string | null;
+  resolved_by?: string | null;
+}
+
+export interface AuditEntry {
+  id: number;
+  actor_id: string | null;
+  action: string;
+  target_type: string;
+  target_id: string;
+  details?: Record<string, unknown> | null;
+  created_at: string;
 }
 
 /** French relative time, mirroring the live feed ("il y a 3 mois"). */

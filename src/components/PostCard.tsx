@@ -2,12 +2,12 @@ import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   PiCheckCircle, PiBookmarkFill, PiCheck, PiHeartbeat, PiLeaf, PiLightbulb, PiBookmark,
-  PiChatTeardrop, PiPaperPlaneTilt, PiShareNetwork, PiSolarPanel, PiThumbsUp, PiThumbsUpFill,
+  PiChatTeardrop, PiFlag, PiPaperPlaneTilt, PiShareNetwork, PiSolarPanel, PiThumbsUp, PiThumbsUpFill,
 } from 'react-icons/pi';
 import Avatar from './Avatar';
 import { mediaUrl } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
-import { guestProfile, toggleLike } from '../lib/api';
+import { guestProfile, reportPost, toggleLike } from '../lib/api';
 import { type Post, type Profile } from '../lib/types';
 import { useLang, relativeTime, catLabel, localeOf } from '../lib/i18n';
 
@@ -81,6 +81,9 @@ export default function PostCard({ post: initial, linkCard = true }: { post: Pos
     const v = readJson<number>(`bv-shares-${initial.id}`, 0);
     return typeof v === 'number' && v > 0 ? v : 0;
   });
+  const [showReport, setShowReport] = useState(false);
+  const [reportBusy, setReportBusy] = useState(false);
+  const [reportMessage, setReportMessage] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const { user } = useAuth();
   const img = mediaUrl(post.media_path);
@@ -133,6 +136,28 @@ export default function PostCard({ post: initial, linkCard = true }: { post: Pos
     if (!saved) ids.push(post.id);
     try { localStorage.setItem('bv-bookmarks', JSON.stringify(ids)); } catch { /* ignore */ }
     setSaved(!saved);
+  };
+
+  const toggleReport = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setShowReport((open) => !open);
+    setReportMessage(null);
+  };
+
+  const sendReport = async (reason: string) => {
+    if (reportBusy) return;
+    setReportBusy(true);
+    setReportMessage(null);
+    try {
+      await reportPost(post.id, reason, user?.id ?? null);
+      setReportMessage(t.postCard.reportSent);
+      setShowReport(false);
+    } catch (err: any) {
+      setReportMessage(err?.message === 'auth_required' ? t.postCard.reportLogin : t.postCard.reportFailed);
+    } finally {
+      setReportBusy(false);
+    }
   };
 
   const submitComment = (e: React.FormEvent) => {
@@ -267,7 +292,44 @@ export default function PostCard({ post: initial, linkCard = true }: { post: Pos
           >
             {saved ? <PiBookmarkFill size={16} aria-hidden /> : <PiBookmark size={16} aria-hidden />}
           </button>
+          <button
+            type="button"
+            onClick={toggleReport}
+            aria-expanded={showReport}
+            aria-label={t.postCard.reportAria}
+            className={`w-9 h-9 shrink-0 rounded-full flex items-center justify-center transition active:scale-90 ${
+              showReport ? 'bg-red-50 text-red-600' : 'text-neutral-400 hover:bg-red-50 hover:text-red-600'
+            }`}
+          >
+            <PiFlag size={16} aria-hidden />
+          </button>
         </div>
+
+        {showReport && (
+          <div
+            className="mt-2 rounded-2xl bg-appbg ring-1 ring-line p-3"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+            }}
+          >
+            <p className="text-[12px] font-semibold text-neutral-700">{t.postCard.reportTitle}</p>
+            <div className="flex flex-wrap gap-1.5 mt-2">
+              {[t.postCard.reportSpam, t.postCard.reportHarassment, t.postCard.reportFalse, t.postCard.reportOther].map((reason) => (
+                <button
+                  key={reason}
+                  type="button"
+                  disabled={reportBusy}
+                  onClick={() => void sendReport(reason)}
+                  className="rounded-full bg-white ring-1 ring-line px-3 py-1.5 text-[12px] font-semibold text-neutral-600 transition hover:text-brand-800 hover:ring-brand-600/30 active:scale-95 disabled:opacity-50"
+                >
+                  {reason}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+        {reportMessage && <p className="mt-2 px-1 text-[12px] text-muted">{reportMessage}</p>}
 
         {/* Inline comments (Facebook-style thread on the card) */}
         {showComments && (

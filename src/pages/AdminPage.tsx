@@ -1,13 +1,17 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import Avatar from '../components/Avatar';
 import FlaticonIcon from '../components/FlaticonIcon';
 import { useAuth } from '../context/AuthContext';
 import { localeOf, useLang } from '../lib/i18n';
-import { adminDeletePost, adminSetPostHidden, adminSetProfileFlag, fetchAdminData, type AdminData } from '../lib/api';
-import type { Post, Profile } from '../lib/types';
+import {
+  adminDeletePost, adminSetPostHidden, adminSetProfileBanned, adminSetProfileFlag,
+  adminSetReportStatus, fetchAdminData, type AdminData,
+} from '../lib/api';
+import { supabase } from '../lib/supabase';
+import type { AuditEntry, Post, Profile, Report } from '../lib/types';
 
-type Tab = 'posts' | 'members';
+type Tab = 'posts' | 'members' | 'reports' | 'security';
 
 function CreditLine() {
   const { t } = useLang();
@@ -44,6 +48,7 @@ export default function AdminPage() {
   const { t, lang } = useLang();
   const { user, configured, isAdmin, adminReady, loading } = useAuth();
   const locale = localeOf(lang);
+  const navigate = useNavigate();
 
   const [data, setData] = useState<AdminData | null>(null);
   const [loadingData, setLoadingData] = useState(true);
@@ -54,6 +59,17 @@ export default function AdminPage() {
   const [busy, setBusy] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [reload, setReload] = useState(0);
+  const [banTarget, setBanTarget] = useState<Profile | null>(null);
+  const [banReason, setBanReason] = useState('');
+  const [sessionMessage, setSessionMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    const meta = document.createElement('meta');
+    meta.name = 'robots';
+    meta.content = 'noindex, nofollow';
+    document.head.appendChild(meta);
+    return () => meta.remove();
+  }, []);
 
   const allowed = !configured || (Boolean(user) && adminReady && isAdmin);
 
@@ -70,9 +86,8 @@ export default function AdminPage() {
       .catch((e: any) => {
         if (!alive) return;
         const msg = String(e?.message || e || '');
-        const missingColumn = /column .*does not exist|schema cache|is_admin|hidden/i.test(msg)
-          && /column|schema cache|does not exist/i.test(msg);
-        if (missingColumn) {
+        const missingSchema = /column .*does not exist|schema cache|relation .*does not exist/i.test(msg);
+        if (missingSchema) {
           setMigration(true);
           setError(null);
         } else {
@@ -90,11 +105,15 @@ export default function AdminPage() {
 
   const stats = useMemo(() => {
     const posts = data?.posts ?? [];
+    const reports = data?.reports ?? [];
     return {
       posts: posts.length,
       hidden: posts.filter((p) => p.hidden).length,
       members: data?.profiles.length ?? 0,
       likes: posts.reduce((sum, p) => sum + p.like_count, 0),
+      openReports: reports.filter((r) => r.status === 'open').length,
+      banned: data?.profiles.filter((p) => p.banned).length ?? 0,
+      admins: data?.profiles.filter((p) => p.is_admin).length ?? 0,
     };
   }, [data]);
 
@@ -117,6 +136,51 @@ export default function AdminPage() {
     );
   }, [data, query]);
 
+  const filteredReports = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const reports = data?.reports ?? [];
+    if (!q) return reports;
+    return reports.filter((report) => {
+      const post = data?.posts.find((item) => item.id === report.post_id);
+      const reporter = data?.profiles.find((item) => item.id === report.reporter_id);
+      return (
+        report.reason.toLowerCase().includes(q) ||
+        (post?.body || '').toLowerCase().includes(q) ||
+        (post?.author?.display_name || '').toLowerCase().includes(q) ||
+        (reporter?.display_name || '').toLowerCase().includes(q)
+      );
+    });
+  }, [data, query]);
+
+  const adminAccounts = useMemo(() => (data?.profiles ?? []).filter((p) => p.is_admin), [data]);
+  const bannedAccounts = useMemo(() => (data?.profiles ?? []).filter((p) => p.banned), [data]);
+
+  const postForReport = (report: Report) => data?.posts.find((item) => item.id === report.post_id);
+  const reportReporter = (report: Report) => data?.profiles.find((item) => item.id === report.reporter_id);
+  const profileLabel = (id: string | null) => data?.profiles.find((item) => item.id === id)?.display_name || t.common.guestName;
+
+  const pushAudit = (action: string, targetType: string, targetId: string) => {
+    setData((d) =>
+      d
+        ? {
+            ...d,
+            audit: [
+              {
+                id: Date.now() + Math.random(),
+                actor_id: user?.id ?? 'demo-admin',
+                action,
+                target_type: targetType,
+                target_id: targetId,
+                details: {},
+                created_at: new Date().toISOString(),
+              },
+              ...d.audit,
+            ].slice(0, 200),
+          }
+        : d,
+    );
+  };
+
   const act = async (id: string, fn: () => Promise<void>, apply: () => void) => {
     setBusy(id);
     setActionError(null);
@@ -135,20 +199,34 @@ export default function AdminPage() {
     void act(
       `delete-${post.id}`,
       () => adminDeletePost(post.id),
-      () => setData((d) => (d ? { ...d, posts: d.posts.filter((p) => p.id !== post.id) } : d)),
+      () => {
+        setData((d) =>
+          d
+            ? {
+                ...d,
+                posts: d.posts.filter((p) => p.id !== post.id),
+                reports: d.reports.filter((r) => r.post_id !== post.id),
+              }
+            : d,
+        );
+        pushAudit('delete_post', 'post', post.id);
+      },
     );
   };
 
   const toggleHidden = (post: Post) => {
+    const nextHidden = !post.hidden;
     void act(
       `hide-${post.id}`,
-      () => adminSetPostHidden(post.id, !post.hidden),
-      () =>
+      () => adminSetPostHidden(post.id, nextHidden),
+      () => {
         setData((d) =>
           d
-            ? { ...d, posts: d.posts.map((p) => (p.id === post.id ? { ...p, hidden: !p.hidden } : p)) }
+            ? { ...d, posts: d.posts.map((p) => (p.id === post.id ? { ...p, hidden: nextHidden } : p)) }
             : d,
-        ),
+        );
+        pushAudit(nextHidden ? 'hide_post' : 'unhide_post', 'post', post.id);
+      },
     );
   };
 
@@ -156,12 +234,14 @@ export default function AdminPage() {
     void act(
       `verify-${profile.id}`,
       () => adminSetProfileFlag(profile.id, 'verified', !profile.verified),
-      () =>
+      () => {
         setData((d) =>
           d
             ? { ...d, profiles: d.profiles.map((p) => (p.id === profile.id ? { ...p, verified: !p.verified } : p)) }
             : d,
-        ),
+        );
+        pushAudit(profile.verified ? 'unverify_user' : 'verify_user', 'profile', profile.id);
+      },
     );
   };
 
@@ -171,13 +251,112 @@ export default function AdminPage() {
     void act(
       `admin-${profile.id}`,
       () => adminSetProfileFlag(profile.id, 'is_admin', !profile.is_admin),
-      () =>
+      () => {
         setData((d) =>
           d
             ? { ...d, profiles: d.profiles.map((p) => (p.id === profile.id ? { ...p, is_admin: !p.is_admin } : p)) }
             : d,
-        ),
+        );
+        pushAudit(profile.is_admin ? 'demote_admin' : 'promote_admin', 'profile', profile.id);
+      },
     );
+  };
+
+  const resolveReport = (report: Report, status: 'resolved' | 'dismissed') => {
+    void act(
+      `report-${report.id}`,
+      () => adminSetReportStatus(report.id, status),
+      () => {
+        setData((d) =>
+          d
+            ? {
+                ...d,
+                reports: d.reports.map((r) =>
+                  r.id === report.id
+                    ? { ...r, status, resolved_at: new Date().toISOString(), resolved_by: user?.id ?? null }
+                    : r,
+                ),
+              }
+            : d,
+        );
+        pushAudit(status === 'resolved' ? 'resolve_report' : 'dismiss_report', 'report', report.id);
+      },
+    );
+  };
+
+  const openBan = (profile: Profile) => {
+    if (profile.id === user?.id || profile.is_admin) {
+      setActionError(t.admin.cannotBanAdmin);
+      return;
+    }
+    setBanReason('');
+    setBanTarget(profile);
+  };
+
+  const confirmBan = () => {
+    if (!banTarget) return;
+    if (!banReason.trim()) {
+      setActionError(t.admin.banReasonRequired);
+      return;
+    }
+    const target = banTarget;
+    const reason = banReason.trim();
+    void act(
+      `ban-${target.id}`,
+      () => adminSetProfileBanned(target.id, true, reason),
+      () => {
+        setData((d) =>
+          d
+            ? {
+                ...d,
+                profiles: d.profiles.map((p) =>
+                  p.id === target.id ? { ...p, banned: true, banned_reason: reason } : p,
+                ),
+              }
+            : d,
+        );
+        pushAudit('ban_user', 'profile', target.id);
+        setBanTarget(null);
+        setBanReason('');
+      },
+    );
+  };
+
+  const unbanMember = (profile: Profile) => {
+    void act(
+      `unban-${profile.id}`,
+      () => adminSetProfileBanned(profile.id, false, ''),
+      () => {
+        setData((d) =>
+          d
+            ? {
+                ...d,
+                profiles: d.profiles.map((p) =>
+                  p.id === profile.id ? { ...p, banned: false, banned_reason: '' } : p,
+                ),
+              }
+            : d,
+        );
+        pushAudit('unban_user', 'profile', profile.id);
+      },
+    );
+  };
+
+  const signOutEverywhere = async () => {
+    if (!window.confirm(t.admin.signOutAllConfirm)) return;
+    if (!supabase) return;
+    setBusy('signout-all');
+    setActionError(null);
+    try {
+      const { error } = await supabase.auth.signOut({ scope: 'global' });
+      if (error) throw error;
+      setSessionMessage(t.admin.signOutAllDone);
+      navigate('/feed', { replace: true });
+    } catch (e: any) {
+      setActionError(`${t.admin.actionError}${e?.message || ''}`);
+    } finally {
+      setBusy(null);
+    }
   };
 
   // ----- access gates -----
@@ -196,6 +375,9 @@ export default function AdminPage() {
   }
   if (configured && !adminReady) return <Gate title={t.admin.title} text="…" />;
   if (configured && !isAdmin) return <Gate title={t.admin.deniedTitle} text={t.admin.deniedText} />;
+
+  const searchPlaceholder =
+    tab === 'posts' ? t.admin.searchPosts : tab === 'members' ? t.admin.searchMembers : t.admin.searchReports;
 
   const StatCard = ({
     tone,
@@ -295,43 +477,63 @@ export default function AdminPage() {
               <span className="bv-admin-kicker">BVERTE</span>
             </div>
 
-            <section className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+            <section className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
               <StatCard tone="bv-admin-tone-a" icon="posts" label={t.admin.statPosts} value={stats.posts} tint="#2f5133" />
               <StatCard tone="bv-admin-tone-b" icon="members" label={t.admin.statMembers} value={stats.members} tint="#2f5133" />
               <StatCard tone="bv-admin-tone-c" icon="heart" label={t.admin.statLikes} value={stats.likes} />
               <StatCard tone="bv-admin-tone-d" icon="hidden" label={t.admin.statHidden} value={stats.hidden} tint="#8b4d2d" />
+              <StatCard tone="bv-admin-tone-e" icon="warning" label={t.admin.statReports} value={stats.openReports} />
+              <StatCard tone="bv-admin-tone-f" icon="shield" label={t.admin.statBanned} value={stats.banned} />
             </section>
 
             <div className="flex flex-col gap-4 pt-1 sm:flex-row sm:items-end">
-              <div className="flex items-end gap-6" role="tablist" aria-label={t.admin.title}>
-                {(['posts', 'members'] as Tab[]).map((value) => (
-                  <button
-                    key={value}
-                    role="tab"
-                    aria-selected={tab === value}
-                    onClick={() => { setTab(value); setQuery(''); }}
-                    className={`bv-admin-tab ${tab === value ? 'is-active' : ''}`}
-                  >
-                    {value === 'posts' ? t.admin.tabPosts : t.admin.tabMembers}
-                    <sup>{value === 'posts' ? stats.posts : stats.members}</sup>
-                  </button>
-                ))}
+              <div className="flex flex-wrap items-end gap-x-6 gap-y-2" role="tablist" aria-label={t.admin.title}>
+                {(['posts', 'members', 'reports', 'security'] as Tab[]).map((value) => {
+                  const label = value === 'posts'
+                    ? t.admin.tabPosts
+                    : value === 'members'
+                      ? t.admin.tabMembers
+                      : value === 'reports'
+                        ? t.admin.tabReports
+                        : t.admin.tabSecurity;
+                  const count = value === 'posts'
+                    ? stats.posts
+                    : value === 'members'
+                      ? stats.members
+                      : value === 'reports'
+                        ? stats.openReports
+                        : stats.admins;
+                  return (
+                    <button
+                      key={value}
+                      role="tab"
+                      aria-selected={tab === value}
+                      onClick={() => { setTab(value); setQuery(''); }}
+                      className={`bv-admin-tab ${tab === value ? 'is-active' : ''}`}
+                    >
+                      {label}
+                      <sup>{count}</sup>
+                    </button>
+                  );
+                })}
               </div>
-              <label className="relative w-full sm:ml-auto sm:w-64">
-                <FlaticonIcon
-                  name="search"
-                  size={15}
-                  tint="#8a7a5e"
-                  className="absolute left-0 top-1/2 -translate-y-1/2"
-                />
-                <input
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder={tab === 'posts' ? t.admin.searchPosts : t.admin.searchMembers}
-                  aria-label={tab === 'posts' ? t.admin.searchPosts : t.admin.searchMembers}
-                  className="bv-admin-search"
-                />
-              </label>
+              {tab !== 'security' && (
+                <label className="relative w-full sm:ml-auto sm:w-64">
+                  <FlaticonIcon
+                    name="search"
+                    size={15}
+                    tint="#8a7a5e"
+                    className="absolute left-0 top-1/2 -translate-y-1/2"
+                  />
+                  <input
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder={searchPlaceholder}
+                    aria-label={searchPlaceholder}
+                    className="bv-admin-search"
+                  />
+                </label>
+              )}
             </div>
 
             {actionError && (
@@ -428,6 +630,11 @@ export default function AdminPage() {
                               <FlaticonIcon name="crown" size={13} /> {t.admin.adminBadge}
                             </span>
                           )}
+                          {profile.banned && (
+                            <span className="bv-admin-stamp text-[#b4532a]">
+                              <FlaticonIcon name="hidden" size={12} tint="currentColor" /> {t.admin.bannedBadge}
+                            </span>
+                          )}
                         </div>
                         <p className="bv-admin-italic mt-0.5 truncate text-[12.5px]">
                           {profile.username ? `@${profile.username}` : profile.id.slice(0, 8)}
@@ -456,9 +663,275 @@ export default function AdminPage() {
                         <FlaticonIcon name="crown" size={15} />
                         {profile.is_admin ? t.admin.removeAdmin : t.admin.makeAdmin}
                       </button>
+                      {profile.banned ? (
+                        <button
+                          type="button"
+                          onClick={() => unbanMember(profile)}
+                          disabled={busy !== null}
+                          className="bv-admin-action disabled:opacity-40"
+                        >
+                          <FlaticonIcon name="shield" size={15} />
+                          {t.admin.unban}
+                        </button>
+                      ) : profile.id !== user?.id && !profile.is_admin ? (
+                        <button
+                          type="button"
+                          onClick={() => openBan(profile)}
+                          disabled={busy !== null}
+                          className="bv-admin-action is-danger disabled:opacity-40"
+                        >
+                          <FlaticonIcon name="warning" size={15} />
+                          {t.admin.ban}
+                        </button>
+                      ) : null}
                     </div>
                   </article>
                 ))}
+              </div>
+            )}
+
+            {tab === 'reports' && (
+              <div className="space-y-3.5">
+                {filteredReports.length === 0 && (
+                  <p className="bv-admin-paper bv-admin-serif px-4 py-8 text-center text-[15px] text-[#7c6a52]">
+                    {t.admin.noReports}
+                  </p>
+                )}
+                {filteredReports.map((report) => {
+                  const post = postForReport(report);
+                  const reporter = reportReporter(report);
+                  const statusLabel = report.status === 'open'
+                    ? t.admin.open
+                    : report.status === 'resolved'
+                      ? t.admin.resolved
+                      : t.admin.dismissed;
+                  const statusColor = report.status === 'open'
+                    ? 'text-[#8a5a1f]'
+                    : report.status === 'resolved'
+                      ? 'text-[#1f5e3d]'
+                      : 'text-[#7c6a52]';
+                  return (
+                    <article key={report.id} className="bv-admin-paper">
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                        <span className={`bv-admin-stamp ${statusColor}`}>
+                          <FlaticonIcon
+                            name={report.status === 'open' ? 'warning' : report.status === 'resolved' ? 'verify' : 'hidden'}
+                            size={13}
+                            tint={report.status === 'dismissed' ? 'currentColor' : undefined}
+                          />
+                          {statusLabel}
+                        </span>
+                        <span className="bv-admin-kicker">
+                          {t.admin.reportedOn}{' '}
+                          {new Date(report.created_at).toLocaleDateString(locale, { day: '2-digit', month: 'short', year: 'numeric' })}
+                        </span>
+                        <span className="bv-admin-kicker">
+                          {t.admin.reportedBy} {reporter?.display_name || t.common.guestName}
+                        </span>
+                      </div>
+                      <p className="mt-3 bv-admin-serif text-[14px] font-semibold text-[#2c2418]">
+                        {t.admin.reportReason} : {report.reason || '—'}
+                      </p>
+                      {post && (
+                        <div className="mt-3 border-t border-dashed border-[#decfb4] pt-3">
+                          <p className="bv-admin-kicker">{t.admin.reportOnPost}</p>
+                          <div className="mt-1 flex items-start gap-2">
+                            <Avatar profile={post.author} size={32} showVerified={false} />
+                            <div className="min-w-0">
+                              <p className="bv-admin-serif text-[14px] font-bold">{post.author?.display_name}</p>
+                              <p className="bv-admin-post-body">{post.body}</p>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                      <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-dashed border-[#decfb4] pt-3">
+                        {report.status === 'open' && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => resolveReport(report, 'resolved')}
+                              disabled={busy !== null}
+                              className="bv-admin-action disabled:opacity-40"
+                            >
+                              <FlaticonIcon name="verify" size={15} /> {t.admin.resolve}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => resolveReport(report, 'dismissed')}
+                              disabled={busy !== null}
+                              className="bv-admin-action disabled:opacity-40"
+                            >
+                              <FlaticonIcon name="hidden" size={15} tint="currentColor" /> {t.admin.dismiss}
+                            </button>
+                          </>
+                        )}
+                        {post && report.status === 'open' && (
+                          <button
+                            type="button"
+                            onClick={() => toggleHidden(post)}
+                            disabled={busy !== null}
+                            className="bv-admin-action disabled:opacity-40"
+                          >
+                            <FlaticonIcon name="hidden" size={15} tint="currentColor" />
+                            {post.hidden ? t.admin.unhide : t.admin.hide}
+                          </button>
+                        )}
+                        {post && (
+                          <button
+                            type="button"
+                            onClick={() => removePost(post)}
+                            disabled={busy !== null}
+                            className="bv-admin-action is-danger disabled:opacity-40"
+                          >
+                            <FlaticonIcon name="trash" size={15} tint="currentColor" /> {t.admin.delete}
+                          </button>
+                        )}
+                        {post && (
+                          <Link to={`/post/${post.id}`} className="bv-admin-action">
+                            <FlaticonIcon name="post" size={15} tint="currentColor" /> {t.admin.viewPost}
+                          </Link>
+                        )}
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+
+            {tab === 'security' && (
+              <div className="space-y-4">
+                <section className="bv-admin-paper">
+                  <h3 className="bv-admin-serif text-[1.25rem] font-bold">{t.admin.securityTitle}</h3>
+                  <p className="bv-admin-italic mt-1 text-[14px]">{t.admin.securitySubtitle}</p>
+                  <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                    {[
+                      { title: t.admin.secAuth, desc: t.admin.secAuthDesc },
+                      { title: t.admin.secRls, desc: t.admin.secRlsDesc },
+                      { title: t.admin.secRpc, desc: t.admin.secRpcDesc },
+                      { title: t.admin.secAudit, desc: t.admin.secAuditDesc },
+                      { title: t.admin.secBan, desc: t.admin.secBanDesc },
+                      { title: t.admin.secSecret, desc: t.admin.secSecretDesc },
+                      { title: t.admin.secMigration, desc: t.admin.secMigrationDesc },
+                    ].map((item) => (
+                      <div key={item.title} className="flex items-start gap-3">
+                        <FlaticonIcon name="verify" size={20} className="mt-0.5 shrink-0" />
+                        <div>
+                          <p className="bv-admin-serif text-[14px] font-bold">{item.title}</p>
+                          <p className="text-[12px] text-[#7c6a52] leading-snug">{item.desc}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+
+                {configured && user && (
+                  <section className="bv-admin-paper">
+                    <h3 className="bv-admin-serif text-[1.15rem] font-bold">{t.admin.sessionTitle}</h3>
+                    <p className="bv-admin-italic mt-1 text-[13px]">
+                      {t.admin.signedInAs.replace('{email}', user.email || '—')}
+                    </p>
+                    <p className="mt-2 text-[12px] text-[#7c6a52]">{t.admin.signOutAllHelp}</p>
+                    <div className="mt-3 flex flex-wrap items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() => void signOutEverywhere()}
+                        disabled={busy !== null}
+                        className="bv-admin-action is-danger disabled:opacity-40"
+                      >
+                        <FlaticonIcon name="shield" size={15} /> {t.admin.signOutAll}
+                      </button>
+                      {sessionMessage && <span className="text-[12px] text-[#1f5e3d]">{sessionMessage}</span>}
+                    </div>
+                  </section>
+                )}
+
+                <section className="bv-admin-paper">
+                  <h3 className="bv-admin-serif text-[1.15rem] font-bold">{t.admin.adminAccounts}</h3>
+                  {adminAccounts.length === 0 ? (
+                    <p className="mt-3 text-[13px] text-[#7c6a52]">{t.admin.noAdmins}</p>
+                  ) : (
+                    <div className="mt-3 space-y-3">
+                      {adminAccounts.map((profile) => (
+                        <div key={profile.id} className="flex items-center gap-3">
+                          <Avatar profile={profile} size={36} showVerified={false} />
+                          <div className="min-w-0 flex-1">
+                            <p className="bv-admin-serif truncate text-[14px] font-bold">{profile.display_name}</p>
+                            <p className="truncate text-[11px] text-[#7c6a52]">
+                              {profile.username ? `@${profile.username}` : profile.id.slice(0, 8)}
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => toggleAdmin(profile)}
+                            disabled={busy !== null || profile.id === user?.id}
+                            className="bv-admin-action is-danger text-[12px] disabled:opacity-40"
+                          >
+                            <FlaticonIcon name="crown" size={14} /> {t.admin.removeAdmin}
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </section>
+
+                <section className="bv-admin-paper">
+                  <h3 className="bv-admin-serif text-[1.15rem] font-bold">{t.admin.bannedAccounts}</h3>
+                  {bannedAccounts.length === 0 ? (
+                    <p className="mt-3 text-[13px] text-[#7c6a52]">{t.admin.noBanned}</p>
+                  ) : (
+                    <div className="mt-3 space-y-3">
+                      {bannedAccounts.map((profile) => (
+                        <div key={profile.id} className="flex items-center gap-3">
+                          <Avatar profile={profile} size={36} showVerified={false} />
+                          <div className="min-w-0 flex-1">
+                            <p className="bv-admin-serif truncate text-[14px] font-bold">{profile.display_name}</p>
+                            <p className="truncate text-[11px] text-[#7c6a52]">{profile.banned_reason || '—'}</p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => unbanMember(profile)}
+                            disabled={busy !== null}
+                            className="bv-admin-action disabled:opacity-40"
+                          >
+                            <FlaticonIcon name="shield" size={14} /> {t.admin.unban}
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </section>
+
+                <section className="bv-admin-paper">
+                  <h3 className="bv-admin-serif text-[1.15rem] font-bold">{t.admin.auditTitle}</h3>
+                  {data.audit.length === 0 ? (
+                    <p className="mt-3 text-[13px] text-[#7c6a52]">{t.admin.noAudit}</p>
+                  ) : (
+                    <ol className="mt-3 space-y-3">
+                      {data.audit.slice(0, 30).map((entry) => {
+                        const actor = data.profiles.find((profile) => profile.id === entry.actor_id)?.display_name
+                          || (entry.actor_id === 'demo-admin' ? t.admin.adminBadge : '—');
+                        const target = entry.target_type === 'post'
+                          ? t.admin.targetPost
+                          : entry.target_type === 'profile'
+                            ? t.admin.targetProfile
+                            : t.admin.targetReport;
+                        const action = (t.admin.actions as Record<string, string>)[entry.action] || t.admin.actions.unknown;
+                        return (
+                          <li key={entry.id} className="flex items-start gap-3">
+                            <FlaticonIcon name="shield" size={16} className="mt-0.5 shrink-0" />
+                            <div className="min-w-0 flex-1">
+                              <p className="text-[13px] font-semibold text-[#2c2418]">{action}</p>
+                              <p className="truncate text-[11px] text-[#7c6a52]">
+                                {target} · {actor} ·{' '}
+                                {new Date(entry.created_at).toLocaleDateString(locale, { day: '2-digit', month: 'short', year: 'numeric' })}
+                              </p>
+                            </div>
+                          </li>
+                        );
+                      })}
+                    </ol>
+                  )}
+                </section>
               </div>
             )}
           </>
@@ -468,6 +941,55 @@ export default function AdminPage() {
           <CreditLine />
         </footer>
       </div>
+
+      {banTarget && (
+        <div
+          className="fixed inset-0 z-[80] flex items-center justify-center bg-black/40 px-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="ban-title"
+        >
+          <div className="bv-admin-hero w-full max-w-md p-5 shadow-xl">
+            <h3 id="ban-title" className="bv-admin-serif text-[1.35rem] font-bold">
+              {t.admin.banTitle}
+            </h3>
+            <p className="bv-admin-italic mt-2 text-[14px] leading-relaxed">{t.admin.banText}</p>
+            <p className="mt-2 text-[13px] font-semibold text-[#2c2418]">{banTarget.display_name}</p>
+            <label className="bv-admin-kicker mt-4 block" htmlFor="ban-reason">
+              {t.admin.banReason}
+            </label>
+            <textarea
+              id="ban-reason"
+              value={banReason}
+              onChange={(e) => setBanReason(e.target.value)}
+              rows={3}
+              placeholder={t.admin.banReasonPlaceholder}
+              className="mt-1 w-full rounded-xl border border-[#dccfb6] bg-white p-3 text-[14px] text-[#2c2418] outline-none focus:border-[#1f5e3d]"
+            />
+            {actionError && <p className="mt-2 text-[12px] text-[#8a3f25]">{actionError}</p>}
+            <div className="mt-4 flex justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setBanTarget(null);
+                  setBanReason('');
+                }}
+                className="bv-admin-action text-[13px]"
+              >
+                {t.admin.cancel}
+              </button>
+              <button
+                type="button"
+                onClick={confirmBan}
+                disabled={busy !== null}
+                className="inline-flex items-center justify-center rounded-full bg-[#b4532a] px-5 py-2 font-display text-[13px] font-bold text-white transition hover:bg-[#96401e] disabled:opacity-50"
+              >
+                {t.admin.banConfirm}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

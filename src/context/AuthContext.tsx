@@ -9,6 +9,8 @@ interface AuthState {
   configured: boolean;
   isAdmin: boolean;
   adminReady: boolean;
+  isBanned: boolean;
+  bannedReason: string;
   signOut: () => Promise<void>;
 }
 
@@ -26,6 +28,8 @@ const Ctx = createContext<AuthState>({
   configured: supabaseConfigured,
   isAdmin: false,
   adminReady: false,
+  isBanned: false,
+  bannedReason: '',
   signOut: async () => {},
 });
 
@@ -34,6 +38,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(supabaseConfigured);
   const [isAdmin, setIsAdmin] = useState(false);
   const [adminReady, setAdminReady] = useState(false);
+  const [isBanned, setIsBanned] = useState(false);
+  const [bannedReason, setBannedReason] = useState('');
 
   useEffect(() => {
     if (!supabase) {
@@ -54,10 +60,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // No backend: the local demo lets you preview the admin screens.
       setIsAdmin(true);
       setAdminReady(true);
+      setIsBanned(false);
+      setBannedReason('');
       return;
     }
     if (!session?.user) {
       setIsAdmin(false);
+      setIsBanned(false);
+      setBannedReason('');
       setAdminReady(true);
       return;
     }
@@ -65,18 +75,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setAdminReady(false);
     supabase
       .from('profiles')
-      .select('is_admin')
+      .select('is_admin, banned, banned_reason')
       .eq('id', session.user.id)
       .maybeSingle()
       .then(
         ({ data, error }) => {
           if (!alive) return;
-          setIsAdmin((!error && Boolean((data as { is_admin?: boolean } | null)?.is_admin)) || emailAdmin);
+          const row = data as { is_admin?: boolean; banned?: boolean; banned_reason?: string } | null;
+          setIsAdmin((!error && Boolean(row?.is_admin)) || emailAdmin);
+          setIsBanned(!error && Boolean(row?.banned));
+          setBannedReason(!error ? row?.banned_reason || '' : '');
           setAdminReady(true);
         },
         () => {
           if (!alive) return;
           setIsAdmin(emailAdmin);
+          setIsBanned(false);
+          setBannedReason('');
           setAdminReady(true);
         },
       );
@@ -91,7 +106,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <Ctx.Provider value={{ user: session?.user ?? null, session, loading, configured: supabaseConfigured, isAdmin, adminReady, signOut }}>
+    <Ctx.Provider
+      value={{
+        user: session?.user ?? null,
+        session,
+        loading,
+        configured: supabaseConfigured,
+        isAdmin,
+        adminReady,
+        isBanned,
+        bannedReason,
+        signOut,
+      }}
+    >
       {children}
     </Ctx.Provider>
   );
