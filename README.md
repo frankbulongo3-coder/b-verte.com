@@ -261,6 +261,11 @@ larger phone videos.
 `npm run build` → deploy `dist/` anywhere static (Vercel/Netlify/GitHub
 Pages), set `VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY` at build time.
 
+PWA installation requires **HTTPS** (a local `http://192.168…` address will not
+show a working install prompt). The app ships 192/512 PNG icons, a maskable
+icon, a standalone manifest, a service worker and a fallback
+“Add to Home screen” hint for browsers without the native prompt.
+
 ## Android app / APK
 
 The project includes a Capacitor 7 Android shell (`android/`) with the
@@ -304,6 +309,11 @@ Notes:
 - The generated APK is a **debug** build, installable on a phone with
   "Install unknown apps" enabled. For a Play Store/release build, create a
   keystore and configure `android/app/build.gradle` signing.
+- If installation is refused: allow **Install unknown apps** for the
+  browser/file manager, choose **Install anyway** if Play Protect asks, and
+  uninstall an older BVERTE if Android reports a package/signature conflict.
+  The APK cannot be installed on an iPhone; use the HTTPS site's
+  **Add to Home Screen** instead.
 - The app icon and splash screen sources are in `assets/`
   (`icon-only.png`, `icon-foreground.png`, `icon-background.png`, `splash.png`,
   `splash-dark.png`). After changing them, run `npm run android:assets`, then
