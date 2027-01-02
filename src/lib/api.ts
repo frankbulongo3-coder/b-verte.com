@@ -1,5 +1,7 @@
 import { supabase, supabaseConfigured } from './supabase';
 import { demoPosts, demoProfiles } from './demo';
+import { storeLocalMedia } from './localMedia';
+import { mediaKind, mediaMime, mediaTooLarge, normalizedMediaFile } from './mediaLimits';
 import type { AuditEntry, Post, Profile, Report } from './types';
 import type { AlertItem } from './showcase';
 
@@ -245,9 +247,26 @@ function fileToDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result));
-    reader.onerror = () => reject(new Error("Impossible de lire l'image."));
+    reader.onerror = () => reject(new Error('Impossible de lire le fichier.'));
     reader.readAsDataURL(file);
   });
+}
+
+function fileExtension(file: File): string {
+  const kind = mediaKind(file);
+  const fromName = file.name.includes('.') ? file.name.split('.').pop()?.toLowerCase() : '';
+  if (fromName && /^[a-z0-9]{2,5}$/.test(fromName)) return fromName;
+  const type = file.type.toLowerCase();
+  if (type === 'video/mp4') return 'mp4';
+  if (type === 'video/quicktime') return 'mov';
+  if (type === 'video/webm') return 'webm';
+  if (type === 'video/3gpp') return '3gp';
+  if (type === 'video/x-m4v') return 'm4v';
+  if (type === 'image/png') return 'png';
+  if (type === 'image/webp') return 'webp';
+  if (type === 'image/gif') return 'gif';
+  if (type === 'image/heic' || type === 'image/heif') return 'heic';
+  return kind === 'video' ? 'mp4' : 'jpg';
 }
 
 export async function createPost(params: {
@@ -257,17 +276,26 @@ export async function createPost(params: {
   category?: string;
 }): Promise<Post> {
   const body = params.body.trim();
-  if (!body) throw new Error('Le texte de la publication est requis.');
+  const file = params.file ? normalizedMediaFile(params.file) : null;
+  if (!body && !file) throw new Error('Ajoute un texte ou un média pour publier.');
+  if (file) {
+    const tooLarge = mediaTooLarge(file);
+    if (tooLarge === 'video') throw new Error('La vidéo est trop volumineuse.');
+    if (tooLarge === 'image') throw new Error("L'image est trop volumineuse.");
+  }
+  const media_type = file
+    ? mediaMime(file) || (mediaKind(file) === 'video' ? 'video/mp4' : 'image/jpeg')
+    : null;
 
   // Logged-in users publish to Supabase; guests publish locally (no account).
   if (supabaseConfigured && supabase && params.authorId) {
     let mediaPath: string | null = null;
-    if (params.file) {
-      const ext = params.file.name.split('.').pop()?.toLowerCase() || 'jpg';
+    if (file) {
+      const ext = fileExtension(file);
       mediaPath = `${params.authorId}/${crypto.randomUUID()}.${ext}`;
       const { error: upErr } = await supabase.storage
         .from('media')
-        .upload(mediaPath, params.file, { contentType: params.file.type || undefined });
+        .upload(mediaPath, file, { contentType: media_type || undefined });
       if (upErr) throw upErr;
     }
     const { data, error } = await supabase
@@ -279,6 +307,7 @@ export async function createPost(params: {
     const { data: profile } = await supabase.from('profiles').select('*').eq('id', params.authorId).single();
     return {
       ...(data as any),
+      media_type,
       author: (profile as Profile) ?? { id: params.authorId, display_name: 'Vous', avatar_path: null, bio: '', created_at: (data as any).created_at },
       like_count: 0,
       liked_by_me: false,
@@ -286,7 +315,11 @@ export async function createPost(params: {
   }
 
   // Guest / demo-mode local publish, persisted in this browser only.
-  const media_path = params.file ? await fileToDataUrl(params.file) : null;
+  const media_path = file
+    ? mediaKind(file) === 'video'
+      ? await storeLocalMedia(file)
+      : await fileToDataUrl(file)
+    : null;
   const author: Profile = params.authorId
     ? { id: params.authorId, display_name: 'Vous', avatar_path: null, bio: '', created_at: new Date().toISOString() }
     : guestProfile;
@@ -295,6 +328,7 @@ export async function createPost(params: {
     author_id: author.id,
     body,
     media_path,
+    media_type,
     category: params.category ?? 'Vert',
     created_at: new Date().toISOString(),
     author,

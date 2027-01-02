@@ -1,13 +1,16 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
-  PiArrowLeft, PiCamera, PiCheckCircle, PiGlobeHemisphereEast, PiFloppyDisk, PiHash, PiImage, PiLeaf, PiMapPin, PiWarning, PiUser, PiUsersThree, PiVideoCamera,
+  PiArrowLeft, PiCamera, PiCheckCircle, PiGlobeHemisphereEast, PiFloppyDisk, PiHash, PiImage, PiLeaf, PiMapPin, PiWarning, PiUser, PiUsersThree, PiVideoCamera, PiX,
 } from 'react-icons/pi';
 import { useAuth } from '../context/AuthContext';
 import { createPost } from '../lib/api';
 import { useLang, catLabel } from '../lib/i18n';
 import DrcMap from '../components/DrcMap';
 import { DRC_CITIES } from '../lib/drc';
+import {
+  MAX_IMAGE_MB, MAX_VIDEO_MB, mediaKind, mediaTooLarge, normalizedMediaFile,
+} from '../lib/mediaLimits';
 
 const TYPES = [
   { id: 'texte', label: 'Texte', icon: <PiLeaf size={13} aria-hidden /> },
@@ -30,7 +33,10 @@ export default function NewPostPage() {
   const { t, lang } = useLang();
   const { user } = useAuth();
   const navigate = useNavigate();
-  const [type, setType] = useState<string>('texte');
+  const [searchParams] = useSearchParams();
+  const requestedType = searchParams.get('type');
+  const initialType = TYPES.some((item) => item.id === requestedType) ? requestedType! : 'texte';
+  const [type, setType] = useState<string>(initialType);
   const [topic, setTopic] = useState('Climat');
   const [audience, setAudience] = useState('public');
   const [body, setBody] = useState('');
@@ -54,16 +60,47 @@ export default function NewPostPage() {
         setTopic(d.topic || 'Climat');
         setLocation(d.location || '');
         setHashtags(d.hashtags || '');
-        setType(d.type || 'texte');
+        setType(TYPES.some((item) => item.id === requestedType) ? requestedType! : d.type || 'texte');
         setDraftRestored(true);
       }
     } catch { /* ignore */ }
-  }, []);
+  }, [requestedType]);
 
   const onFile = (f: File | null) => {
-    setFile(f);
-    setPreview(f ? URL.createObjectURL(f) : null);
+    if (!f) return;
+    const normalized = normalizedMediaFile(f);
+    const kind = mediaKind(normalized);
+    if (kind === 'unknown') {
+      setError(t.newPost.unsupportedMedia);
+      return;
+    }
+    const tooLarge = mediaTooLarge(normalized);
+    if (tooLarge) {
+      setError(t.newPost.fileTooLarge.replace('{n}', String(tooLarge === 'video' ? MAX_VIDEO_MB : MAX_IMAGE_MB)));
+      return;
+    }
+    setError(null);
+    setFile(normalized);
+    setPreview(URL.createObjectURL(normalized));
+    setType(kind === 'video' ? 'video' : 'image');
   };
+
+  const chooseFile = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const picked = event.target.files?.[0] ?? null;
+    onFile(picked);
+    event.target.value = '';
+  };
+
+  const clearMedia = () => {
+    setFile(null);
+    setPreview(null);
+    setError(null);
+  };
+
+  useEffect(() => {
+    if (!preview) return;
+    return () => URL.revokeObjectURL(preview);
+  }, [preview]);
 
   const saveDraft = () => {
     try {
@@ -76,6 +113,18 @@ export default function NewPostPage() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    if (!body.trim() && !file) {
+      setError(t.newPost.needTextOrMedia);
+      return;
+    }
+    if (type === 'video' && !file) {
+      setError(t.newPost.videoRequired);
+      return;
+    }
+    if (type === 'image' && !file) {
+      setError(t.newPost.imageRequired);
+      return;
+    }
     const parts = [body.trim()];
     if (location.trim()) parts.push(`${t.newPost.locationPrefix}${location.trim()}`);
     const tags = hashtags.split(/\s+/).map((t) => t.trim()).filter(Boolean).map((t) => (t.startsWith('#') ? t : `#${t}`));
@@ -95,7 +144,10 @@ export default function NewPostPage() {
 
   const typeLabel = (id: string) => ({ texte: t.newPost.typeText, image: t.newPost.typeImage, video: t.newPost.typeVideo, alerte: t.newPost.typeAlert } as Record<string, string>)[id] ?? id;
   const audLabel = (id: string) => ({ public: t.newPost.audPublic, community: t.newPost.audCommunity, followers: t.newPost.audFollowers } as Record<string, string>)[id] ?? id;
-  const accept = type === 'video' ? 'video/*' : type === 'image' ? 'image/*' : 'image/*,video/*';
+  const mediaAccept = type === 'video' ? 'video/*' : type === 'image' ? 'image/*' : 'image/*,video/*';
+  const cameraLabel = type === 'video' ? t.newPost.filmVideo : type === 'image' ? t.newPost.takePhoto : t.newPost.camera;
+  const canPublish = !busy && Boolean(body.trim() || file) && !(type === 'video' && !file) && !(type === 'image' && !file);
+  const fileIsVideo = file ? mediaKind(file) === 'video' : false;
   const chip = (active: boolean) =>
     `inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[13px] font-semibold transition active:scale-95 ${
       active ? 'bg-brand-700 text-white shadow-sm shadow-brand-700/25' : 'bg-white text-neutral-600 ring-1 ring-line hover:text-brand-800 hover:ring-brand-600/30'
@@ -148,7 +200,6 @@ export default function NewPostPage() {
             <label htmlFor="body" className="sr-only">{t.newPost.bodyLabel}</label>
             <textarea
               id="body"
-              required
               rows={5}
               maxLength={2000}
               value={body}
@@ -160,8 +211,8 @@ export default function NewPostPage() {
           </div>
 
           {preview && (
-            file?.type.startsWith('video') ? (
-              <video src={preview} controls className="w-full aspect-video object-cover rounded-2xl bg-brand-50" />
+            fileIsVideo ? (
+              <video src={preview} controls playsInline preload="metadata" className="w-full max-h-[70vh] rounded-2xl bg-black object-contain" />
             ) : (
               <img src={preview} alt={t.newPost.previewAlt} className="w-full aspect-[16/10] object-cover rounded-2xl bg-brand-50" />
             )
@@ -240,12 +291,30 @@ export default function NewPostPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <label className="inline-flex cursor-pointer items-center gap-2 bg-brand-50 hover:bg-brand-100 ring-1 ring-brand-600/15 text-brand-800 text-sm font-semibold rounded-full px-4 py-2 transition active:scale-95">
-              <PiCamera size={15} aria-hidden /> {type === 'video' ? t.newPost.addVideo : t.newPost.addMedia}
-              <input type="file" accept={accept} className="sr-only" onChange={(e) => onFile(e.target.files?.[0] ?? null)} />
+            <label className={`inline-flex cursor-pointer items-center gap-2 bg-brand-50 hover:bg-brand-100 ring-1 ring-brand-600/15 text-brand-800 text-sm font-semibold rounded-full px-4 py-2 transition active:scale-95 ${busy ? 'pointer-events-none opacity-50' : ''}`}>
+              <PiImage size={15} aria-hidden /> {t.newPost.gallery}
+              <input type="file" accept={mediaAccept} className="sr-only" onChange={chooseFile} disabled={busy} />
             </label>
-            {file && <span className="text-xs text-muted truncate max-w-[45%]">{file.name}</span>}
+            <label className={`inline-flex cursor-pointer items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold rounded-full px-4 py-2 shadow-sm shadow-brand-700/25 transition active:scale-95 ${busy ? 'pointer-events-none opacity-50' : ''}`}>
+              <PiCamera size={15} aria-hidden /> {cameraLabel}
+              <input type="file" accept={mediaAccept} capture="environment" className="sr-only" onChange={chooseFile} disabled={busy} />
+            </label>
+            {file && (
+              <span className="flex min-w-0 items-center gap-2 text-xs text-muted">
+                <span className="max-w-[45%] truncate">{file.name}</span>
+                <span className="shrink-0">{(file.size / 1024 / 1024).toFixed(1)} Mo</span>
+                <button
+                  type="button"
+                  onClick={clearMedia}
+                  aria-label={t.newPost.removeMedia}
+                  className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white ring-1 ring-line transition hover:text-red-600 active:scale-90"
+                >
+                  <PiX size={12} aria-hidden />
+                </button>
+              </span>
+            )}
           </div>
+          <p className="text-[11px] text-muted">{t.newPost.mediaHint}</p>
 
           <fieldset>
             <legend className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-muted mb-2">{t.newPost.audienceLabel}</legend>
@@ -269,8 +338,8 @@ export default function NewPostPage() {
               {draftSaved ? <PiCheckCircle size={14} aria-hidden /> : <PiFloppyDisk size={14} aria-hidden />}
               {draftSaved ? t.newPost.draftSaved : t.newPost.save}
             </button>
-            <button disabled={busy || !body.trim()} className="flex-1 bg-brand-600 hover:bg-brand-700 disabled:opacity-60 text-white font-display font-bold rounded-full py-3 shadow-lg shadow-brand-700/25 transition active:scale-[0.98]">
-              {busy ? t.newPost.publishing : t.common.publish}
+            <button type="submit" disabled={!canPublish} className="flex-1 bg-brand-600 hover:bg-brand-700 disabled:opacity-60 text-white font-display font-bold rounded-full py-3 shadow-lg shadow-brand-700/25 transition active:scale-[0.98]">
+              {busy ? (fileIsVideo ? t.newPost.uploadingVideo : t.newPost.publishing) : t.common.publish}
             </button>
           </div>
         </form>

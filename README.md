@@ -25,7 +25,7 @@ Club RFI Beni/Bukavu/Kinshasa, Fondation Save Life, anti-plastic campaigns.
 | `/post/:id` | Single publication (public; liking requires an account) |
 | `/profile/:id` | Author profile + their posts |
 | `/auth` | Login / signup (`?reason=auth_required&from=…` supported) |
-| `/new` | Create a post (login required; optional image → `media` bucket) |
+| `/new` | Create a post (optional image/video → `media` bucket; gallery or camera capture) |
 
 ## Complete app experience
 
@@ -221,6 +221,29 @@ and catches up on the next open; no Firebase/VAPID credentials are bundled.
 The admin panel now uses a black-and-white monochrome design with Phosphor
 icons (`react-icons/pi`). The previously used Flaticon assets remain credited in
 [`CREDITS.md`](CREDITS.md) and at `/flaticon-credits.html` in the app.
+
+## Video uploads
+
+- The feed's **Photo** and **Vidéo** shortcuts open `/new?type=image|video`
+  with that media type preselected.
+- `/new` offers **Galerie** and **Caméra** buttons. On a phone the camera input
+  uses `capture="environment"` and opens the native camera directly for video
+  (or a photo for image mode); desktop browsers that ignore `capture` fall back
+  to the file picker.
+- Choosing a video automatically switches the post to **Vidéo**, and video-only
+  posts can be published without a caption.
+- Videos are previewed before publishing and render in the feed/post page with
+  native controls, `playsInline` and metadata preload.
+- Limits: **100 MB** per video, **20 MB** per image; images include JPEG, PNG,
+  WebP, GIF, AVIF, HEIC/HEIF, and videos include MP4, MOV, WebM, 3GP, M4V, Ogg
+  and MPEG.
+- Signed-in users upload to the public `media` bucket. Guests/demo videos are
+  kept in IndexedDB (not `localStorage`) so they survive a page refresh.
+
+Apply [`supabase/migrations/0005_media_video.sql`](supabase/migrations/0005_media_video.sql)
+to raise the Supabase media bucket to 100 MB and allow the video MIME types.
+The project's global Storage upload limit must also be at least 100 MB for
+larger phone videos.
 
 ## Deviations from the live site (deliberate)
 

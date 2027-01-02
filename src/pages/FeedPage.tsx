@@ -186,8 +186,8 @@ export default function FeedPage() {
               </Link>
             </div>
             <div className="flex items-center gap-1 mt-2.5 pt-2.5 border-t border-line text-[13px] font-semibold">
-              <Link to="/new" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-brand-700 hover:bg-brand-50 transition"><PiImage size={14} aria-hidden /> {t.feed.photo}</Link>
-              <Link to="/new" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-brand-700 hover:bg-brand-50 transition"><PiVideoCamera size={15} aria-hidden /> {t.feed.video}</Link>
+              <Link to="/new?type=image" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-brand-700 hover:bg-brand-50 transition"><PiImage size={14} aria-hidden /> {t.feed.photo}</Link>
+              <Link to="/new?type=video" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-brand-700 hover:bg-brand-50 transition"><PiVideoCamera size={15} aria-hidden /> {t.feed.video}</Link>
               <Link to="/new" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-brand-700 hover:bg-brand-50 transition"><PiChartBar size={14} aria-hidden /> {t.feed.poll}</Link>
               <Link to="/alerts" className="ml-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-amber-600 hover:bg-amber-50 transition"><PiWarning size={13} aria-hidden /> {t.nav.alerts}</Link>
             </div>

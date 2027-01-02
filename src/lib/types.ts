@@ -20,6 +20,8 @@ export interface Post {
   author_id: string;
   body: string;
   media_path: string | null;
+  /** MIME type for locally stored media; remote media is inferred from the path. */
+  media_type?: string | null;
   category: string;
   created_at: string;
   author: Profile;

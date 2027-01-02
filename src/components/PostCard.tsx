@@ -5,7 +5,7 @@ import {
   PiChatTeardrop, PiFlag, PiPaperPlaneTilt, PiShareNetwork, PiSolarPanel, PiThumbsUp, PiThumbsUpFill,
 } from 'react-icons/pi';
 import Avatar from './Avatar';
-import { mediaUrl } from '../lib/supabase';
+import PostMedia from './PostMedia';
 import { useAuth } from '../context/AuthContext';
 import { guestProfile, reportPost, toggleLike } from '../lib/api';
 import { type Post, type Profile } from '../lib/types';
@@ -86,7 +86,6 @@ export default function PostCard({ post: initial, linkCard = true }: { post: Pos
   const [reportMessage, setReportMessage] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const { user } = useAuth();
-  const img = mediaUrl(post.media_path);
 
   const me: Profile = user
     ? { id: user.id, display_name: (user.user_metadata?.display_name as string) || user.email?.split('@')[0] || t.common.you, avatar_path: null, bio: '', created_at: user.created_at }
@@ -208,9 +207,7 @@ export default function PostCard({ post: initial, linkCard = true }: { post: Pos
         </span>
       </div>
 
-      {img && (
-        <img src={img} alt={post.body.slice(0, 120)} className="w-full aspect-[16/10] object-cover bg-brand-50 mt-4" loading="lazy" />
-      )}
+      <PostMedia post={post} />
 
       <div className="px-5 py-4">
         {post.body && (
