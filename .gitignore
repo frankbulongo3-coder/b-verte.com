@@ -7,6 +7,7 @@ dist
 
 *.tsbuildinfo
 .tmp
+.vercel
 
 # Android upload key and its password; never commit these.
 android/keystore.properties

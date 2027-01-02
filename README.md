@@ -261,6 +261,35 @@ larger phone videos.
 `npm run build` → deploy `dist/` anywhere static (Vercel/Netlify/GitHub
 Pages), set `VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY` at build time.
 
+### Vercel
+
+`vercel.json` is configured for the Vite SPA (including the service worker and
+manifest headers). Both the Vercel CLI and Supabase CLI are installed.
+
+```bash
+vercel login                 # browser authorization, once
+vercel link                  # link this folder to the BVERTE Vercel project
+vercel env add VITE_SUPABASE_URL
+vercel env add VITE_SUPABASE_ANON_KEY
+npm run deploy
+```
+
+Use the public anon/publishable key in Vercel, never the `service_role` key.
+After the first deployment, add the Vercel URL and your custom domain to
+Supabase Authentication → URL Configuration redirect URLs.
+
+### Supabase remote project
+
+```bash
+supabase login               # browser authorization, once
+npm run supabase:link        # links vcjhcotikzercjfntiur
+npm run supabase:push        # pushes migrations to the linked project
+```
+
+Local `supabase/config.jsonc` was initialized with `supabase init`. The remote
+link and migration push still require your Supabase account login and database
+password.
+
 PWA installation requires **HTTPS** (a local `http://192.168…` address will not
 show a working install prompt). The app ships 192/512 PNG icons, a maskable
 icon, a standalone manifest, a service worker and a fallback

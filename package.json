@@ -12,7 +12,10 @@
     "android:build": "npm run build && cap sync android",
     "android:apk": "node scripts/android-apk.mjs",
     "android:release": "node scripts/android-apk.mjs --release",
-    "android:assets": "npx @capacitor/assets generate --android"
+    "android:assets": "npx @capacitor/assets generate --android",
+    "deploy": "vercel --prod",
+    "supabase:link": "supabase link --project-ref vcjhcotikzercjfntiur",
+    "supabase:push": "supabase db push"
   },
   "dependencies": {
     "@capacitor/android": "^7.6.11",
