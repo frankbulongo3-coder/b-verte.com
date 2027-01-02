@@ -7,3 +7,8 @@ dist
 
 *.tsbuildinfo
 .tmp
+
+# Android upload key and its password; never commit these.
+android/keystore.properties
+android/*.jks
+android/*.keystore

@@ -291,6 +291,33 @@ The APK is written to:
 
 `android/app/build/outputs/apk/debug/app-debug.apk`
 
+### Signed release for Google Play
+
+Play Protect is designed to warn about sideloaded APKs. The reliable way for
+clients to install BVERTE without that warning is to distribute it through
+**Google Play**.
+
+```bash
+npm run android:release
+```
+
+This builds the release web app, signs it with the BVERTE upload key and
+creates:
+
+- `android/app/build/outputs/bundle/release/app-release.aab` — upload this to
+  Play Console;
+- `android/app/build/outputs/apk/release/app-release.apk` — for internal testers
+  only, not for public sharing.
+
+The upload key lives at `android/bverte-upload.jks` and its passwords at
+`android/keystore.properties`; both are gitignored. **Back them up securely.**
+Losing the upload key means you cannot push updates to the Play listing.
+The current release is version `1.0.1` (`versionCode 2`).
+
+Do not hand the release APK to clients: a sideloaded APK can still trigger a
+Play Protect warning. Publish the AAB in Play Console and share the Play Store
+link. See [`docs/PLAY_STORE.md`](docs/PLAY_STORE.md) for the full checklist.
+
 To open the project in Android Studio instead:
 
 ```bash
@@ -306,9 +333,9 @@ Notes:
   building if the APK should use the real backend and Google login. Without
   them the APK runs in demo mode.
 - Google login needs `bverte://login` in Supabase redirect URLs (see above).
-- The generated APK is a **debug** build, installable on a phone with
-  "Install unknown apps" enabled. For a Play Store/release build, create a
-  keystore and configure `android/app/build.gradle` signing.
+- The generated debug APK is installable on a phone with "Install unknown apps"
+  enabled, but it is signed with the Android debug key and is not a client
+  distribution build. Use the signed AAB and Google Play for clients.
 - If installation is refused: allow **Install unknown apps** for the
   browser/file manager, choose **Install anyway** if Play Protect asks, and
   uninstall an older BVERTE if Android reports a package/signature conflict.

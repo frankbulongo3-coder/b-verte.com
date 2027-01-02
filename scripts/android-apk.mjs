@@ -6,6 +6,7 @@ import path from 'node:path';
 const root = process.cwd();
 const isWin = process.platform === 'win32';
 const tmp = path.join(root, '.tmp');
+const release = process.argv.includes('--release');
 
 function hasJava(javaHome) {
   if (!javaHome) return false;
@@ -108,16 +109,48 @@ try {
   console.log('\n2/3 Syncing into the Android project...');
   run('npx cap sync android');
 
-  console.log('\n3/3 Compiling the debug APK...');
-  run(isWin ? 'gradlew.bat assembleDebug --no-daemon' : './gradlew assembleDebug --no-daemon', path.join(root, 'android'));
+  if (release) {
+    const properties = path.join(root, 'android', 'keystore.properties');
+    if (!existsSync(properties)) {
+      console.error('\nRelease signing needs android/keystore.properties and the .jks upload key.');
+      process.exit(1);
+    }
+    console.log('\n3/3 Building the signed release AAB and APK...');
+    run(
+      isWin
+        ? 'gradlew.bat bundleRelease assembleRelease --no-daemon'
+        : './gradlew bundleRelease assembleRelease --no-daemon',
+      path.join(root, 'android'),
+    );
 
-  const apk = path.join(root, 'android', 'app', 'build', 'outputs', 'apk', 'debug', 'app-debug.apk');
-  if (existsSync(apk)) {
-    console.log(`\nAPK ready: ${apk}`);
-    console.log(`Size: ${(statSync(apk).size / 1024 / 1024).toFixed(1)} MB`);
+    const aab = path.join(root, 'android', 'app', 'build', 'outputs', 'bundle', 'release', 'app-release.aab');
+    const apk = path.join(root, 'android', 'app', 'build', 'outputs', 'apk', 'release', 'app-release.apk');
+    if (existsSync(aab)) {
+      console.log(`\nAAB ready: ${aab}`);
+      console.log(`Size: ${(statSync(aab).size / 1024 / 1024).toFixed(1)} MB`);
+    } else {
+      console.error('\nGradle finished but the AAB file was not found.');
+      process.exitCode = 1;
+    }
+    if (existsSync(apk)) {
+      console.log(`\nRelease APK ready: ${apk}`);
+      console.log(`Size: ${(statSync(apk).size / 1024 / 1024).toFixed(1)} MB`);
+    } else {
+      console.error('\nGradle finished but the release APK file was not found.');
+      process.exitCode = 1;
+    }
   } else {
-    console.error('\nGradle finished but the APK file was not found.');
-    process.exitCode = 1;
+    console.log('\n3/3 Compiling the debug APK...');
+    run(isWin ? 'gradlew.bat assembleDebug --no-daemon' : './gradlew assembleDebug --no-daemon', path.join(root, 'android'));
+
+    const apk = path.join(root, 'android', 'app', 'build', 'outputs', 'apk', 'debug', 'app-debug.apk');
+    if (existsSync(apk)) {
+      console.log(`\nAPK ready: ${apk}`);
+      console.log(`Size: ${(statSync(apk).size / 1024 / 1024).toFixed(1)} MB`);
+    } else {
+      console.error('\nGradle finished but the APK file was not found.');
+      process.exitCode = 1;
+    }
   }
 } finally {
   // The build processes have exited, so the project-local temp folder can go.
