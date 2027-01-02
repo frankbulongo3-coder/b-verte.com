@@ -266,6 +266,29 @@ show a working install prompt). The app ships 192/512 PNG icons, a maskable
 icon, a standalone manifest, a service worker and a fallback
 “Add to Home screen” hint for browsers without the native prompt.
 
+### Connect the Android app to Supabase
+
+Release builds refuse to build without a real backend so a demo APK cannot be
+shipped by mistake.
+
+1. Open the BVERTE Supabase project (`vcjhcotikzercjfntiur`).
+2. Go to **Project Settings → API** and copy the **publishable/anon** key.
+   Never put the `service_role` key in the app.
+3. Create `.env.local` in the project root:
+
+   ```dotenv
+   VITE_SUPABASE_URL=https://vcjhcotikzercjfntiur.supabase.co
+   VITE_SUPABASE_ANON_KEY=sb_publishable_your_real_key
+   VITE_ADMIN_EMAILS=
+   ```
+
+4. Apply the SQL migrations 0002–0005 in Supabase if they are not already
+   applied, and add `bverte://login` to the Authentication redirect URLs.
+5. Rebuild the signed release with `npm run android:release`.
+
+The app shows the “Mode démo, backend Supabase non configuré” banner whenever
+either variable is missing.
+
 ## Android app / APK
 
 The project includes a Capacitor 7 Android shell (`android/`) with the

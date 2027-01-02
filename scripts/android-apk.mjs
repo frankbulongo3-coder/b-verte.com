@@ -8,6 +8,28 @@ const isWin = process.platform === 'win32';
 const tmp = path.join(root, '.tmp');
 const release = process.argv.includes('--release');
 
+function envValue(name) {
+  const fromProcess = (process.env[name] || '').trim();
+  if (fromProcess) return fromProcess;
+  const envPath = path.join(root, '.env.local');
+  if (!existsSync(envPath)) return '';
+  const text = readFileSync(envPath, 'utf8');
+  const match = text.match(new RegExp(`^${name}=(.*)$`, 'm'));
+  return match ? match[1].trim().replace(/^['"]|['"]$/g, '') : '';
+}
+
+if (release) {
+  const url = envValue('VITE_SUPABASE_URL');
+  const key = envValue('VITE_SUPABASE_ANON_KEY');
+  const placeholder = /xxxx|placeholder|your[-_]|<.*>/i.test(`${url} ${key}`);
+  if (!url || !key || placeholder) {
+    console.error('Release build requires a real Supabase backend.');
+    console.error('Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in .env.local (or the shell environment).');
+    console.error('Use the public anon/publishable key only, never the service_role key.');
+    process.exit(1);
+  }
+}
+
 function hasJava(javaHome) {
   if (!javaHome) return false;
   return existsSync(path.join(javaHome, 'bin', isWin ? 'java.exe' : 'java'));
